@@ -128,6 +128,7 @@ __GBEAST__
   <section class="view" id="v-meets" aria-labelledby="h-meets" hidden>
     <h2 id="h-meets" class="vh">Meets</h2>
     <div id="mt-list"></div>
+    <p class="hint full-only" id="mt-tip" hidden>Tap a meet to change or delete it.</p>
     <label class="tog"><input type="checkbox" id="mt-past"> Show past meets</label>
     <div class="panel">
       <h3 class="sh">Meet sheet</h3>
@@ -236,6 +237,20 @@ __GBEAST__
       <div class="field"><label for="ed-note">Note</label><input id="ed-note" autocomplete="off"></div>
       <div class="edbtns"><button class="btn pri" value="save" id="ed-save">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
       <button class="btn bad" type="button" id="ed-del" style="margin-top:14px">Delete this race</button>
+    </form>
+  </dialog>
+  <dialog id="mted" aria-labelledby="mted-h">
+    <form id="mted-f" method="dialog" novalidate>
+      <h3 id="mted-h" class="sh" tabindex="-1" style="outline:none">Edit meet</h3>
+      <div class="row2">
+        <div class="field"><label for="mted-date">Date</label><input id="mted-date" type="date"></div>
+        <div class="field"><label for="mted-start">Start <span class="opt">(optional)</span></label><input id="mted-start" type="time"></div>
+      </div>
+      <div class="field"><label for="mted-name">Meet</label><input id="mted-name" autocomplete="off" maxlength="80"></div>
+      <div class="field"><label for="mted-where">Where <span class="opt">(optional)</span></label><input id="mted-where" autocomplete="off" maxlength="80"><p class="err" id="e-mted" role="alert"></p></div>
+      <p class="hint" id="mted-ics" hidden>This meet came from your team calendar. Importing that calendar again will replace these changes.</p>
+      <div class="edbtns"><button class="btn pri" value="save" id="mted-save">Save</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+      <button class="btn bad" type="button" id="mted-del" style="margin-top:14px">Delete this meet</button>
     </form>
   </dialog>
 

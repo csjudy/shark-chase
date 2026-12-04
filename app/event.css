@@ -37,6 +37,7 @@
 .mt.past{opacity:.55}
 .mt-d{width:52px;flex:none;text-align:center;background:var(--card);border-radius:10px;padding:6px 0;font:700 24px/1 "Barlow Condensed",sans-serif}.mt-d b{display:block;font-size:13px;color:var(--err);text-transform:uppercase;letter-spacing:.06em}
 .mt-b{flex:1;min-width:0}.mt-b b{display:block}.mt-b span{font-size:14px;color:var(--mute)}
+.mt-e{font:inherit;color:inherit;background:none;border:0;padding:4px 0;text-align:left;cursor:pointer;border-radius:8px}.mt-e:hover b{text-decoration:underline}
 .mt-x{font:inherit;background:none;border:0;color:var(--mute);font-size:18px;width:44px;height:44px;cursor:pointer;border-radius:8px}.mt-x:hover{background:var(--card)}
 .tog{display:flex;align-items:center;gap:8px;margin:12px 0;font-size:15px}.tog input{width:20px;height:20px;min-height:0}
 /* printable meet sheet */
