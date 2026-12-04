@@ -1,5 +1,5 @@
 // ----- sample swimmer -----
-// "Max", a made-up 13-year-old boy, so people can explore before entering their own swimmer.
+// "Nitro", a made-up 13-year-old boy, so people can explore before entering their own swimmer.
 // Built relative to today, so he is always 13 (turned 13 about five months ago), his older races
 // fall in the 11-12 age group, recent ones in 13-14, and his meets are always coming up.
 // Picked to show every state: GOAT (50 Free, 50 Back), Beast (100 Free bear, 500 Free orca, 100 Back with a 5% beast range,
@@ -49,22 +49,22 @@ function sampleState(){
     {id:'smp-m6',date:txt(34),start:'4:30 PM',meet:'v. Eastport',type:'HS dual',where:'Home pool',home:true,url:''},
     {id:'smp-m7',date:txt(48),start:'',meet:'Club Champs Qualifier',type:'Club meet',where:'',home:false,url:''},
     {id:'smp-m8',date:range(66,68),start:'',meet:'Sectionals',type:'HS championship',where:'Central Aquatic Center',home:false,url:''}];
-  return{v:1,sample:true,profile:{name:'Max',birth:`${by}-${String(bm).padStart(2,'0')}`,sex:'boys',state:'ny',customCuts:null,course:'SCY',target:'B',
+  return{v:1,sample:true,profile:{name:'Nitro',birth:`${by}-${String(bm).padStart(2,'0')}`,sex:'boys',state:'ny',customCuts:null,course:'SCY',target:'B',
       sharks:[{id:'club',label:'Club champs cuts',cuts:{'50 Free':'27.00','100 Free':'59.50','100 Back':'1:10.50','100 Fly':'1:12.00','200 IM':'2:30.00'}}],
       beastPct:3,created:new Date().toISOString(),u:Date.now()},
     rows,goals,schedule,dismissed:[],tomb:{},lastBackup:Date.now(),dirty:0}}
 const sampleOwn=()=>S&&S.sample?(S.rows||[]).filter(r=>!String(r.id).startsWith('smp-')).length:0;
 function sampleUI(){const s=load();$('sample-box').hidden=!!s;$('samplebar').hidden=!(s&&s.sample);
   const b=$('sb-erase'),r=$('sb-reset');delete b.dataset.armed;delete r.dataset.armed;b.textContent='Erase sample';r.textContent='Reset sample'}
-// put Max back the way he started (asks for a second tap if races of your own would be lost)
+// put Nitro back the way he started (asks for a second tap if races of your own would be lost)
 $('sb-reset').addEventListener('click',()=>{const r=$('sb-reset'),own=sampleOwn();
   if(own&&!r.dataset.armed){r.dataset.armed=1;r.textContent=`Tap again to reset, removing ${own} race${own===1?'':'s'} you added`;return}
   const s=sampleState();if(!save(s))return;fill(s.profile);afterSetup(s);sampleUI();window.scrollTo(0,0);
-  toast('Max is back to his original races, goals and meets.')});
+  toast('Nitro is back to his original races, goals and meets.')});
 $('f-sample').addEventListener('click',()=>{if(load())return;const s=sampleState();
   if(!save(s)){err('e-restore','This browser is blocking storage, so the sample could not be loaded. Try turning off private browsing.');return}
   $('s-erased').hidden=true;fill(s.profile);history.replaceState(null,'','#home');afterSetup(s);sampleUI();
-  toast('Max is a sample swimmer. Look around, then erase him from the yellow bar when you\'re ready.')});
+  toast('Nitro is a sample swimmer. Look around, then erase him from the yellow bar when you\'re ready.')});
 $('sb-erase').addEventListener('click',()=>{const b=$('sb-erase'),own=sampleOwn();
   if(own&&!b.dataset.armed){b.dataset.armed=1;b.textContent=`Tap again to erase, including ${own} race${own===1?'':'s'} you added`;return}
   try{localStorage.removeItem(KEY)}catch(x){}S=null;

@@ -1,4 +1,4 @@
-"""Sample swimmer: load Max from setup, check he shows the range of states (GOAT, beast, shark), the yellow
+"""Sample swimmer: load Nitro from setup, check he shows the range of states (GOAT, beast, shark), the yellow
 bar, then erase (with a second tap when you've added races) and set up a real swimmer."""
 import os,sys,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _common import *
 from playwright.sync_api import sync_playwright
@@ -19,7 +19,7 @@ with sync_playwright() as p:
     check('sample saved',s and s.get('sample') is True and len(s['rows'])>=50 and len(s['goals'])==7 and len(s['schedule'])==8,s and (s.get('sample'),len(s['rows'])))
     check('main app open on Home',pg.is_visible('#v-home') and pg.evaluate('location.hash')=='#home',pg.evaluate('location.hash'))
     check('yellow bar shown',pg.is_visible('#samplebar'))
-    check('Max is 13',pg.inner_text('#m-who').strip()=='Max · 13-14',pg.inner_text('#m-who'))
+    check('Nitro is 13',pg.inner_text('#m-who').strip()=='Nitro · 13-14',pg.inner_text('#m-who'))
     check('all race ids are sample ids',all(r['id'].startswith('smp-') for r in s['rows']))
     pg.wait_for_timeout(3500);pg.screenshot(path=OUT+'/sample_home.png')
 
@@ -52,7 +52,7 @@ with sync_playwright() as p:
     check('reset: first tap warns about your race','removing 1 race you added' in pg.inner_text('#sb-reset') and len(pg.evaluate(ST)['rows'])==n0,pg.inner_text('#sb-reset'))
     pg.click('#sb-reset');pg.wait_for_timeout(600)
     s=pg.evaluate(ST)
-    check('reset puts Max back',s['sample'] and len(s['rows'])==n0-1 and all(r['id'].startswith('smp-') for r in s['rows']) and len(s['goals'])==7 and len(s['schedule'])==8,(len(s['rows']),len(s['goals']),len(s['schedule'])))
+    check('reset puts Nitro back',s['sample'] and len(s['rows'])==n0-1 and all(r['id'].startswith('smp-') for r in s['rows']) and len(s['goals'])==7 and len(s['schedule'])==8,(len(s['rows']),len(s['goals']),len(s['schedule'])))
     check('after reset: bar shown, button reset',pg.is_visible('#samplebar') and pg.inner_text('#sb-reset').strip()=='Reset sample',pg.inner_text('#sb-reset'))
     # change a goal-free thing (delete a meet), then reset needs only one tap
     pg.goto(URL+'#meets');pg.wait_for_timeout(300);pg.click('.mt-e[data-id=smp-m3]');pg.click('#mted-del');pg.wait_for_timeout(300)
