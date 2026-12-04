@@ -55,7 +55,12 @@ function sampleState(){
     rows,goals,schedule,dismissed:[],tomb:{},lastBackup:Date.now(),dirty:0}}
 const sampleOwn=()=>S&&S.sample?(S.rows||[]).filter(r=>!String(r.id).startsWith('smp-')).length:0;
 function sampleUI(){const s=load();$('sample-box').hidden=!!s;$('samplebar').hidden=!(s&&s.sample);
-  const b=$('sb-erase');delete b.dataset.armed;b.textContent='Erase sample and set up your swimmer'}
+  const b=$('sb-erase'),r=$('sb-reset');delete b.dataset.armed;delete r.dataset.armed;b.textContent='Erase sample';r.textContent='Reset sample'}
+// put Max back the way he started (asks for a second tap if races of your own would be lost)
+$('sb-reset').addEventListener('click',()=>{const r=$('sb-reset'),own=sampleOwn();
+  if(own&&!r.dataset.armed){r.dataset.armed=1;r.textContent=`Tap again to reset, removing ${own} race${own===1?'':'s'} you added`;return}
+  const s=sampleState();if(!save(s))return;fill(s.profile);afterSetup(s);sampleUI();window.scrollTo(0,0);
+  toast('Max is back to his original races, goals and meets.')});
 $('f-sample').addEventListener('click',()=>{if(load())return;const s=sampleState();
   if(!save(s)){err('e-restore','This browser is blocking storage, so the sample could not be loaded. Try turning off private browsing.');return}
   $('s-erased').hidden=true;fill(s.profile);history.replaceState(null,'','#home');afterSetup(s);sampleUI();

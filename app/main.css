@@ -88,6 +88,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:
 /* sample swimmer: yellow bar in the app, dashed box on the setup page */
 .samplebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#ffd166;color:#06090f;padding:10px max(5vw,16px);font-size:15px;line-height:1.35}
 .samplebar p{margin:0;flex:1 1 260px}
+.sb-btns{display:flex;flex-wrap:wrap;gap:8px}
 .samplebar button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border:2px solid #06090f;border-radius:999px;background:#fff;color:#06090f;cursor:pointer}
 .samplebox{border:2px dashed var(--line);border-radius:14px;padding:14px 16px;margin:0 0 22px}
 .samplebox p{margin:0 0 10px}.samplebox .hint{margin:10px 0 0}

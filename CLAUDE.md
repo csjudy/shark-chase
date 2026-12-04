@@ -147,8 +147,8 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   Codemagic cloud macOS builds since CJ has no Mac).
 - Sample swimmer (setup → "Explore with a sample swimmer"): Max, 13, boys, NY, built relative to today so he
   stays 13 and his meets stay upcoming. Chosen to show GOAT, beast (bear, orca, a 5% range) and shark states and
-  every goal type. A yellow bar on every tab erases him and returns to setup (second tap needed if the person
-  added races). The setup box only shows when no swimmer is saved.
+  every goal type. A yellow bar on every tab invites trying things, and has Reset sample (back to the original Max) and
+  Erase sample (back to setup). Both need a second tap if the person added races. The setup box only shows when no swimmer is saved.
 
 ## Ideas not built yet
 
