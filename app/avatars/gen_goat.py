@@ -1,93 +1,107 @@
-import os
+"""The GOAT, full-body art for the walkthrough and the GOAT page ("Sea Stack"): the GOAT stands proud on a rock
+pillar in the sea, in goggles and a gold medal, fireworks overhead and the beaten shark's fin circling below.
+Comic style like the other beasts: #06090f outlines, flat fills with gradient shading, halftone dots, sunburst rays.
+Confetti falls over the scene (pieces carry class gcf; fireworks gfw; the animations live in avatars.css).
+Run: python3 app/avatars/gen_goat.py  -> app/avatars/goat.svg"""
+import os,math,random
 HERE=os.path.dirname(os.path.abspath(__file__))
-import math
 O='#06090f'
-ST=f'stroke="{O}" stroke-width="6" stroke-linejoin="round" stroke-linecap="round"'
-S4=f'stroke="{O}" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"'
+def ST(w=5):return f'stroke="{O}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"'
 def rays(cx,cy,n,col,op):
     s=''
     for i in range(n):
         a1=i*2*math.pi/n;a2=a1+math.pi/n
-        s+=f'M{cx} {cy} L{cx+1000*math.cos(a1):.0f} {cy+1000*math.sin(a1):.0f} L{cx+1000*math.cos(a2):.0f} {cy+1000*math.sin(a2):.0f}Z '
+        s+=f'M{cx} {cy} L{cx+900*math.cos(a1):.0f} {cy+900*math.sin(a1):.0f} L{cx+900*math.cos(a2):.0f} {cy+900*math.sin(a2):.0f}Z '
     return f'<path d="{s}" fill="{col}" opacity="{op}"/>'
-def spark(x,y,r):
-    return f'<path d="M{x} {y-r} C{x+r*.18} {y-r*.18} {x+r*.18} {y-r*.18} {x+r} {y} C{x+r*.18} {y+r*.18} {x+r*.18} {y+r*.18} {x} {y+r} C{x-r*.18} {y+r*.18} {x-r*.18} {y+r*.18} {x-r} {y} C{x-r*.18} {y-r*.18} {x-r*.18} {y-r*.18} {x} {y-r}Z" fill="#ffe27a" {S4}/>'
-svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" class="avfull" preserveAspectRatio="xMidYMid slice">
-<defs>
-  <pattern id="ghx" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V7" stroke="{O}" stroke-width="1.6"/></pattern>
-  <pattern id="gdots2" width="10" height="10" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="5" cy="5" r="1.9" fill="{O}"/></pattern>
-  <radialGradient id="gtbg" cx=".42" cy=".36" r=".85"><stop offset="0" stop-color="#ffe9a6"/><stop offset=".3" stop-color="#b56be8"/><stop offset=".7" stop-color="#4b1f8e"/><stop offset="1" stop-color="#180834"/></radialGradient>
-  <linearGradient id="gthill" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#6ccf4f"/><stop offset="1" stop-color="#1f6b2c"/></linearGradient>
-  <linearGradient id="gtfur" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".6" stop-color="#efe7d6"/><stop offset="1" stop-color="#cfc3aa"/></linearGradient>
-  <linearGradient id="gthorn" x1="0" x2="1"><stop offset="0" stop-color="#2b2420"/><stop offset=".6" stop-color="#5a4c42"/><stop offset="1" stop-color="#2b2420"/></linearGradient>
-  <radialGradient id="gteye" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6b0"/><stop offset=".6" stop-color="#ffc21f"/><stop offset="1" stop-color="#e07a0c"/></radialGradient>
-  <radialGradient id="gtmed" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc21f"/><stop offset="1" stop-color="#b97400"/></radialGradient>
-</defs>
-<rect width="400" height="560" fill="url(#gtbg)"/>
-{rays(150,210,24,'#fff0b8',.2)}
-<rect width="400" height="560" fill="url(#gdots2)" opacity=".16"/>
-<!-- far mountains -->
-<path d="M-10 420 L40 360 L80 392 L130 330 L170 380 L240 300 L300 370 L340 340 L410 400 L410 470 L-10 470Z" fill="#2c1460" {S4}/>
-<path d="M240 300 L256 320 L246 318 L238 330 L230 316 L222 322Z M130 330 L142 346 L132 344 L124 352Z" fill="#e8dcff"/>
-<!-- the hill -->
-<path d="M-10 486 C60 452 120 424 190 414 C260 410 330 434 410 470 L410 570 L-10 570Z" fill="url(#gthill)" {ST}/>
-<path d="M30 500 C90 470 150 450 210 446" fill="none" stroke="#a6ef7a" stroke-width="5" stroke-linecap="round" opacity=".8"/>
-<rect x="-10" y="440" width="420" height="130" fill="url(#ghx)" opacity=".14"/>
-<path d="M60 488 l-4 -12 l8 8 l2 -14 l5 14 l7 -9 l-3 13 M320 468 l-4 -12 l8 8 l2 -14 l5 14 l7 -9 l-3 13 M250 500 l-3 -10 l7 7 l2 -12 l4 12 l6 -8 l-3 11" fill="none" stroke="{O}" stroke-width="3" stroke-linejoin="round"/>
-<!-- summit rock -->
-<path d="M104 422 C102 400 118 386 140 384 C166 382 186 392 190 412 C176 420 130 426 104 422Z" fill="#9a93a8" {ST}/>
-<path d="M118 400 C130 392 150 390 164 394" fill="none" stroke="#d8d2e4" stroke-width="4" stroke-linecap="round"/>
-<!-- back legs -->
-<path d="M292 344 C298 372 300 392 302 412 L318 412 C316 390 318 366 318 344Z" fill="#d9cfb8" {ST}/>
-<path d="M300 406 h20 v10 h-22Z" fill="{O}"/>
-<path d="M262 350 C266 376 268 394 270 414 L286 414 C286 392 288 370 292 350Z" fill="url(#gtfur)" {ST}/>
-<path d="M268 408 h20 v10 h-22Z" fill="{O}"/>
-<!-- far front leg -->
-<path d="M196 350 C198 378 200 398 202 416 L218 416 C216 396 216 374 218 352Z" fill="#d9cfb8" {ST}/>
-<path d="M200 410 h20 v10 h-22Z" fill="{O}"/>
-<!-- body -->
-<path d="M150 296 C160 266 204 258 254 260 C306 262 330 282 328 318 C326 346 312 360 296 364 L288 374 L280 362 L270 374 L262 362 L252 374 L244 362 L234 374 L226 362 L216 372 L208 360 L198 370 L190 358 C170 354 156 344 150 330 C146 318 146 306 150 296Z" fill="url(#gtfur)" {ST}/>
-<path d="M200 334 C230 344 270 346 300 338" fill="none" stroke="#bfb196" stroke-width="4" stroke-linecap="round"/>
-<path d="M240 270 C270 268 300 276 316 290" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>
-<path d="M326 296 C340 286 346 272 342 262 C334 268 328 280 322 290Z" fill="url(#gtfur)" {S4}/>
-<!-- near front leg, hoof up on the rock -->
-<path d="M168 340 C160 360 150 372 140 384 L152 396 C166 384 180 368 190 348Z" fill="url(#gtfur)" {ST}/>
-<path d="M134 380 l12 -8 l12 14 l-12 8Z" fill="{O}"/>
-<!-- neck + chest ruff -->
-<path d="M146 304 C134 274 120 244 112 218 L172 206 C176 236 188 262 204 280 C194 298 170 308 146 304Z" fill="url(#gtfur)" {ST}/>
-<path d="M146 296 L140 312 L152 304 L154 320 L162 304 L170 316 L172 300" fill="url(#gtfur)" {S4}/>
-<g transform="translate(138 214) scale(1.28) translate(-138 -214)">
-<!-- horns -->
-<path d="M142 178 C144 140 164 110 204 98 C186 118 176 144 166 176Z" fill="url(#gthorn)" {ST}/>
-<path d="M120 180 C116 136 134 100 174 82 C158 106 150 134 148 178Z" fill="url(#gthorn)" {ST}/>
-<path d="M126 152 l17 2 M130 132 l16 4 M140 114 l14 6 M150 152 l15 2 M156 132 l15 4 M168 116 l13 5" stroke="#8c7a6c" stroke-width="3" stroke-linecap="round"/>
-<!-- ears -->
-<path d="M110 186 C92 182 80 186 70 194 C84 200 100 200 114 196Z" fill="url(#gtfur)" {S4}/>
-<path d="M164 184 C182 178 194 180 204 188 C192 196 176 198 162 194Z" fill="url(#gtfur)" {S4}/>
-<!-- head -->
-<path d="M110 186 C106 168 120 158 138 158 C156 158 168 168 166 186 C164 212 152 240 138 252 C124 240 112 214 110 186Z" fill="url(#gtfur)" {ST}/>
-<path d="M118 172 C128 164 148 164 158 172" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
-<!-- beard -->
-<path d="M124 240 C124 266 130 286 138 302 C146 286 152 264 152 240 C146 248 130 248 124 240Z" fill="#f4ecdc" {S4}/>
-<path d="M132 254 L138 290 M144 254 L140 286" stroke="#bfb196" stroke-width="2.5"/>
-<!-- muzzle -->
-<path d="M126 228 C130 238 146 238 150 228" fill="none" stroke="{O}" stroke-width="3"/>
-<path d="M130 222 c3 2 5 2 6 0 M140 222 c1 2 3 2 6 0" fill="none" stroke="{O}" stroke-width="3" stroke-linecap="round"/>
-<!-- fierce eyes: gold with goat pupils -->
-<ellipse cx="124" cy="194" rx="9" ry="7" fill="url(#gteye)" stroke="{O}" stroke-width="3.5"/>
-<ellipse cx="152" cy="194" rx="9" ry="7" fill="url(#gteye)" stroke="{O}" stroke-width="3.5"/>
-<rect x="117" y="192" width="14" height="4.5" rx="2" fill="{O}"/><rect x="145" y="192" width="14" height="4.5" rx="2" fill="{O}"/>
-<path d="M110 182 L136 190 M166 182 L140 190" stroke="{O}" stroke-width="8" stroke-linecap="round"/>
-</g>
-<!-- medal -->
-<path d="M132 254 L156 312 L178 246" fill="none" stroke="{O}" stroke-width="12" stroke-linejoin="round"/>
-<path d="M132 254 L156 312 L178 246" fill="none" stroke="#2b6fd6" stroke-width="7" stroke-linejoin="round"/>
-<path d="M140 268 L156 312 L170 262" fill="none" stroke="#e2283b" stroke-width="3" stroke-linejoin="round"/>
-<circle cx="156" cy="328" r="19" fill="url(#gtmed)" {S4}/>
-<path d="M156 316 l3.6 7.6 l8.2 .8 l-6.2 5.4 l1.9 8 l-7.5 -4.2 l-7.5 4.2 l1.9 -8 l-6.2 -5.4 l8.2 -.8Z" fill="#fff3b0" stroke="#8a5600" stroke-width="2" stroke-linejoin="round"/>
-<!-- sparkle -->
-{spark(70,120,16)}{spark(330,170,20)}{spark(300,90,11)}{spark(52,262,10)}{spark(352,250,9)}
-<path d="M40 330 l40 -10 M30 352 l34 -4 M346 330 l34 6" stroke="#fff0b8" stroke-width="4" stroke-linecap="round" opacity=".7"/>
+def spark(x,y,r,c='#fff3b0'):
+    k=r*.2
+    return f'<path d="M{x} {y-r} Q{x+k} {y-k} {x+r} {y} Q{x+k} {y+k} {x} {y+r} Q{x-k} {y+k} {x-r} {y} Q{x-k} {y-k} {x} {y-r}Z" fill="{c}" stroke="{O}" stroke-width="2.5" stroke-linejoin="round"/>'
+def defs(p):
+    return f'''<defs>
+<pattern id="{p}dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(30)"><circle cx="4.5" cy="4.5" r="1.7" fill="{O}"/></pattern>
+<pattern id="{p}hx" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(40)"><path d="M0 0V7" stroke="{O}" stroke-width="1.5"/></pattern>
+<linearGradient id="{p}fur" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".65" stop-color="#efe7d6"/><stop offset="1" stop-color="#cdbfa4"/></linearGradient>
+<linearGradient id="{p}horn" x1="0" x2="1"><stop offset="0" stop-color="#2b2420"/><stop offset=".55" stop-color="#6b5a4c"/><stop offset="1" stop-color="#2b2420"/></linearGradient>
+<radialGradient id="{p}eye" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff6b0"/><stop offset=".6" stop-color="#ffc21f"/><stop offset="1" stop-color="#e07a0c"/></radialGradient>
+<radialGradient id="{p}med" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#fff3b0"/><stop offset=".55" stop-color="#ffc21f"/><stop offset="1" stop-color="#b97400"/></radialGradient>
+<linearGradient id="{p}rock" x1="0" x2="1"><stop offset="0" stop-color="#8b7fa3"/><stop offset=".55" stop-color="#5d4f7c"/><stop offset="1" stop-color="#3a2d58"/></linearGradient>
+<linearGradient id="{p}water" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4fd8e8"/><stop offset=".5" stop-color="#1a9bd0"/><stop offset="1" stop-color="#0b4f8f"/></linearGradient>
+<linearGradient id="{p}fall" x1="0" x2="1"><stop offset="0" stop-color="#bff6ff"/><stop offset=".5" stop-color="#6fe0f2"/><stop offset="1" stop-color="#2fb3d8"/></linearGradient>
+</defs>'''
+
+def goat(p,pose='stand'):
+    """Goat facing right, hooves on y=200, about x 30..230. pose: stand | proud (front hoof raised)."""
+    F=f'url(#{p}fur)';SH='#d9cfb8'
+    hoof=lambda x,y:f'<path d="M{x} {y} h15 l1 9 h-17Z" fill="{O}"/>'
+    front_near=(f'<path d="M150 140 C162 156 176 172 188 186 L200 178 C190 164 178 148 166 136Z" fill="{F}" {ST()}/><path d="M186 184 l13 -8 l7 10 l-12 8Z" fill="{O}"/>'
+                if pose=='proud' else f'<path d="M152 140 L156 196 L171 196 L168 140Z" fill="{F}" {ST()}/>'+hoof(155,192))
+    legs=(f'<path d="M58 140 L57 196 L72 196 L74 140Z" fill="{SH}" {ST()}/>'+hoof(56,192)+
+          f'<path d="M140 142 L141 196 L156 196 L155 140Z" fill="{SH}" {ST()}/>'+hoof(140,192)+
+          f'<path d="M72 142 L74 198 L89 198 L90 142Z" fill="{F}" {ST()}/>'+hoof(73,194)+front_near)
+    body=(f'<path d="M46 96 C36 86 34 72 42 64 C48 74 52 86 54 94Z" fill="{F}" {ST(4)}/>'
+          f'<path d="M44 112 C42 86 70 74 104 74 C136 74 164 80 172 102 C178 128 164 150 140 152 L66 152 C52 150 46 132 44 112Z" fill="{F}" {ST()}/>'
+          f'<path d="M66 150 l8 12 l6 -10 l8 12 l6 -12 l8 12 l6 -12 l8 12 l6 -12 l8 11 l6 -11 l8 10 l4 -12" fill="{F}" {ST(4)}/>'
+          f'<path d="M76 132 C100 140 130 140 156 132" fill="none" stroke="#bfb196" stroke-width="4" stroke-linecap="round"/>'
+          f'<path d="M84 84 C110 80 136 84 156 94" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round"/>')
+    neck=(f'<path d="M146 96 C152 72 162 52 170 40 L198 52 C190 72 182 94 172 112 C162 112 152 106 146 96Z" fill="{F}" {ST()}/>'
+          f'<path d="M150 100 l-4 14 l10 -6 l2 14 l7 -12 l8 10 l1 -14" fill="{F}" {ST(4)}/>')
+    head=(f'<path d="M188 22 C182 0 166 -14 146 -18 C160 -6 168 8 172 28Z" fill="url(#{p}horn)" {ST()}/>'
+          f'<path d="M198 18 C196 -8 184 -26 164 -32 C178 -16 184 0 186 22Z" fill="url(#{p}horn)" {ST()}/>'
+          f'<path d="M168 0 l10 6 M162 -10 l11 4 M176 -14 l10 6" stroke="#9c8a7a" stroke-width="2.5" stroke-linecap="round"/>'
+          f'<path d="M180 34 C168 30 156 33 148 40 C160 46 172 45 182 42Z" fill="{F}" {ST(4)}/>'
+          f'<path d="M176 30 C178 16 192 10 205 14 C216 18 222 30 228 44 C232 56 227 65 216 65 C203 65 191 58 183 50 C177 44 174 38 176 30Z" fill="{F}" {ST()}/>'
+          f'<path d="M206 62 C205 76 209 88 214 96 C220 86 222 74 220 62Z" fill="#f4ecdc" {ST(4)}/>'
+          f'<path d="M213 70 L215 90" stroke="#bfb196" stroke-width="2.5"/>'
+          f'<path d="M214 56 C218 59 223 57 226 52" fill="none" stroke="{O}" stroke-width="3" stroke-linecap="round"/>'
+          f'<circle cx="224" cy="44" r="2" fill="{O}"/>'
+          f'<ellipse cx="204" cy="33" rx="6.5" ry="5" fill="url(#{p}eye)" stroke="{O}" stroke-width="3"/><rect x="199" y="31.5" width="10" height="3.5" rx="1.6" fill="{O}"/>'
+          f'<path d="M194 25 L214 29" stroke="{O}" stroke-width="5.5" stroke-linecap="round"/>'
+          # goggles pushed up on the forehead: the GOAT is a swimmer too
+          f'<path d="M180 20 C190 13 206 12 218 20" fill="none" stroke="{O}" stroke-width="8" stroke-linecap="round"/>'
+          f'<path d="M180 20 C190 13 206 12 218 20" fill="none" stroke="#2b6fd6" stroke-width="4.5" stroke-linecap="round"/>'
+          f'<circle cx="207" cy="15" r="6.5" fill="#7fe7f5" stroke="{O}" stroke-width="3"/><path d="M204 12 l3 -2" stroke="#fff" stroke-width="2" stroke-linecap="round"/>')
+    medal=(f'<path d="M160 84 L176 118 L190 80" fill="none" stroke="{O}" stroke-width="10" stroke-linejoin="round"/>'
+           f'<path d="M160 84 L176 118 L190 80" fill="none" stroke="#2b6fd6" stroke-width="5.5" stroke-linejoin="round"/>'
+           f'<path d="M166 92 L176 118 L184 90" fill="none" stroke="#e2283b" stroke-width="2.5"/>'
+           f'<circle cx="176" cy="130" r="13" fill="url(#{p}med)" {ST(4)}/>'
+           f'<path d="M176 121.5 l2.5 5.3 l5.7 .6 l-4.3 3.8 l1.3 5.6 l-5.2 -3 l-5.2 3 l1.3 -5.6 l-4.3 -3.8 l5.7 -.6Z" fill="#fff3b0" stroke="#8a5600" stroke-width="1.5" stroke-linejoin="round"/>')
+    return legs+body+neck+head+medal
+
+
+def confetti(n=44,seed=11):
+    """Falling confetti in the same colors as the GOAT burst in the chase lanes."""
+    rnd=random.Random(seed);cols=['#ffd166','#ffffff','#7fe7f5','#ff7ab8','#a6ef7a','#c07ae8'];s=''
+    for _ in range(n):
+        x=rnd.uniform(4,386);y=rnd.uniform(-40,520);c=rnd.choice(cols);d=3.2+rnd.random()*2.6;dl=-rnd.random()*6
+        if rnd.random()<.3:shape=f'<circle cx="{x:.0f}" cy="{y:.0f}" r="4.5"'
+        else:
+            w=6+rnd.random()*6;h=10+rnd.random()*8;shape=f'<rect x="{x-w/2:.0f}" y="{y-h/2:.0f}" width="{w:.0f}" height="{h:.0f}" rx="2"'
+        s+=f'{shape} fill="{c}" stroke="{O}" stroke-width="1.5" class="gcf" style="animation-duration:{d:.2f}s;animation-delay:{dl:.2f}s"/>'
+    return f'<g aria-hidden="true">{s}</g>'
+
+def scene_stack(p='gt'):
+    """C. Sea Stack: goat on top of a rock pillar in the water, the beaten shark fin circling below, fireworks."""
+    fw=lambda x,y,r,c,dl=0:f'<g class="gfw" style="animation-delay:{dl}s">'+''.join(f'<path d="M{x+r*.35*math.cos(a):.1f} {y+r*.35*math.sin(a):.1f} L{x+r*math.cos(a):.1f} {y+r*math.sin(a):.1f}" stroke="{c}" stroke-width="4" stroke-linecap="round"/>' for a in [i*math.pi/6 for i in range(12)])+f'<circle cx="{x}" cy="{y}" r="{r*.14:.1f}" fill="{c}"/></g>'
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 390 520" class="avfull" preserveAspectRatio="xMidYMid slice">{defs(p)}
+<linearGradient id="{p}sky" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#1a0838"/><stop offset=".45" stop-color="#5b2391"/><stop offset=".8" stop-color="#c9629b"/><stop offset="1" stop-color="#ffb86b"/></linearGradient>
+<rect width="390" height="520" fill="url(#{p}sky)"/>{rays(195,120,20,'#ffd166',.12)}<rect width="390" height="520" fill="url(#{p}dots)" opacity=".12"/>
+{fw(70,80,34,'#ffd166')}{fw(320,64,30,'#7fe7f5',-.7)}{fw(300,170,22,'#ff7ab8',-1.3)}{fw(56,196,18,'#a6ef7a',-.4)}
+<!-- water -->
+<path d="M-10 400 C100 390 290 390 400 402 L400 530 L-10 530Z" fill="url(#{p}water)" {ST()}/>
+<path d="M20 430 C60 424 100 424 140 430 M250 440 C290 434 330 434 370 440 M40 480 C110 472 190 474 260 482" stroke="#bff6ff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
+<!-- sea stack -->
+<path d="M120 420 C114 370 122 320 118 290 C116 266 126 252 146 248 L262 248 C282 252 288 268 284 292 C280 330 290 370 282 420Z" fill="url(#{p}rock)" {ST()}/>
+<rect x="114" y="246" width="176" height="176" fill="url(#{p}hx)" opacity=".18"/>
+<path d="M136 284 l36 6 M220 300 l40 -6 M140 320 l44 8 M226 350 l38 -6 M150 390 l40 4" stroke="{O}" stroke-width="3.5" stroke-linecap="round"/>
+<path d="M132 254 C170 248 220 248 268 254" fill="none" stroke="#c9bfe0" stroke-width="5" stroke-linecap="round"/>
+<path d="M108 420 C120 408 140 410 150 418 C170 408 196 410 206 420 C226 410 262 410 292 420 C300 428 290 434 270 434 L120 434 C104 432 100 426 108 420Z" fill="#fff" {ST(4)}/>
+<!-- the beaten shark, fin circling below -->
+<path d="M18 452 C34 440 48 424 54 402 C62 420 66 440 66 456Z" fill="#7d8b9a" {ST()}/>
+<path d="M28 452 C38 444 46 432 50 418" fill="none" stroke="#c4ced8" stroke-width="3" stroke-linecap="round"/>
+<path d="M4 462 C24 458 52 458 76 464" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
+<circle cx="70" cy="398" r="4" fill="#bff6ff" stroke="{O}" stroke-width="2"/><circle cx="80" cy="410" r="3" fill="#bff6ff" stroke="{O}" stroke-width="2"/>
+<g transform="translate(70 60) scale(.94)">{goat(p,'proud')}</g>
+{confetti()}
 </svg>'''
-open(os.path.join(HERE,'goat.svg'),'w').write(svg)
+open(os.path.join(HERE,'goat.svg'),'w').write(scene_stack()+'\n')
 print('ok')

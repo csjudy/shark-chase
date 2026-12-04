@@ -109,10 +109,20 @@ function renderHome(){const rows=D(),p=P(),evs=evsWith(rows);
   if(olderBox)$('cards').after(olderBox);document.querySelectorAll('#v-home .older').forEach(d=>d!==olderBox&&d.remove());
   const ck=checks().length;$('home-chk').hidden=!ck;if(ck)$('home-chk').textContent=`${ck} thing${ck>1?'s':''} to check in your races. Tap to review.`;
   const chase=$('h-vchase').getAttribute('aria-pressed')==='true',strv=$('h-vstr').getAttribute('aria-pressed')==='true';$('cards').hidden=chase||strv;$('home-pool').hidden=!chase;$('home-str').hidden=!strv;document.querySelectorAll('#v-home .older').forEach(d=>d.hidden=chase||strv);if(strv)renderStrengths(rows,st);
-  backupNotice();
+  backupNotice();goatNotice(st);
   if(chase)renderPool($('home-pool'),st.filter(o=>o.x.t&&o.l.d.t>=cutoff).map(o=>({e:o.ev,p:o.b,t:o.x.t})));else stopPool();
   $('home-seg').hidden=!evs.length;
   $('home-std').textContent=evs.length?`Each event's shark is its goal. Events without a goal use ${SHARKFALL(p)} for ${agNow()} ${p.sex}. Set a goal on any event to pick its shark and beast.`:''}
+
+// ----- New GOAT! banner on Home: once per beaten shark, per phone (a faster shark beaten later counts again) -----
+const GKEY='sharkchase.goats';let NEWGOATS=[];
+const goatsSeen=()=>{try{return JSON.parse(localStorage.getItem(GKEY))||{}}catch(x){return{}}};
+function goatNotice(st){const seen=goatsSeen();NEWGOATS=st.filter(o=>o.x.k==='goat'&&seen[o.ev]!==o.x.t.s);
+  $('home-goat').hidden=!NEWGOATS.length;if(!NEWGOATS.length)return;const n=NEWGOATS.map(o=>o.ev);
+  $('ng-t').textContent=n.length===1?`You beat the shark in the ${n[0]} at ${NEWGOATS[0].b.meet}.`:`You beat the shark in the ${n.slice(0,-1).join(', ')} and ${n[n.length-1]}.`}
+function goatsDone(){const seen=goatsSeen();NEWGOATS.forEach(o=>seen[o.ev]=o.x.t.s);try{localStorage.setItem(GKEY,JSON.stringify(seen))}catch(x){}$('home-goat').hidden=true}
+$('ng-see').addEventListener('click',()=>{goatsDone();showAv('goat')});
+$('ng-x').addEventListener('click',goatsDone);
 
 // ----- add one -----
 const evOptions=sel=>`<optgroup label="Individual">${ORDER.map(e=>`<option${e===sel?' selected':''}>${e}</option>`).join('')}</optgroup><optgroup label="Relay splits">${RELAYS.map(e=>`<option${e===sel?' selected':''}>${e}</option>`).join('')}</optgroup>`;
