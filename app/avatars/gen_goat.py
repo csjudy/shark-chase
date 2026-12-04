@@ -89,18 +89,20 @@ def scene_stack(p='gt'):
 <!-- water -->
 <path d="M-10 400 C100 390 290 390 400 402 L400 530 L-10 530Z" fill="url(#{p}water)" {ST()}/>
 <path d="M20 430 C60 424 100 424 140 430 M250 440 C290 434 330 434 370 440 M40 480 C110 472 190 474 260 482" stroke="#bff6ff" stroke-width="4" stroke-linecap="round" opacity=".8"/>
-<!-- sea stack -->
+<!-- sea stack: squashed down so the GOAT clears the iPhone status bar -->
+<g transform="translate(0 420) scale(1 .79) translate(0 -420)">
 <path d="M120 420 C114 370 122 320 118 290 C116 266 126 252 146 248 L262 248 C282 252 288 268 284 292 C280 330 290 370 282 420Z" fill="url(#{p}rock)" {ST()}/>
 <rect x="114" y="246" width="176" height="176" fill="url(#{p}hx)" opacity=".18"/>
 <path d="M136 284 l36 6 M220 300 l40 -6 M140 320 l44 8 M226 350 l38 -6 M150 390 l40 4" stroke="{O}" stroke-width="3.5" stroke-linecap="round"/>
 <path d="M132 254 C170 248 220 248 268 254" fill="none" stroke="#c9bfe0" stroke-width="5" stroke-linecap="round"/>
+</g>
 <path d="M108 420 C120 408 140 410 150 418 C170 408 196 410 206 420 C226 410 262 410 292 420 C300 428 290 434 270 434 L120 434 C104 432 100 426 108 420Z" fill="#fff" {ST(4)}/>
 <!-- the beaten shark, fin circling below -->
 <path d="M18 452 C34 440 48 424 54 402 C62 420 66 440 66 456Z" fill="#7d8b9a" {ST()}/>
 <path d="M28 452 C38 444 46 432 50 418" fill="none" stroke="#c4ced8" stroke-width="3" stroke-linecap="round"/>
 <path d="M4 462 C24 458 52 458 76 464" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/>
 <circle cx="70" cy="398" r="4" fill="#bff6ff" stroke="{O}" stroke-width="2"/><circle cx="80" cy="410" r="3" fill="#bff6ff" stroke="{O}" stroke-width="2"/>
-<g transform="translate(70 60) scale(.94)">{goat(p,'proud')}</g>
+<g transform="translate(78 112) scale(.86)">{goat(p,'proud')}</g>
 {confetti()}
 </svg>'''
 open(os.path.join(HERE,'goat.svg'),'w').write(scene_stack()+'\n')
