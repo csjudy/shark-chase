@@ -60,7 +60,7 @@ Function declarations are hoisted, so calling main.js *functions* from event han
 
 ```
 app/index_src.html   page shell, setup form, data tables (USA, NYSPHSAA, NYSECT), setup logic, launch + intro flow
-app/main.html        main app markup: Home, Add, Races, Meets, More, event page (goal planner lives here)
+app/main.html        main app markup: Home, Add, Races, Meets, More, Sync, Goals, event page (goal planner lives here)
 app/main.js          state, routing, Home, Races, More, target()/sharkTime()/sharkOpts()/statusOf(), commit/undo
 app/event.js         event page, chase lanes (renderPool), goal planner + goal card, big goal (dream mapper), meet sheet
 app/strengths.js     Strengths view, backup reminder, install help
@@ -190,7 +190,10 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   event on one screen with the closest faster cut, one date (a championship meet from the schedule by default), Save all.
   The goal planner also starts at the closest faster cut (`nextShark`); focus and beast are under "More options".
 - Setup: high school state defaults to None; "Joining from another phone?" loads their sync file or pasted text
-  (`restoreFrom` in index_src.html). Sync sits near the top of More.
+  (`restoreFrom` in index_src.html).
+- Sync lives outside More: a **Sync** pill in the app bar (`#ab-sync`, every screen, in the sidebar on a computer) opens
+  the Sync screen (`#sync`, `v-sync`): send/receive changes plus "This phone" (name, access level). An orange dot
+  (`syncDot()` in sync.js) shows while swims added on this phone haven't been sent. More keeps a link to it.
 
 ## Ideas not built yet
 

@@ -67,7 +67,7 @@ with sync_playwright() as p:
     check('deleted',('m4' not in ids) and len(ids)==3,ids)
 
     # a phone limited to goals and notes can't edit meets
-    pg.goto(URL+'#more');pg.wait_for_timeout(200);pg.check('input[name=acc][value=goals]');pg.wait_for_timeout(200)
+    pg.goto(URL+'#sync');pg.wait_for_timeout(200);pg.check('input[name=acc][value=goals]');pg.wait_for_timeout(200)
     pg.goto(URL+'#meets');pg.wait_for_timeout(300)
     check('goals phone: no edit buttons',pg.locator('.mt-e').count()==0,pg.locator('.mt-e').count())
     check('goals phone: no tip',pg.is_hidden('#mt-tip'))

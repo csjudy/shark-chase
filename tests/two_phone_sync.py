@@ -9,15 +9,15 @@ def setup(pg,restore=None):
 def rows(pg):return pg.evaluate("JSON.parse(localStorage.getItem('sharkchase.v1')).rows")
 def goals(pg):return pg.evaluate("JSON.parse(localStorage.getItem('sharkchase.v1')).goals")
 def send_file(pg,path):
-    pg.goto(URL+'#more');pg.wait_for_timeout(200)
+    pg.goto(URL+'#sync');pg.wait_for_timeout(200)
     with pg.expect_download() as d: pg.click('#s-send')
     d.value.save_as(path)
 def copy_code(pg):
-    pg.goto(URL+'#more');pg.wait_for_timeout(200);pg.click('#s-copy');pg.wait_for_timeout(400)
+    pg.goto(URL+'#sync');pg.wait_for_timeout(200);pg.click('#s-copy');pg.wait_for_timeout(400)
     v=pg.input_value('#s-codeout') if pg.is_visible('#s-codeout') else pg.evaluate("navigator.clipboard.readText()")
     return v
 def paste_code(pg,code):
-    pg.goto(URL+'#more');pg.wait_for_timeout(200);pg.fill('#s-paste',code);pg.click('#s-merge');pg.wait_for_timeout(400);return pg.inner_text('#s-result')
+    pg.goto(URL+'#sync');pg.wait_for_timeout(200);pg.fill('#s-paste',code);pg.click('#s-merge');pg.wait_for_timeout(400);return pg.inner_text('#s-result')
 def edit(pg,rid,**kw):
     pg.goto(URL+'#races');pg.wait_for_timeout(300);pg.click(f'.race[data-id="{rid}"]');pg.wait_for_timeout(150)
     for k,v in kw.items():pg.fill('#ed-'+k,v)
@@ -28,11 +28,11 @@ with sync_playwright() as p:
     B=b.new_context(viewport={'width':390,'height':844},accept_downloads=True,permissions=['clipboard-read','clipboard-write']).new_page()
     for pg in (A,B):pg.on('pageerror',lambda e:errs.append(str(e)))
     # parent phone: set up, import Sam's races, name it, send to Sam
-    setup(A);A.goto(URL+'#more');A.wait_for_timeout(200);A.fill('#d-name',"Mom's phone");A.press('#d-name','Tab')
+    setup(A);A.goto(URL+'#sync');A.wait_for_timeout(200);A.fill('#d-name',"Mom's phone");A.press('#d-name','Tab')
     A.set_input_files('#m-import',ROWS);A.wait_for_timeout(400);print('A import:',A.inner_text('#s-result'))
     send_file(A,OUT+'/A1.json')
     # Sam's phone: restore from Mom's file, name it, restrict to goals+notes with a PIN
-    setup(B,OUT+'/A1.json');B.goto(URL+'#more');B.wait_for_timeout(300);print('B rows after restore:',len(rows(B)),'peers:',B.inner_text('#d-peers'))
+    setup(B,OUT+'/A1.json');B.goto(URL+'#sync');B.wait_for_timeout(300);print('B rows after restore:',len(rows(B)),'peers:',B.inner_text('#d-peers'))
     B.fill('#d-name',"Sam's phone");B.press('#d-name','Tab')
     B.check('input[name=acc][value=goals]');B.wait_for_timeout(200)
     print('B access:',B.evaluate("document.body.dataset.access"),'| Add tab visible:',B.is_visible('.tabbar a[data-v=add]'),'| Erase visible:',B.is_visible('#m-wipe'))
@@ -55,11 +55,11 @@ with sync_playwright() as p:
     print('A check: X time',RA[X['id']]['time'],'note',repr(RA[X['id']].get('note')),'| Y gone',Y['id'] not in RA,'| W note',repr(RA[W['id']].get('note')),'| goals',[(g['event'],g['target']) for g in goals(A)])
     # Mom sends back by file, Sam opens it
     send_file(A,OUT+'/A2.json')
-    B.goto(URL+'#more');B.wait_for_timeout(200);B.set_input_files('#s-file',OUT+'/A2.json');B.wait_for_timeout(400);print('B got:',B.inner_text('#s-result'))
+    B.goto(URL+'#sync');B.wait_for_timeout(200);B.set_input_files('#s-file',OUT+'/A2.json');B.wait_for_timeout(400);print('B got:',B.inner_text('#s-result'))
     RB={r['id']:r for r in rows(B)}
     print('B check: X',RB[X['id']]['time'],repr(RB[X['id']].get('note')),'| Y gone',Y['id'] not in RB,'| Z present',any(r['meet']=='Turkey Trot' for r in RB.values()),'| W note',repr(RB[W['id']].get('note')),'| count A/B',len(RA)+0,len(RB))
     # sync again: nothing new
     print('A again:',paste_code(A,copy_code(B)))
-    B.goto(URL+'#more');B.wait_for_timeout(200);B.check('input[name=acc][value=full]');B.wait_for_timeout(200);print('B access now:',B.evaluate("document.body.dataset.access"),B.is_visible('.tabbar a[data-v=add]'))
+    B.goto(URL+'#sync');B.wait_for_timeout(200);B.check('input[name=acc][value=full]');B.wait_for_timeout(200);print('B access now:',B.evaluate("document.body.dataset.access"),B.is_visible('.tabbar a[data-v=add]'))
     B.screenshot(path=OUT+'/sync_more.png',full_page=True)
     print('errors',errs)

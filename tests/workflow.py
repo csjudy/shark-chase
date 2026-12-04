@@ -1,7 +1,7 @@
 """Faster upkeep for parents: typing times as plain digits, one-tap meet and event chips, a results screen after
 adding (new bests, sharks caught, beast mode, season drops), the paste review grouped by meet with new-best flags,
 "How did the meet go?" on Home, one Home notice at a time, the Goals list and season goals on one screen, the goal
-planner starting at the closest faster cut, the "not on the other phone yet" reminder and joining from another phone."""
+planner starting at the closest faster cut, the "not on the other phone yet" reminder, the header Sync button and joining from another phone."""
 import os,sys,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _common import *
 from playwright.sync_api import sync_playwright
 bad=[]
@@ -88,8 +88,14 @@ with sync_playwright() as p:
     pg.click('#res-ok');pg.goto(URL+'#home');pg.wait_for_timeout(500)
     if pg.is_visible('#home-goat'):pg.click('#ng-x');pg.wait_for_timeout(300)
     check('Home reminder to send',pg.is_visible('#home-sync') and "isn't on Mom's phone" in pg.text_content('#home-sync'),shown(pg))
+    check('header Sync button shows a dot for unsent swims',pg.is_visible('#ab-sync') and pg.is_visible('#ab-dot') and "Mom's phone" in pg.get_attribute('#ab-sync','aria-label'))
+    pg.screenshot(path=OUT+'/workflow_syncbtn.png',clip={'x':0,'y':0,'width':390,'height':120})
+    pg.click('#ab-sync');pg.wait_for_timeout(400)
+    check('header Sync button opens the Sync screen',pg.evaluate('location.hash')=='#sync' and pg.is_visible('#s-send') and pg.is_visible('#d-name'))
+    pg.click('#s-copy');pg.wait_for_timeout(400)
+    check('sending clears the dot',pg.is_hidden('#ab-dot'))
     pg.goto(URL+'#more');pg.wait_for_timeout(300)
-    check('Sync near the top of More',pg.locator('#v-more .panel').nth(1).get_attribute('id')=='m-sync')
+    check('Sync is no longer inside More',pg.locator('#v-more #s-send').count()==0 and pg.is_visible('#m-synclink'))
     # join from another phone: a changes file from the setup page
     data=pg.evaluate("JSON.stringify(payload())".replace('payload()','{kind:"sharkchase",v:2,from:{id:"dX",name:"Dad"},sent:Date.now(),...JSON.parse(localStorage.getItem("sharkchase.v1"))}'))
     pg2=b.new_page(viewport={'width':390,'height':844});pg2.on('pageerror',lambda e:errs.append(str(e)))
