@@ -4,7 +4,7 @@
     <div class="side-next" id="side-next" hidden></div>
   </header>
   <div class="samplebar" id="samplebar" role="note" hidden>
-    <p><b>Sample swimmer.</b> Nitro is made up. Try adding a race or changing a goal. It all stays on this phone.</p>
+    <p><b>Sample swimmer.</b> Nitro is made up. Try adding a race or changing a goal. It all stays on this <span id="sb-where">phone</span>.</p>
     <div class="sb-btns"><button type="button" id="sb-reset">Reset sample</button><button type="button" id="sb-erase" aria-label="Erase sample and set up your swimmer">Erase sample</button></div>
   </div>
 
@@ -28,8 +28,11 @@
     <h2 id="h-home" class="vh"></h2>
     <p class="lead" id="home-line"></p>
     <div class="chips" id="home-chips"></div>
+    <a class="goalsline" id="home-goals" href="#goals" hidden></a>
     <div class="ngoat" id="home-goat" role="status" hidden><p class="ng-h">New GOAT!</p><p class="ng-t" id="ng-t"></p>
       <button type="button" class="ng-see" id="ng-see">See the GOAT</button><button type="button" class="ng-x" id="ng-x" aria-label="Dismiss">×</button></div>
+    <div class="notice meetq" id="home-meet" hidden><p id="home-meet-t"></p><div class="bkbtns"><button type="button" class="btn pri" id="home-meet-go">Add times</button><button type="button" class="btn" id="home-meet-x">Not this one</button></div></div>
+    <div class="notice" id="home-sync" hidden><p id="home-sync-t"></p><div class="bkbtns"><button type="button" class="btn pri" id="home-sync-go">Send them</button><button type="button" class="btn" id="home-sync-x">Later</button></div></div>
     <div class="notice bk" id="home-bk" hidden><p id="home-bk-t"></p><div class="bkbtns"><button type="button" class="btn pri" id="home-bk-save">Save a backup now</button><button type="button" class="btn" id="home-bk-later">Remind me next week</button></div></div>
     <div class="notice" id="home-bday" hidden></div>
     <a class="notice chklink" id="home-chk" href="#races" hidden></a>
@@ -53,11 +56,13 @@
     </div>
 
     <form id="p-one" role="tabpanel" aria-labelledby="t-one" novalidate>
+      <div class="field qpick" id="a-meetsbox" hidden><span class="legend">Which meet?</span><div class="chips" id="a-meets"></div></div>
       <div class="row2">
         <div class="field"><label for="a-date">Date</label><input id="a-date" type="date" required></div>
         <div class="field"><label for="a-ev">Event</label><select id="a-ev"></select></div>
       </div>
-      <div class="field"><label for="a-time">Time</label><input id="a-time" inputmode="decimal" autocomplete="off" placeholder="1:05.20 or 27.40" required>
+      <div class="chips evchips" id="a-evs" role="group" aria-label="Your usual events"></div>
+      <div class="field"><label for="a-time">Time</label><input id="a-time" inputmode="decimal" autocomplete="off" placeholder="1:05.20, 27.40, or just 2740" required>
         <p class="err" id="e-a-time" role="alert"></p></div>
       <div class="field"><label for="a-meet">Meet</label><input id="a-meet" list="meets" autocomplete="off" placeholder="e.g. Winter Invitational" required>
         <datalist id="meets"></datalist><p class="err" id="e-a-meet" role="alert"></p></div>
@@ -65,6 +70,7 @@
       <div class="dupe" id="a-dupe" hidden></div>
       <button class="btn pri" type="submit" id="a-add">Add race</button>
       <div class="justadded" id="a-recent"></div>
+      <button class="btn" type="button" id="a-done" hidden>Done adding · see how it went</button>
     </form>
 
     <div id="p-paste" role="tabpanel" aria-labelledby="t-paste" hidden>
@@ -72,6 +78,7 @@
       <details class="cutbox how"><summary>How to copy from SwimCloud</summary>
         <ol><li>Open the swimmer's profile on SwimCloud and go to <b>Times</b>.</li><li>Select the whole list of swims (press and hold, then drag), and copy.</li><li>Paste it in the box below.</li></ol>
         <p class="hint">If a line has no meet or date, the ones you fill in below are used.</p></details>
+      <div class="field qpick" id="b-meetsbox" hidden><span class="legend">Which meet? <span class="opt">(if the paste has none)</span></span><div class="chips" id="b-meets"></div></div>
       <div class="field"><label for="b-text">Paste here</label><textarea id="b-text" rows="7" placeholder="50 Free   26.12   Winter Invitational   Jan 31, 2026"></textarea></div>
       <div class="row2">
         <div class="field"><label for="b-meet">Meet <span class="opt">(if missing)</span></label><input id="b-meet" list="meets" autocomplete="off"></div>
@@ -130,8 +137,10 @@
           <div class="field"><label for="e-gtime">Your own time</label><input id="e-gtime" inputmode="decimal" autocomplete="off" placeholder="e.g. 1:02.50"></div>
         </div>
         <div class="field"><span class="legend">How hard?</span><p id="e-grate" class="grate"></p></div>
+        <details class="moreopt" id="e-more"><summary>More options: focus and beast</summary>
         <div class="field"><span class="legend">One thing to focus on <span class="opt">(optional)</span></span><div class="chips" id="e-focus"></div></div>
 __GBEAST__
+        </details>
         <button class="btn pri" type="button" id="e-gsave">Save goal</button>
       </div>
     </div>
@@ -145,6 +154,20 @@ __GBEAST__
 
     <h3 class="sh" style="margin-top:20px">All swims</h3>
     <div id="e-list"></div>
+    </div>
+  </section>
+
+  <!-- GOALS -->
+  <section class="view" id="v-goals" aria-labelledby="h-goals" hidden>
+    <h2 id="h-goals" class="vh">Goals</h2>
+    <div id="g-list"></div>
+    <button class="btn pri edit-only" type="button" id="g-open">Set season goals</button>
+    <div class="panel edit-only" id="g-season" hidden>
+      <h3 class="sh" id="g-season-h" tabindex="-1">Set your season goals</h3>
+      <p class="hint">Each event starts with the closest cut faster than your best. Change any of them, untick the ones to skip, then save them all at once.</p>
+      <div class="field"><span class="legend">By when?</span><div class="chips" id="g-dates"></div><input id="g-by" type="date" aria-label="Goal date"></div>
+      <div id="g-rows"></div>
+      <div class="bkbtns"><button class="btn pri" type="button" id="g-save">Save all</button><button class="btn" type="button" id="g-cancel">Cancel</button></div>
     </div>
   </section>
 
@@ -176,23 +199,9 @@ __GBEAST__
       <div class="facts"><dl id="m-facts"></dl></div>
       <button class="btn full-only" type="button" id="m-edit">Edit setup</button>
     </div>
-    <div class="panel">
-      <h3 class="sh">The intro</h3>
-      <p class="hint">See the launch screen and the shark, Grizzly, Orca and GOAT pages again. Nothing is erased.</p>
-      <button class="btn" type="button" id="m-replay">▶ Replay the intro</button>
-    </div>
-    <div class="panel">
-      <h3 class="sh">Shark times</h3>
-      <p class="hint" id="m-std-note"></p>
-      <div class="row2">
-        <div class="field"><label for="m-ag">Age group</label><select id="m-ag"></select></div>
-        <div class="field"><label for="m-lv">Level</label><select id="m-lv"></select></div>
-      </div>
-      <table class="cuts"><tbody id="m-std"></tbody></table>
-    </div>
     <div class="panel" id="m-sync">
       <h3 class="sh">Sync with another phone</h3>
-      <p class="hint">For a parent and swimmer who both use Shark Chase. After a meet, send your changes; open them on the other phone. It works both ways: the newer change to each race, goal or meet wins, and nothing is lost when you each change different things.</p>
+      <p class="hint">For a parent and swimmer who both use Shark Chase. After a meet, tap <b>Send my changes</b> and share the file by Messages or AirDrop; open it on the other phone. It works both ways: the newer change to each race, goal or meet wins, and nothing is lost when you each change different things.</p>
       <p class="bkstat" id="d-peers"></p>
       <button class="btn pri" type="button" id="s-send">Send my changes</button>
       <button class="btn" type="button" id="s-copy" style="margin-top:10px">Copy my changes as text</button>
@@ -212,6 +221,20 @@ __GBEAST__
         <label class="acc"><input type="radio" name="acc" value="full"><span><b>Everything</b>Add, edit and delete races, goals and meets.</span></label>
         <label class="acc"><input type="radio" name="acc" value="goals"><span><b>Goals and notes</b>Set goals and add notes to races. Race times come from the other phone.</span></label>
         <label class="acc"><input type="radio" name="acc" value="view"><span><b>View only</b>See everything, including the shark chase. Change nothing.</span></label></div>
+    </div>
+    <div class="panel">
+      <h3 class="sh">The intro</h3>
+      <p class="hint">See the launch screen and the shark, Grizzly, Orca and GOAT pages again. Nothing is erased.</p>
+      <button class="btn" type="button" id="m-replay">▶ Replay the intro</button>
+    </div>
+    <div class="panel">
+      <h3 class="sh">Shark times</h3>
+      <p class="hint" id="m-std-note"></p>
+      <div class="row2">
+        <div class="field"><label for="m-ag">Age group</label><select id="m-ag"></select></div>
+        <div class="field"><label for="m-lv">Level</label><select id="m-lv"></select></div>
+      </div>
+      <table class="cuts"><tbody id="m-std"></tbody></table>
     </div>
     <div class="panel" id="m-install" hidden>
       <h3 class="sh">Put it on your home screen</h3>
@@ -248,6 +271,16 @@ __GBEAST__
     <a href="#meets" data-v="meets"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/></svg>Meets</a>
     <a href="#more" data-v="more"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.6"/><circle cx="12" cy="12" r="1.6"/><circle cx="19" cy="12" r="1.6"/></svg>More</a>
   </nav>
+
+  <dialog id="res" class="res" aria-labelledby="res-h">
+    <div class="res-burst" id="res-burst" aria-hidden="true"></div>
+    <p class="res-k" id="res-k"></p>
+    <h2 class="res-h" id="res-h" tabindex="-1"></h2>
+    <p class="res-drop" id="res-drop"></p>
+    <ul class="res-list" id="res-list"></ul>
+    <div class="notice" id="res-sync" hidden><p id="res-sync-t"></p><button type="button" class="btn" id="res-sync-go">Send them</button></div>
+    <div class="res-btns"><button type="button" class="btn pri gold" id="res-goat" hidden>See the GOAT</button><button type="button" class="btn pri" id="res-goals" hidden>Set my next goals</button><button type="button" class="btn" id="res-ok">Done</button></div>
+  </dialog>
 
   <dialog id="ed" aria-labelledby="ed-h">
     <form id="ed-f" method="dialog" novalidate>

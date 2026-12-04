@@ -151,6 +151,55 @@ body.typing #main{padding-bottom:24px}
 @media (prefers-reduced-motion:reduce){.gleap,.gshd,.glg,.gc-stamp{animation:none}}
 /* ---------- computer layout: 1024px and wider. Phones and tablets keep the layout above. ---------- */
 .side-next{display:none}
+/* goals line, notices, quick picks on Add */
+.goalsline{display:flex;align-items:center;gap:8px;flex-wrap:wrap;background:var(--card);border-radius:10px;padding:10px 14px;margin:0 0 14px;color:var(--ink);text-decoration:none;font-size:15px}
+.goalsline b{font-weight:700;color:var(--deep)}.goalsline span{margin-left:auto;font-size:20px;line-height:1;color:var(--mute)}
+.notice .bkbtns{margin-top:8px}.notice.meetq{border-left-color:#ffd166}
+.notice p{margin:0}
+.chip.st-drop{background:light-dark(#e3f6ea,#123322);color:light-dark(#1d7a45,#7bd389)}
+.qpick .chips,.evchips{margin:0 0 6px}.evchips{margin:-4px 0 14px}.evchips:empty{display:none}
+.qpick .chip,.evchips .chip{min-height:36px;padding:5px 12px}
+.chips .chip[aria-pressed=true]{background:var(--deep);border-color:var(--deep);color:#fff}
+.chips .chip{border:1.5px solid var(--line);cursor:pointer;font:inherit;font-size:14px;color:var(--ink)}
+#a-done{width:100%;margin-top:12px}
+/* paste review, one box per meet */
+.pgrp{display:grid;gap:8px;margin:0 0 14px}
+.pg-h{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr) auto;gap:6px;align-items:center;padding:8px 0 2px;border-bottom:2px solid var(--deep)}
+.pg-h input{min-height:40px;padding:6px 8px;font-size:15px;font-weight:600}.pg-n{font-size:13px;color:var(--mute);white-space:nowrap}
+@media(max-width:420px){.pg-h{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.pg-h input[data-gk=meet]{grid-column:1/-1}}
+.tg{display:inline-block;font-style:normal;font:700 12px/1 "Barlow Condensed",sans-serif;letter-spacing:.05em;text-transform:uppercase;padding:4px 7px;border-radius:5px;margin:2px 4px 2px 0}
+.tg-pb{background:light-dark(#e3f6ea,#123322);color:light-dark(#1d7a45,#7bd389)}.tg-goat{background:var(--gold);color:light-dark(#fff,#1d1600)}
+.tg-beast{background:light-dark(#c75a12,#ff9a4d);color:light-dark(#fff,#2a1200)}.tg-first,.tg-tie{background:light-dark(#dde8f1,#173550);color:var(--mute)}
+/* results after adding */
+dialog.res{border:0;border-radius:18px;padding:22px 20px 18px;width:min(480px,calc(100vw - 24px));max-height:calc(100dvh - 40px);overflow:auto;background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35);position:fixed}
+dialog.res::backdrop{background:rgba(3,15,30,.6)}
+.res-k{margin:0;font-size:14px;color:var(--mute);font-weight:600}
+.res-h{font:700 italic 34px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;margin:4px 0 6px;color:var(--deep);outline:none}
+.res-drop{margin:0 0 12px;font-weight:600;color:light-dark(#1d7a45,#7bd389)}.res-drop:empty{display:none}
+.res-list{list-style:none;margin:0 0 14px;padding:0;display:grid;gap:6px}
+.rs{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:baseline;background:var(--card);border-radius:10px;padding:9px 12px}
+.rs.hit{box-shadow:inset 4px 0 0 var(--gold)}.rs-ev{font-weight:600}.rs-t{font:700 20px/1 "Barlow Condensed",sans-serif}.rs-tags{grid-column:1/-1}
+.res-btns{display:grid;gap:8px}.res-btns .btn{width:100%}
+.btn.gold{background:var(--gold);border-color:var(--gold);color:light-dark(#fff,#1d1600)}
+#res-sync{margin:0 0 12px}#res-sync .btn{margin-top:8px;width:100%}
+.res-burst{position:absolute;left:50%;top:70px;width:0;height:0;pointer-events:none}
+.burst{position:fixed;left:50%;bottom:calc(120px + env(safe-area-inset-bottom));width:0;height:0;z-index:10;pointer-events:none}.burst.in{position:absolute;left:0;top:0;bottom:auto}
+.burst i{position:absolute;width:9px;height:14px;border-radius:2px;left:-4px;top:-7px;animation:bst 1.2s cubic-bezier(.15,.7,.3,1) forwards}
+@keyframes bst{0%{transform:translate(0,0) rotate(0);opacity:1}70%{opacity:1}100%{transform:translate(var(--x),calc(var(--y) + 90px)) rotate(var(--r));opacity:0}}
+@media(prefers-reduced-motion:reduce){.burst{display:none}}
+/* goals list + season goals */
+.goalrow{display:grid;gap:4px;background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 10px;color:var(--ink);text-decoration:none;border:1.5px solid transparent}
+.goalrow.hit{border-color:var(--gold)}.gl-top{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.gl-ev{font:700 22px/1 "Barlow Condensed",sans-serif}.gl-t{font:700 22px/1 "Barlow Condensed",sans-serif;color:var(--deep)}
+.gl-m,.gl-s{font-size:14px;color:var(--mute)}.gl-s b{color:var(--ink)}.goalrow .gbar{display:block}
+#g-open{width:100%;margin:6px 0 14px}
+.sgr{display:grid;gap:6px;padding:10px 0;border-bottom:1px solid var(--line)}.sgr:last-child{border-bottom:0}
+.sg-l{display:flex;gap:10px;align-items:center;cursor:pointer}.sg-l input{width:22px;height:22px;min-height:0;margin:0;flex:none}
+.sg-l span{display:grid}.sg-l small{color:var(--mute);font-size:13px}
+.sgr select{min-height:42px;font-size:15px}.sgr.none .hint{margin:0}
+#g-rows{margin:0 0 14px}
+details.moreopt{margin:0 0 16px;border-top:1px solid var(--line);padding-top:10px}
+details.moreopt>summary{cursor:pointer;font-weight:700;color:var(--deep);padding:6px 0 10px}
 @media(min-width:1024px){
   #main{padding:0 0 0 248px}
   .appbar{position:fixed;left:0;top:0;bottom:0;width:248px;box-sizing:border-box;padding:24px 22px;box-shadow:none;z-index:6}

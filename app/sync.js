@@ -66,12 +66,12 @@ async function fromCode(t){const m=String(t).match(/SHARKCHASE([01]):([A-Za-z0-9
   return JSON.parse(new TextDecoder().decode(b))}
 const slugify=t=>String(t).replace(/[^A-Za-z0-9]+/g,'-').replace(/^-|-$/g,'')||'phone';
 $('s-send').addEventListener('click',async()=>{$('e-sync').textContent='';const text=JSON.stringify(payload()),name=`shark-chase-${slugify(P().name)}-from-${slugify(devName())}-${isoToday()}.json`;
-  const done=()=>{S.lastBackup=new Date().toISOString();S.dirty=0;S.backupSnooze=null;persist();renderAll()};
+  const done=()=>{S.lastBackup=new Date().toISOString();S.dirty=0;S.backupSnooze=null;markSent();persist();renderAll()};
   try{const f=new File([text],name,{type:'application/json'});if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],title:'Shark Chase changes'});done();toast('Sent. On the other phone, open Shark Chase → More → Sync.');return}}
   catch(e){if(e&&e.name==='AbortError')return}
   download(name,text,'application/json');done();toast('Saved the changes file. Send it to the other phone by AirDrop, Messages or email.')});
 $('s-copy').addEventListener('click',async()=>{$('e-sync').textContent='';const code=await toCode(payload());
-  try{await navigator.clipboard.writeText(code);$('s-codeout').hidden=true;toast('Copied. Paste it in a message to the other phone.')}
+  markSent();renderAll();try{await navigator.clipboard.writeText(code);$('s-codeout').hidden=true;toast('Copied. Paste it in a message to the other phone.')}
   catch(e){$('s-codeout').hidden=false;$('s-codeout').value=code;$('s-codeout').focus();$('s-codeout').select();toast('Copy the highlighted text and send it to the other phone.')}});
 $('s-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';$('e-sync').textContent='';if(!f)return;
   try{handleIncoming(JSON.parse(await f.text()))}catch(x){$('e-sync').textContent='That file isn\'t a Shark Chase changes file or backup.'}});
@@ -80,6 +80,12 @@ $('s-merge').addEventListener('click',async()=>{$('e-sync').textContent='';const
 // the old "Load races from a backup" now merges the same way
 $('m-import').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';$('e-import').textContent='';if(!f)return;
   try{const r=handleIncoming(JSON.parse(await f.text()));$('e-import').textContent=''}catch(x){$('e-import').textContent='That file isn\'t a Shark Chase backup or race list.'}},true);
+
+// ----- "N new swims aren't on the other phone yet" -----
+function markSent(){DEV.sentAt=Date.now();DEV.syncSnooze=0;saveDev()}
+function unsent(){const ps=Object.values(DEV.peers);if(!ps.length||!S)return null;const since=DEV.sentAt||Date.parse(S.lastBackup)||0;
+  const n=S.rows.filter(r=>r.dev===DEV.id&&(r.c||0)>since).length;return n?{n,peer:ps.sort((a,b)=>b.mergedAt-a.mergedAt)[0].name}:null}
+const unsentTxt=u=>`${u.n} new swim${u.n>1?'s':''} ${u.n>1?'aren\'t':'isn\'t'} on ${/^another phone$/i.test(u.peer)?'the other phone':u.peer} yet.`;
 
 // ----- what this phone can change -----
 const ACC={full:'Everything',goals:'Goals and notes',view:'View only'};

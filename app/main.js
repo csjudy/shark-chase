@@ -1,7 +1,7 @@
 // ================= main app: home, add races, races list, more =================
 const ORDER=['50 Free','100 Free','200 Free','500 Free','1000 Free','1650 Free','50 Back','100 Back','200 Back','50 Breast','100 Breast','200 Breast','50 Fly','100 Fly','200 Fly','100 IM','200 IM','400 IM'];
 const RELAYS=['200 FR-R (Split)','200 FR-R (Anchor)','200 MED-R (Back)','200 MED-R (Breast)','200 MED-R (Fly)','200 MED-R (Free)','200 MED-R (Anchor)','400 FR-R (Split)','400 FR-R (Anchor)','100 FR-R (Split)','100 FR-R (Anchor)','100 MED-R (Back)','100 MED-R (Breast)','100 MED-R (Fly)','100 MED-R (Free)','100 MED-R (Anchor)','400 MED-R (Back)','400 MED-R (Breast)','400 MED-R (Fly)','400 MED-R (Free)'];
-const VIEWS=['home','add','races','meets','more','event'],DAY=864e5,MON=Object.fromEntries(MN.map((m,i)=>[m,i]));
+const VIEWS=['home','add','races','meets','more','event','goals'],DAY=864e5,MON=Object.fromEntries(MN.map((m,i)=>[m,i]));
 const secs=t=>{const m=String(t??'').trim().match(/^(?:(\d+):)?(\d{1,2}\.\d{2})$/);return m?(m[1]?+m[1]*60:0)+ +m[2]:null};
 const fmt=s=>{if(s==null)return'—';s=Math.round(s*100)/100;const m=Math.floor(s/60),r=(s-m*60).toFixed(2);return m?m+':'+r.padStart(5,'0'):r};
 const gapTxt=s=>(Math.round(Math.abs(s)*100)/100).toFixed(2)+'s';
@@ -75,13 +75,16 @@ const FIN='<svg class="fin" viewBox="0 0 60 40" aria-hidden="true"><path d="M2 2
 // ----- home -----
 function renderHome(){const rows=D(),p=P(),evs=evsWith(rows);
   $('h-home').textContent=`Hi ${p.name}`;
-  $('home-empty').hidden=!!evs.length;$('cards').innerHTML='';$('home-chips').innerHTML='';
+  $('home-empty').hidden=!!evs.length;{const ng=(S.goals||[]).filter(g=>evs.includes(g.event)).length,open=evs.filter(ev=>!goalFor(ev)).length;$('home-goals').hidden=!evs.length;
+    $('home-goals').innerHTML=ng?`<b>Goals</b> ${ng} set${open?` · ${open} event${open>1?'s':''} without one`:''}<span>›</span>`:`<b>Set your season goals</b> Pick a shark for every event at once<span>›</span>`}
+$('cards').innerHTML='';$('home-chips').innerHTML='';
   const st=evs.map(ev=>{const a=good(rows,ev);return{ev,a,b:bestOf(a),l:latestOf(a)}}).map(o=>({...o,x:statusOf(o.ev,o.b)}));
   const goats=st.filter(o=>o.x.k==='goat').length,beasts=st.filter(o=>o.x.k==='beast').length;
   const lastT=Math.max(...rows.filter(r=>r.d).map(r=>r.d.t),0);
   $('home-line').textContent=!evs.length?'Let\'s get some race times in.':goats?`You're ahead of the shark in ${goats} event${goats>1?'s':''}. Keep it up.`:beasts?`The shark is within reach in ${beasts} event${beasts>1?'s':''}.`:'Every swim gets you closer. Here\'s where the shark is.';
   if(evs.length){const ch=[[`${evs.length} event${evs.length>1?'s':''}`,''],[`${rows.filter(r=>r.s!=null).length} swims`,'']];
     if(goats)ch.push([`${goats} GOAT`,'st-goat']);if(beasts)ch.push([`${beasts} beast mode`,'st-beast']);
+    const dr=seasonDrops(rows);if(dr.n)ch.push([`${gapTxt(dr.tot)} dropped this season`,'st-drop']);
     if(lastT)ch.push([`Last meet ${shortDate(lastT)}`,'']);
     $('home-chips').innerHTML=ch.map(([t,c])=>`<span class="chip ${c}">${esc(t)}</span>`).join('')}
   const nb=nextBday(p.birth),na=ageAt(p.birth,nb),days=Math.round((nb-T)/DAY);
@@ -109,7 +112,7 @@ function renderHome(){const rows=D(),p=P(),evs=evsWith(rows);
   if(olderBox)$('cards').after(olderBox);document.querySelectorAll('#v-home .older').forEach(d=>d!==olderBox&&d.remove());
   const ck=checks().length;$('home-chk').hidden=!ck;if(ck)$('home-chk').textContent=`${ck} thing${ck>1?'s':''} to check in your races. Tap to review.`;
   const chase=$('h-vchase').getAttribute('aria-pressed')==='true',strv=$('h-vstr').getAttribute('aria-pressed')==='true';$('cards').hidden=chase||strv;$('home-pool').hidden=!chase;$('home-str').hidden=!strv;document.querySelectorAll('#v-home .older').forEach(d=>d.hidden=chase||strv);if(strv)renderStrengths(rows,st);
-  backupNotice();goatNotice(st);
+  backupNotice();goatNotice(st);meetNotice();syncNotice();oneNotice();
   if(chase)renderPool($('home-pool'),st.filter(o=>o.x.t&&o.l.d.t>=cutoff).map(o=>({e:o.ev,p:o.b,t:o.x.t})));else stopPool();
   $('home-seg').hidden=!evs.length;
   $('home-std').textContent=evs.length?`Each event's shark is its goal. Events without a goal use ${SHARKFALL(p)} for ${agNow()} ${p.sex}. Set a goal on any event to pick its shark and beast.`:''}
@@ -154,7 +157,105 @@ $('gc-x').addEventListener('click',closeCel);$('gc-home').addEventListener('clic
 $('gc-cards').addEventListener('scroll',()=>{const c=$('gc-cards'),w=c.firstElementChild?c.firstElementChild.offsetWidth+12:1,i=Math.round(c.scrollLeft/w);
   [...$('gc-dots').children].forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gcel').hidden)closeCel()});
-$('ng-x').addEventListener('click',goatsDone);
+$('ng-x').addEventListener('click',()=>{goatsDone();renderHome()});
+
+// ----- after adding times: what changed (new bests, sharks caught, beast mode), season drops, a burst for every new best -----
+const seasonStart=(t=T)=>{const d=new Date(t),y=d.getUTCFullYear();return Date.UTC(d.getUTCMonth()>=8?y:y-1,8,1)};  // seasons start Sep 1
+function seasonDrops(rows=D()){const ss=seasonStart();let tot=0,n=0;
+  evsWith(rows).forEach(ev=>{const a=good(rows,ev),pre=bestOf(a.filter(r=>r.d.t<ss)),now=bestOf(a);if(pre&&now&&now.s<pre.s-.004){tot+=pre.s-now.s;n++}});return{tot,n}}
+const dropTxt=d=>d.n?`This season: ${gapTxt(d.tot)} dropped across ${d.n} event${d.n>1?'s':''}.`:'';
+function snapBests(rows=D()){const m={};evsWith(rows).forEach(ev=>{const b=bestOf(good(rows,ev));m[ev]={b,k:statusOf(ev,b).k}});return m}
+function burst(box){if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;const el=box||document.body,b=document.createElement('div');b.className='burst'+(box?' in':'');b.setAttribute('aria-hidden','true');
+  const C=['#ffd166','#ff5d8f','#4cc9f0','#7bd389','#b388ff','#ff9f1c'];
+  b.innerHTML=Array.from({length:18},(_,i)=>{const a=(i/18)*Math.PI*2+Math.random()*.3,r=70+Math.random()*70;return`<i style="--x:${Math.round(Math.cos(a)*r)}px;--y:${Math.round(Math.sin(a)*r-40)}px;--r:${Math.round(Math.random()*540)}deg;background:${C[i%6]}"></i>`}).join('');
+  el.append(b);setTimeout(()=>b.remove(),1400)}
+let RESGOATS=[];
+function showResults(ids,before){const rows=D(),set=new Set(ids),added=rows.filter(r=>set.has(r.id));if(!added.length)return;
+  const out=[],goats=[];let pbs=0,beasts=0;
+  const byEv=new Map();added.forEach(r=>{if(!byEv.has(r.event))byEv.set(r.event,[]);byEv.get(r.event).push(r)});
+  byEv.forEach((list,ev)=>{const was=before[ev],fast=bestOf(list.filter(r=>r.s!=null&&r.d&&!r.relay)),b=bestOf(good(rows,ev)),x=b&&!isRelay(ev)?statusOf(ev,b):{k:'none'};
+    list.forEach(r=>{const tags=[];
+      if(r===fast&&b&&r.id===b.id){
+        if(was&&was.b&&r.s<was.b.s-.004){tags.push(['pb',`New best · ${gapTxt(was.b.s-r.s)} faster`]);pbs++}else if(!was)tags.push(['first','First swim in this event']);
+        if(x.k==='goat'&&(!was||was.k!=='goat')){tags.push(['goat','Caught the shark!']);goats.push({ev,b,x})}
+        else if(x.k==='beast'&&(!was||was.k==='shark')){tags.push(['beast',`${beastFor(ev)==='orca'?'Orca':'Grizzly'} mode`]);beasts++}}
+      else if(r.s!=null&&b&&!r.relay&&r.s-b.s<.005&&r.id!==b.id)tags.push(['tie','Tied your best']);
+      out.push({r,tags})})});
+  out.sort((a,b)=>b.tags.length-a.tags.length||(ORDER.indexOf(a.r.event)+1||99)-(ORDER.indexOf(b.r.event)+1||99));
+  const meets=[...new Set(added.map(r=>r.meet))];
+  $('res-k').textContent=meets.length===1?`${meets[0]} · ${added[0].date}`:`${added.length} swims added`;
+  $('res-h').textContent=goats.length?(goats.length>1?`${goats.length} sharks caught!`:'You caught the shark!'):pbs?`${pbs} new best${pbs>1?'s':''}!`:beasts?'Beast mode!':added.length>1?'Swims added':'Swim added';
+  $('res-drop').textContent=dropTxt(seasonDrops(rows))||(pbs?'':'Every race counts. The next one could be the drop.');
+  $('res-list').innerHTML=out.map(({r,tags})=>`<li class="rs${tags.length?' hit':''}"><span class="rs-ev">${esc(r.event)}</span><b class="rs-t">${esc(r.time)}</b>${tags.length?`<span class="rs-tags">${tags.map(([k,t])=>`<i class="tg tg-${k}">${esc(t)}</i>`).join('')}</span>`:''}</li>`).join('');
+  const u=unsent();$('res-sync').hidden=!u;if(u)$('res-sync-t').textContent=unsentTxt(u)+' Send them so both phones match.';
+  RESGOATS=goats;$('res-goat').hidden=!goats.length;$('res-goat').textContent=goats.length>1?'See the GOATs':'See the GOAT';
+  $('res-goals').hidden=!!goats.length||DEV.access==='view'||!pbs||!added.some(r=>{const g=goalFor(r.event);return!g||goalProgress(g,bestOf(good(rows,r.event))).hit});
+  $('res').showModal();$('res-h').focus();if(pbs||goats.length||beasts)setTimeout(()=>burst($('res-burst')),120)}
+$('res-ok').addEventListener('click',()=>$('res').close());
+$('res-goat').addEventListener('click',()=>{$('res').close();const g=RESGOATS.slice(),seen=goatsSeen();g.forEach(o=>seen[o.ev]=o.x.t.s);try{localStorage.setItem(GKEY,JSON.stringify(seen))}catch(x){}showCel(g)});
+$('res-goals').addEventListener('click',()=>{$('res').close();openSeason()});
+$('res-sync-go').addEventListener('click',()=>{$('res').close();$('s-send').click()});
+// one-race mode: everything added since opening Add counts as one batch for the results screen
+let BATCH=null;
+
+// ----- Home: "How did the meet go?" for a scheduled meet in the last week with no times yet -----
+function meetDue(){if(DEV.access!=='full')return null;const dis=new Set(S.dismissed||[]),rows=D();
+  return meetsSorted().filter(m=>m.t<=T&&m.t>=T-7*DAY&&!dis.has('meet:'+m.id)).reverse().find(m=>{const d=pdate(m.date);return d&&!rows.some(r=>r.d&&r.d.lo<=d.hi&&d.lo<=r.d.hi)})||null}
+const isoOf=t=>new Date(t).toISOString().slice(0,10);
+function useMeet(m){$('a-date').value=isoOf(m.t);$('a-meet').value=m.meet;$('b-date').value=isoOf(m.t);$('b-meet').value=m.meet;$('e-a-meet').textContent=''}
+let MEETQ=null;
+function meetNotice(){MEETQ=meetDue();$('home-meet').hidden=!MEETQ;if(MEETQ)$('home-meet-t').innerHTML=`<b>How did ${esc(MEETQ.meet)} go?</b> Add ${P().name}'s times from ${MEETQ.t>=T?'today':esc(shortDate(MEETQ.t))}. The date and meet are filled in for you.`}
+$('home-meet-go').addEventListener('click',()=>{if(!MEETQ)return;useMeet(MEETQ);location.hash='add'});
+$('home-meet-x').addEventListener('click',()=>{if(!MEETQ)return;const id='meet:'+MEETQ.id;commit(()=>{S.dismissed=[...(S.dismissed||[]),id]},'Hidden. You can still add times from the Add tab.',true)});
+function syncNotice(){const u=unsent(),snz=DEV.syncSnooze&&DEV.syncSnooze>Date.now();$('home-sync').hidden=!u||snz||DEV.access==='view';if(!$('home-sync').hidden)$('home-sync-t').innerHTML=`<b>${esc(unsentTxt(u))}</b> Send them so both phones match.`}
+$('home-sync-go').addEventListener('click',()=>$('s-send').click());
+$('home-sync-x').addEventListener('click',()=>{DEV.syncSnooze=Date.now()+DAY;saveDev();renderHome()});
+// only one notice on Home at a time, most important first
+const NOTICES=['home-goat','home-meet','home-sync','home-bk','home-chk','home-bday'];
+function oneNotice(){let shown=false;NOTICES.forEach(id=>{if(!$(id).hidden){if(shown)$(id).hidden=true;shown=true}})}
+
+// ----- Add form: one-tap meets (scheduled ones from the last 10 days and the next 2) and usual events -----
+function meetChips(){const list=meetsSorted().filter(m=>m.t>=T-10*DAY&&m.t<=T+2*DAY).reverse().slice(0,4);
+  [['a',$('a-meet').value],['b',$('b-meet').value]].forEach(([k,cur])=>{$(k+'-meetsbox').hidden=!list.length;
+    $(k+'-meets').innerHTML=list.map(m=>`<button type="button" class="chip" data-id="${esc(m.id)}" aria-pressed="${cur===m.meet}">${esc(m.meet)} · ${esc(shortDate(m.t))}</button>`).join('')})}
+['a-meets','b-meets'].forEach(id=>$(id).addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;const m=meetsSorted().find(x=>x.id===b.dataset.id);if(m){useMeet(m);meetChips();if(id==='a-meets')$('a-time').focus()}}));
+function evChips(){const rows=D().filter(r=>!r.relay&&r.d&&r.d.t>=T-400*DAY),n={};rows.forEach(r=>n[r.event]=(n[r.event]||0)+1);
+  const top=Object.keys(n).sort((a,b)=>n[b]-n[a]).slice(0,6).sort((a,b)=>ORDER.indexOf(a)-ORDER.indexOf(b)),cur=$('a-ev').value;
+  $('a-evs').innerHTML=top.map(e=>`<button type="button" class="chip" aria-pressed="${e===cur}">${esc(e)}</button>`).join('')}
+$('a-evs').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('a-ev').value=b.textContent;evChips();$('a-time').focus()});
+$('a-ev').addEventListener('change',evChips);$('a-meet').addEventListener('input',meetChips);$('b-meet').addEventListener('input',meetChips);
+function renderAdd(){renderRecent();meetChips();evChips()}
+
+// ----- Goals: every goal in one list, and season goals for every event on one screen -----
+function renderGoals(){const rows=D(),gs=(S.goals||[]).slice().sort((a,b)=>(ORDER.indexOf(a.event)+1||99)-(ORDER.indexOf(b.event)+1||99));
+  $('g-list').innerHTML=gs.length?gs.map(g=>{const b=bestOf(good(rows,g.event)),q=goalProgress(g,b),t=target(g.event);
+    return`<a class="goalrow${q.hit?' hit':''}" href="${evHash(g.event)}"><span class="gl-top"><b class="gl-ev">${esc(g.event)}</b><b class="gl-t">${esc(fmt(t?.s||secs(g.target)))}</b></span>
+      <span class="gl-m">${esc(t&&t.label!=='your goal'?t.label:'Your own time')} · by ${esc(normDate(g.by))}</span><span class="gbar"><i style="width:${Math.round(q.prog*100)}%"></i></span>
+      <span class="gl-s">${q.hit?'<b class="up">Goal hit!</b>':`<b>${gapTxt(q.now-q.st)}</b> left to cut · ${q.days<0?'date passed':q.days===0?'today':`${q.days} day${q.days===1?'':'s'} left`}`}${b?` · best ${esc(fmt(b.s))}`:''}</span></a>`}).join(''):
+    `<div class="empty"><p><b>No goals yet.</b> A goal picks the shark for an event. Set them all at once below, or one at a time on any event.</p></div>`;
+  $('g-open').hidden=!$('g-season').hidden||!evsWith(rows).length;$('g-open').textContent=gs.length?'Set season goals for more events':'Set your season goals'}
+function champMeet(){const up=upcomingMeets().filter(m=>m.t>T+13*DAY&&m.t<T+200*DAY);return up.filter(m=>/champ|sectional|state|final|conference|league meet/i.test(m.meet)).pop()||up.filter(m=>m.t<T+120*DAY).pop()||null}
+function openSeason(){location.hash='goals';$('g-season').hidden=false;const opts=[],cm=champMeet();
+  if(cm)opts.push([`${cm.meet} · ${shortDate(cm.t)}`,isoOf(cm.t)]);
+  upcomingMeets().filter(m=>m.t>T+13*DAY&&m!==cm&&(!cm||m.id!==cm.id)).slice(0,2).forEach(m=>opts.push([`${m.meet} · ${shortDate(m.t)}`,isoOf(m.t)]));
+  [['8 weeks',56],['12 weeks',84]].forEach(([l,d])=>opts.push([l,isoOf(T+d*DAY)]));
+  $('g-by').value=opts[0][1];$('g-dates').innerHTML=opts.map(([l,v],i)=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${i===0}">${esc(l)}</button>`).join('');
+  const rows=D();$('g-rows').innerHTML=evsWith(rows).filter(ev=>latestOf(good(rows,ev)).d.t>=T-365*DAY).map(ev=>{const b=bestOf(good(rows,ev)),g=goalFor(ev),fast=sharkOpts(ev).filter(o=>o.s<b.s-.004).sort((a,c)=>c.s-a.s),n=fast[0];
+    const has=g&&!goalProgress(g,b).hit;
+    return`<div class="sgr${n?'':' none'}" data-ev="${esc(ev)}"><label class="sg-l"><input type="checkbox"${n&&!has?' checked':''}${n?'':' disabled'}><span><b>${esc(ev)}</b><small>Best ${esc(fmt(b.s))}${has?` · goal now ${esc(g.target)}`:''}</small></span></label>
+      ${n?`<select aria-label="Shark for ${esc(ev)}">${fast.map(o=>`<option value="${esc(o.key)}">${esc(o.label)} ${esc(o.t)} · cut ${gapTxt(b.s-o.s)}</option>`).join('')}</select>`:`<p class="hint">You've beaten every cut we have. Pick your own time on the event page.</p>`}</div>`}).join('');
+  renderGoals();setTimeout(()=>{$('g-season').scrollIntoView({block:'start'});$('g-season-h').focus({preventScroll:true})},30)}
+$('g-open').addEventListener('click',openSeason);
+$('g-cancel').addEventListener('click',()=>{$('g-season').hidden=true;renderGoals()});
+$('g-dates').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('g-by').value=b.dataset.v;$('g-dates').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b))});
+$('g-by').addEventListener('change',()=>$('g-dates').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===$('g-by').value)));
+$('g-save').addEventListener('click',()=>{const by=$('g-by').value;if(!by||Date.parse(by)<=T){toast('Pick a goal date in the future.');return}
+  const rows=D(),picks=[...$('g-rows').querySelectorAll('.sgr')].filter(r=>r.querySelector('input:checked')).map(r=>{const ev=r.dataset.ev,key=r.querySelector('select').value,o=sharkOpts(ev).find(x=>x.key===key);return o&&{ev,o}}).filter(Boolean);
+  if(!picks.length){toast('Tick at least one event.');return}
+  $('g-season').hidden=true;
+  commit(()=>{S.goals=S.goals||[];picks.forEach(({ev,o})=>{const old=goalFor(ev);S.goals=S.goals.filter(g=>g.event!==ev);
+    S.goals.push({id:uid(),event:ev,shark:o.key,sharkLabel:o.label,target:o.t,by,start:fmt(bestOf(good(rows,ev)).s),focus:old?.focus||'',beast:beastFor(ev),beastPct:pctFor(ev),created:isoToday()})})},
+    `Saved ${picks.length} goal${picks.length>1?'s':''}. Each event's shark is set.`,true);window.scrollTo(0,0)});
 
 // ----- computer layout (1024px and wider): the app bar becomes a sidebar with the tabs, next meet and sample bar -----
 const WIDE=matchMedia('(min-width:1024px)');
@@ -177,10 +278,13 @@ function addOne(force){const date=$('a-date').value,ev=$('a-ev').value,tm=raceTi
   if(dup&&!force){PENDING=row;$('a-dupe').hidden=false;$('a-dupe').innerHTML=`Looks like this is already here: <b>${esc(dup.event)} ${esc(dup.time)}</b> at ${esc(dup.meet)} (${esc(dup.date)}).<br><button type="button" id="a-anyway">Add it anyway</button><button type="button" id="a-skip">Don't add</button>`;
     $('a-anyway').onclick=()=>addOne(true);$('a-skip').onclick=()=>{$('a-dupe').hidden=true;PENDING=null;$('a-time').value='';$('a-time').focus()};return}
   $('a-dupe').hidden=true;
-  const s=secs(row.time),pb=bestOf(good(D(),ev));
-  commit(()=>{S.rows.push(row);RECENT.unshift(row.id)},s!=null&&pb&&s<pb.s&&!RELAYS.includes(ev)?`New best in ${ev}! ${gapTxt(pb.s-s)} faster.`:`Added ${ev} ${row.time}.`,true);
+  const s=secs(row.time),pb=bestOf(good(D(),ev)),isPb=s!=null&&pb&&s<pb.s-.004&&!RELAYS.includes(ev);
+  if(!BATCH)BATCH={before:snapBests(),ids:[]};BATCH.ids.push(row.id);
+  commit(()=>{S.rows.push(row);RECENT.unshift(row.id)},isPb?`New best in ${ev}! ${gapTxt(pb.s-s)} faster.`:`Added ${ev} ${row.time}.`,true);
+  if(isPb)burst();
   $('a-time').value='';$('a-note').value='';$('a-time').focus()}
 function renderRecent(){const rs=RECENT.map(id=>S.rows.find(r=>r.id===id)).filter(Boolean).slice(0,8);
+  const live=BATCH?BATCH.ids.filter(id=>S.rows.some(r=>r.id===id)).length:0;$('a-done').hidden=!live;
   $('a-recent').innerHTML=rs.length?`<p class="ja-h">Just added</p>`+rs.map(r=>`<div class="ja-row"><span>${esc(r.event)} <span class="opt">· ${esc(r.meet)}</span></span><b>${esc(r.time)}</b></div>`).join(''):''}
 
 // ----- paste -----
@@ -205,13 +309,19 @@ function classify(){const rows=D(),seen=[];PREV.forEach(p=>{const q=prepRow(p.ro
   if(!p.probs.length)seen.push(p.row);if(p.on==null)p.on=!p.probs.length&&!p.dup;if(p.probs.length)p.on=false})}
 function renderPrev(){classify();const n=PREV.filter(p=>p.on).length,dups=PREV.filter(p=>p.dup).length,fix=PREV.filter(p=>p.probs.length).length;
   $('b-sum').textContent=`Found ${PREV.length} swim${PREV.length>1?'s':''}`+(dups?` · ${dups} already here`:'')+(fix?` · ${fix} to fix`:'');
-  $('b-rows').innerHTML=PREV.map((p,i)=>{const r=p.row,k=p.probs.length?'fix':p.on?'':'skip';
+  // what each new swim would do: new best, catches the shark (only the fastest ticked swim per event counts)
+  const rows=D(),fast={};PREV.forEach(p=>{const s=secs(p.row.time);if(p.on&&s!=null&&!isRelay(p.row.event)&&(!fast[p.row.event]||s<fast[p.row.event].s))fast[p.row.event]={p,s}});
+  const flags=p=>{const f=fast[p.row.event];if(!f||f.p!==p)return'';const b=bestOf(good(rows,p.row.event)),t=target(p.row.event),out=[];
+    if(b&&f.s<b.s-.004)out.push(`<i class="tg tg-pb">New best · ${gapTxt(b.s-f.s)} faster</i>`);else if(!b)out.push('<i class="tg tg-first">First swim in this event</i>');
+    if(t&&f.s<=t.s&&(!b||b.s>t.s))out.push('<i class="tg tg-goat">Beats the shark!</i>');return out.join('')};
+  const groups=[];PREV.forEach((p,i)=>{let g=groups.find(x=>x.k===p.g);if(!g)groups.push(g={k:p.g,items:[]});g.items.push([p,i])});
+  $('b-rows').innerHTML=groups.map(g=>{const r0=g.items[0][0].row;
+    return`<div class="pgrp"><div class="pg-h" data-g="${esc(g.k)}"><input data-gk="meet" value="${esc(r0.meet)}" aria-label="Meet for these swims" placeholder="Meet name" list="meets"><input data-gk="date" value="${esc(r0.date)}" aria-label="Date for these swims" placeholder="Jan 31, 2026"><span class="pg-n">${g.items.length} swim${g.items.length>1?'s':''}</span></div>`+
+    g.items.map(([p,i])=>{const r=p.row,k=p.probs.length?'fix':p.on?'':'skip',fl=p.probs.length||p.dup?'':flags(p);
     return`<div class="pv ${k}" data-i="${i}"><input type="checkbox" aria-label="Add this swim" ${p.on?'checked':''} ${p.probs.length?'disabled':''}>
       <div class="pv-main"><select data-k="event" aria-label="Event">${isEvent(r.event)?'':`<option selected>${esc(r.event||'Pick event')}</option>`}${evOptions(r.event)}</select>
-      <input data-k="time" value="${esc(r.time)}" aria-label="Time" inputmode="decimal">
-      <input data-k="meet" class="wide" value="${esc(r.meet)}" aria-label="Meet" placeholder="Meet name" list="meets">
-      <input data-k="date" class="wide" value="${esc(r.date)}" aria-label="Date" placeholder="Jan 31, 2026"></div>
-      <p class="pv-st">${p.probs.length?'Fix the '+p.probs.join(', ')+' to add this one.':p.dup?'Already here, so it\'s skipped. Tick it to add anyway.':'New'}</p></div>`}).join('');
+      <input data-k="time" value="${esc(r.time)}" aria-label="Time" inputmode="decimal"></div>
+      <p class="pv-st">${p.probs.length?'Fix the '+p.probs.map(x=>x==='meet'||x==='date'?x+' (above)':x).join(', ')+' to add this one.':p.dup?'Already here, so it\'s skipped. Tick it to add anyway.':fl||'New'}</p></div>`}).join('')+'</div>'}).join('');
   $('b-add').textContent=n?`Add ${n} swim${n>1?'s':''}`:'Nothing selected';$('b-add').disabled=!n;$('b-prev').hidden=false}
 // ----- races list -----
 function renderRaces(){const rows=D(),f=$('r-ev').value,q=$('r-q').value.trim().toLowerCase();
@@ -248,10 +358,10 @@ function download(name,text,type){const a=document.createElement('a');a.href=URL
 const fileTag=()=>`${P().name.replace(/[^A-Za-z0-9]+/g,'-')}-${isoToday()}`;
 // ----- routing -----
 function renderAll(){if(!S||$('main').hidden)return;meetsList();sideNext();
-  ({home:renderHome,add:renderRecent,races:renderRaces,meets:renderMeets,more:renderMore,event:renderEvent})[TAB]()}
+  ({home:renderHome,add:renderAdd,goals:renderGoals,races:renderRaces,meets:renderMeets,more:renderMore,event:renderEvent})[TAB]()}
 function route(){let v=location.hash.slice(1);if(!v.startsWith('event/'))NEXT=null;if(v.startsWith('event/')){EV=decodeURIComponent(v.slice(6));v='event'}else if(v==='event')v='home';if(!VIEWS.includes(v))return;if(v==='add'&&DEV.access!=='full'){location.replace('#home');return}if(v!=='event'&&v!=='home')stopPool();
   if($('main').hidden){if(!S)S=load();if(!S)return;showMain(location.hash.slice(1));return}
-  TAB=v;VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});const tv=v==='event'?'home':v;document.querySelectorAll('.tabbar a').forEach(a=>a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+  TAB=v;VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});const tv=v==='event'||v==='goals'?'home':v;document.querySelectorAll('.tabbar a').forEach(a=>a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   renderAll();window.scrollTo(0,0)}
 function showMain(v){S=load();if(!S)return;sampleUI();$('launch').hidden=true;document.body.style.overflow='';$('app').hidden=true;$('main').hidden=false;$('m-who').textContent=`${P().name} · ${agNow()}`;
   if(!$('a-date').value)$('a-date').value=isoToday();if(!$('a-ev').options.length)$('a-ev').innerHTML=evOptions('50 Free');
@@ -260,17 +370,20 @@ function afterSetup(s){S=s;const hv=location.hash.slice(1);if(s.rows&&s.rows.len
 window.addEventListener('hashchange',route);
 // ----- wire up -----
 $('p-one').addEventListener('submit',e=>{e.preventDefault();addOne(false)});
+$('a-done').addEventListener('click',()=>{if(!BATCH)return;const b=BATCH;BATCH=null;RECENT=[];renderRecent();showResults(b.ids,b.before)});
 $('a-time').addEventListener('blur',()=>{const n=raceTime($('a-time').value);if(n.ok&&n.t)$('a-time').value=n.t});
 ['t-one','t-paste'].forEach(id=>$(id).addEventListener('click',()=>{const one=id==='t-one';$('t-one').setAttribute('aria-selected',one);$('t-paste').setAttribute('aria-selected',!one);$('p-one').hidden=!one;$('p-paste').hidden=one}));
 $('b-read').addEventListener('click',()=>{$('e-b').textContent='';const rows=parseBulk($('b-text').value,$('b-meet').value.trim(),normDate($('b-date').value));
   if(!rows.length){$('e-b').textContent='No swims found. Each line needs an event (like 100 Free) and a time.';$('b-prev').hidden=true;return}
-  PREV=rows.map(r=>({row:{...r,id:uid()},on:null}));renderPrev();$('b-prev').scrollIntoView({block:'start'})});
-$('b-rows').addEventListener('change',e=>{const el=e.target,pv=el.closest('.pv');if(!pv)return;const p=PREV[+pv.dataset.i];
+  PREV=rows.map(r=>({row:{...r,id:uid()},on:null,g:`${r.meet||''}|${r.date||''}`}));renderPrev();$('b-prev').scrollIntoView({block:'start'})});
+$('b-rows').addEventListener('change',e=>{const el=e.target;
+  if(el.dataset.gk){const g=el.closest('.pg-h').dataset.g;PREV.forEach(p=>{if(p.g===g){p.row[el.dataset.gk]=el.value;if(p.probs.length)p.on=null}});renderPrev();return}
+  const pv=el.closest('.pv');if(!pv)return;const p=PREV[+pv.dataset.i];
   if(el.type==='checkbox'){p.on=el.checked;renderPrev();return}
   p.row[el.dataset.k]=el.value;if(p.probs.length)p.on=null;renderPrev()});
 $('b-add').addEventListener('click',()=>{const add=PREV.filter(p=>p.on&&!p.probs.length).map(p=>({...p.row,id:uid()}));if(!add.length)return;
-  commit(()=>{S.rows.push(...add);RECENT.unshift(...add.map(r=>r.id))},`Added ${add.length} swim${add.length>1?'s':''}.`,true);
-  PREV=[];$('b-prev').hidden=true;$('b-text').value='';location.hash='races'});
+  const before=snapBests();commit(()=>{S.rows.push(...add);RECENT.unshift(...add.map(r=>r.id))},`Added ${add.length} swim${add.length>1?'s':''}.`,true);
+  PREV=[];$('b-prev').hidden=true;$('b-text').value='';location.hash='races';showResults(add.map(r=>r.id),before)});
 $('r-ev').addEventListener('change',renderRaces);$('r-q').addEventListener('input',renderRaces);
 $('r-list').addEventListener('click',e=>{const ok=e.target.closest('[data-ok]');if(ok){const id=ok.dataset.ok;commit(()=>{S.dismissed=[...(S.dismissed||[]),id]},'Marked as fine.',true);return}const b=e.target.closest('.race');if(b)openEdit(b.dataset.id)});
 $('cards').addEventListener('click',e=>{const c=e.target.closest('.card');if(c)location.hash=evHash(c.dataset.ev)});

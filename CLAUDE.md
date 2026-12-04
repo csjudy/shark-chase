@@ -80,7 +80,8 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 
 `sharkchase.v1` = `{v, profile, rows, goals, schedule, dismissed, tomb, lastBackup, dirty, backupSnooze, sample?}`
 (`sample: true` only while the sample swimmer is loaded; sample row ids start with `smp-`)
-`sharkchase.device` = `{id, name, access: full|goals|view, peers}` (per phone, never synced)
+`sharkchase.device` = `{id, name, access: full|goals|view, peers, sentAt, syncSnooze}` (per phone, never synced;
+`sentAt` = last time this phone sent its changes, for the "N new swims aren't on Mom's phone yet" reminder)
 `sharkchase.goats` = `{event: shark seconds}`: GOATs this phone already celebrated (per phone, never synced)
 
 - **profile**: `name, birth (YYYY-MM), sex (boys|girls), state (ny|custom|none), customCuts {label,cuts}`
@@ -167,7 +168,21 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   routing and handlers are unchanged. Home cards go 3+ across; the event page is two columns (`.ev-main` / `.ev-side`)
   and shows the lane and the times chart together (`WIDE` in main.js). Resizing switches live.
 
+- Upkeep (built for parents): times can be typed as plain digits (`normTime`: "2835" → 28.35, "10235" → 1:02.35).
+  The Add form has one-tap chips for scheduled meets from the last 10 days / next 2 and the swimmer's 6 usual events.
+  Adding times ends on a results screen (`showResults` in main.js, `#res` dialog): new bests, sharks caught (→ See the GOAT),
+  beast mode, and the season's total drop (`seasonDrops`, seasons start Sep 1). One-race mode batches everything added
+  until "Done adding"; every new best gets a confetti `burst()`. The paste review is grouped under one editable
+  meet/date heading per meet and flags "New best" and "Beats the shark".
+- Home shows **one notice at a time** (`NOTICES` order: new GOAT, "How did <meet> go?" for a scheduled meet in the last
+  week with no times, unsent swims, backup, things to check, birthday). Hiding a meet card stores `meet:<id>` in `dismissed`.
+- Goals view (`#goals`, linked from Home): every goal with time left to cut and days left, plus "Set season goals": every
+  event on one screen with the closest faster cut, one date (a championship meet from the schedule by default), Save all.
+  The goal planner also starts at the closest faster cut (`nextShark`); focus and beast are under "More options".
+- Setup: high school state defaults to None; "Joining from another phone?" loads their sync file or pasted text
+  (`restoreFrom` in index_src.html). Sync sits near the top of More.
+
 ## Ideas not built yet
 
-LCM course; Sectionals cuts for girls and other sections; editing a custom-cut set from the goal planner;
+Siblings / more than one swimmer per phone (planned, on hold); LCM course; Sectionals cuts for girls and other sections; editing a custom-cut set from the goal planner;
 appending new meet results as CJ sends them (paste from SwimCloud into the Add → paste screen).
