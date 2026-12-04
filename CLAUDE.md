@@ -81,6 +81,7 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 `sharkchase.v1` = `{v, profile, rows, goals, schedule, dismissed, tomb, lastBackup, dirty, backupSnooze, sample?}`
 (`sample: true` only while the sample swimmer is loaded; sample row ids start with `smp-`)
 `sharkchase.device` = `{id, name, access: full|goals|view, peers}` (per phone, never synced)
+`sharkchase.goats` = `{event: shark seconds}`: GOATs this phone already celebrated (per phone, never synced)
 
 - **profile**: `name, birth (YYYY-MM), sex (boys|girls), state (ny|custom|none), customCuts {label,cuts}`
   (custom HS state cut), `course: 'SCY'`, `target` = **default shark** for events with no goal
@@ -127,7 +128,8 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 - Title: "SHARK" white + "CHASE" yellow, Barlow Condensed 700 italic uppercase. Body: Barlow.
 - Art style for launch, beasts, shark, GOAT: cartoon but cool and intense. Thick dark outlines, flat colors with
   cel shading and hatching, halftone dots, sunburst rays. Shark has black eyes with slanted brows (launch and
-  Shark page must match). Grizzly = orange bg, Orca = blue, Shark = teal underwater, GOAT = purple/gold on a hill.
+  Shark page must match). Grizzly = orange bg, Orca = blue, Shark = teal underwater, GOAT = "Sea Stack": proud on a rock pillar in the sea
+  under a purple sunburst and fireworks, goggles and gold medal, the beaten shark's fin below, confetti falling.
 - Copy: plain, short, kid-friendly, second person ("you"). It should appeal to all kids, girls included.
   No jargon in the UI ("cuts", "time standard" are fine; avoid "PWA", "localStorage").
 
@@ -149,6 +151,11 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   stays 13 and his meets stay upcoming. Chosen to show GOAT, beast (bear, orca, a 5% range) and shark states and
   every goal type. A yellow bar on every tab invites trying things, and has Reset sample (back to the original Nitro) and
   Erase sample (back to setup). Both need a second tap if the person added races. The setup box only shows when no swimmer is saved.
+- GOAT celebration: the GOAT art carries its own falling confetti and twinkling fireworks (classes `gcf`/`gfw`,
+  animations in avatars.css). GOAT lanes in the shark chase are purple with a gold edge, a "GOAT!" sticker, a gold
+  halo, speed lines and a confetti burst in the same six colors. Home shows a "New GOAT!" banner once per beaten
+  shark on each phone (`sharkchase.goats` = {event: shark seconds}; a faster shark beaten later counts again);
+  "See the GOAT" opens the GOAT page (`showAv('goat')`, no Choose buttons). All of it stops for reduced motion.
 
 ## Ideas not built yet
 

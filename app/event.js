@@ -9,20 +9,22 @@ function stopPool(){CHANIMS.forEach(a=>a.cancel());CHANIMS=[];clearInterval(IMTI
 function renderPool(box,list){stopPool();
   if(!list.length){box.innerHTML='<p style="color:#fff;padding:16px;margin:0">No shark time for this event in this age group yet.</p>';return}
   box.innerHTML=list.map(x=>{const gap=x.p.s-x.t.s,done=gap<=0,beast=!done&&gap/x.t.s<=pctFor(x.e)/100;
-    return`<div class="plane" data-ev="${esc(x.e)}"><div class="plab"><b>${esc(x.e)}</b>${esc(fmt(x.p.s))} · shark ${fmt(x.t.s)}<br>${done?`<span class="ok">GOAT mode: ahead by ${gapTxt(gap)}</span>`:beast?`<span class="bst">BEAST MODE: ${gapTxt(gap)} to catch it</span>`:`<span class="gap">${gapTxt(gap)} to catch it</span>`}</div><div class="water${beast?' fast':''}"></div></div>`}).join('');
+    return`<div class="plane${done?' goat':''}" data-ev="${esc(x.e)}"><div class="plab">${done?'<span class="gstk" aria-hidden="true">GOAT!</span>':''}<b>${esc(x.e)}</b>${esc(fmt(x.p.s))} · shark ${fmt(x.t.s)}<br>${done?`<span class="ok">GOAT mode: ahead by ${gapTxt(gap)}</span>`:beast?`<span class="bst">BEAST MODE: ${gapTxt(gap)} to catch it</span>`:`<span class="gap">${gapTxt(gap)} to catch it</span>`}</div><div class="water${beast?' fast':''}"></div></div>`}).join('');
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   [...box.querySelectorAll('.plane')].forEach((ln,i)=>{const x=list[i],water=ln.querySelector('.water'),W=water.clientWidth;if(!W)return;
-    const pct=Math.max(0,(x.p.s-x.t.s)/x.t.s),done=pct<=0,beast=!done&&pct<=pctFor(x.e)/100,SWL=67,SKL=82,gapPx=done?10:Math.round(8+Math.min(1,pct/.15)*Math.max(40,W*.42));
+    const pct=Math.max(0,(x.p.s-x.t.s)/x.t.s),done=pct<=0,beast=!done&&pct<=pctFor(x.e)/100,SWL=67,SKL=82,gapPx=done?34:Math.round(8+Math.min(1,pct/.15)*Math.max(40,W*.42));
     const swX=done?SKL+gapPx:0,skX=done?0:SWL+gapPx,packW=SWL+gapPx+SKL;
     const pack=document.createElement('div');pack.className='ppack';
     const stk=STROKE(x.e),cls=stk==='IM'?'st-fly':'st-'+stk.toLowerCase();
-    pack.innerHTML=uniqIds(`<div class="rot ${cls}${done||beast?' gswap':''}${beast?' bswap':''}"${stk==='IM'?' data-im="1"':''} style="transform:translate(${swX+SWL}px,-14px) rotate(90deg)">${done||beast?`<span class="swv">${SWSVG}</span><span class="gtv">${done?GOAT:(beastFor(x.e)==='orca'?ORCA:BEAST)}</span><i class="poof"></i>`:SWSVG}</div><div class="rot" style="transform:translate(${skX+SKL}px,-17px) rotate(90deg)">${SKSVG}</div>`+(done?'':'<i class="poo"></i><i class="poo p2"></i><i class="poo p3"></i>'),`${box.id}${i}`);
+    pack.innerHTML=uniqIds(`<div class="rot ${cls}${done||beast?' gswap':''}${beast?' bswap':''}"${stk==='IM'?' data-im="1"':''} style="transform:translate(${swX+SWL}px,-14px) rotate(90deg)">${done||beast?`<span class="swv">${SWSVG}</span><span class="gtv">${done?GOAT:(beastFor(x.e)==='orca'?ORCA:BEAST)}</span>${done?'<i class="ghalo"></i>':''}<i class="poof"></i>`:SWSVG}</div><div class="rot" style="transform:translate(${skX+SKL}px,-17px) rotate(90deg)">${SKSVG}</div>`+(done?'<i class="spd"></i><i class="spd s2"></i><i class="spd s3"></i>':'<i class="poo"></i><i class="poo p2"></i><i class="poo p3"></i>'),`${box.id}${i}`);
     water.appendChild(pack);
     pack.querySelectorAll('.poo').forEach(el=>{el.style.left=(skX+4)+'px';el.style.top='-3px'});
+    pack.querySelectorAll('.spd').forEach(el=>el.style.left=(SKL+6)+'px');
     if(reduce){pack.style.transform=`translateX(${Math.max(8,(W-packW)/2)}px)`;pack.classList.add('still');return}
-    if(done){const cx=swX+SWL/2,cols=['#f2c14e','#ffffff','#ff7aa2','#5fd3ff','#8ee0b0'];
-      for(let c=0;c<14;c++){const el=document.createElement('i');el.className='conf';el.style.background=cols[c%cols.length];el.style.left=cx+'px';pack.appendChild(el);
-        const ang=c/14*Math.PI*2+Math.random()*.4,r=26+Math.random()*22,tx=Math.cos(ang)*r,ty=Math.sin(ang)*r*.75,rot=Math.random()*720-360;
+    // GOAT: a confetti burst from the goat each time it appears (same colors as the GOAT page)
+    if(done){const cx=swX+SWL/2,cols=['#ffd166','#ffffff','#7fe7f5','#ff7ab8','#a6ef7a','#c07ae8'];
+      for(let c=0;c<24;c++){const el=document.createElement('i');el.className='conf'+(c%4===0?' rd':'');el.style.background=cols[c%cols.length];el.style.left=cx+'px';pack.appendChild(el);
+        const ang=c/24*Math.PI*2+Math.random()*.4,r=30+Math.random()*44,tx=Math.cos(ang)*r*1.3,ty=Math.sin(ang)*r*.7,rot=Math.random()*720-360;
         CHANIMS.push(el.animate([{transform:'translate(0,0) rotate(0)',opacity:0,offset:0},{transform:'translate(0,0) rotate(0)',opacity:0,offset:.3},{transform:'translate(0,0) rotate(0)',opacity:1,offset:.31,easing:'ease-out'},{transform:`translate(${tx}px,${ty}px) rotate(${rot}deg)`,opacity:1,offset:.45},{transform:`translate(${tx-12}px,${ty+14}px) rotate(${rot*1.4}deg)`,opacity:0,offset:.62},{opacity:0,offset:1}],{duration:7000,iterations:Infinity}))}}
     if(beast){for(let c=0;c<8;c++){const el=document.createElement('i');el.className='cspray';el.style.left=(swX+6)+'px';el.style.top=((c%4)*6-10)+'px';pack.appendChild(el);
         CHANIMS.push(el.animate([{transform:'translate(0,0) scaleX(.4)',opacity:0},{transform:'translate(-6px,0) scaleX(1)',opacity:.9,offset:.15},{transform:`translate(${-38-c*5}px,${(c%2?1:-1)*(6+c)}px) scaleX(1.6)`,opacity:0}],{duration:520+c*40,iterations:Infinity,delay:c*70}))}}

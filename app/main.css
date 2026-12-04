@@ -105,3 +105,11 @@ dialog#ed::backdrop,dialog#mted::backdrop{background:rgba(3,15,30,.55)}
 /* while typing on a phone, the keyboard pushes fixed bars over the fields: get them out of the way */
 body.typing .tabbar,body.typing .toast{display:none}
 body.typing #main{padding-bottom:24px}
+/* New GOAT! banner on Home */
+.ngoat{display:grid;grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:2px 8px;background:#06090f;color:#fff;border-radius:12px;padding:12px 8px 12px 16px;margin:0 0 14px;box-shadow:inset 0 0 0 2px #ffd166}
+.ngoat[hidden]{display:none}
+.ng-h{margin:0;font:italic 800 24px/1.1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#ffd166}
+.ng-t{margin:0;font-size:15px;line-height:1.35;grid-column:1}
+.ng-see{grid-column:2;grid-row:1/3;background:#ffd166;color:#06090f;border:0;border-radius:999px;font:700 16px Barlow,sans-serif;padding:11px 16px;min-height:44px;cursor:pointer}
+.ng-x{grid-column:3;grid-row:1/3;background:none;border:0;color:#c9d4e0;font-size:24px;line-height:1;width:44px;height:44px;cursor:pointer}
+.ng-see:focus-visible,.ng-x:focus-visible{outline:3px solid #fff;outline-offset:2px}

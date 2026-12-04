@@ -27,3 +27,10 @@
 .avpage .av-choose[aria-pressed=true]{background:#e8f1f8;color:#0b2a45}
 .av-other{display:block;margin:16px auto 0;font:600 16px Barlow,sans-serif;background:none;border:0;color:#9fc8e8;text-decoration:underline;cursor:pointer;min-height:44px}
 @media(min-width:900px){.avpage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.av-art{max-height:none;height:100svh;position:sticky;top:0}.av-art svg{height:100%;width:100%;object-fit:cover}.av-art::after{display:none}.av-body{padding-top:70px}}
+/* GOAT art: falling confetti and twinkling fireworks (classes set in gen_goat.py) */
+.gcf{transform-box:fill-box;transform-origin:center;animation:gcf linear infinite}
+@keyframes gcf{from{transform:translateY(-560px) rotate(0deg)}to{transform:translateY(560px) rotate(720deg)}}
+.gfw{transform-box:fill-box;transform-origin:center;animation:gfw 1.8s ease-in-out infinite}
+@keyframes gfw{0%,100%{transform:scale(.82);opacity:.7}50%{transform:scale(1.08);opacity:1}}
+@media (prefers-reduced-motion:reduce){.gcf,.gfw{animation:none}}
+.avpage.nobeast .av-choose,.avpage.nobeast .av-other{display:none}

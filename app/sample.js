@@ -53,20 +53,22 @@ function sampleState(){
       sharks:[{id:'club',label:'Club champs cuts',cuts:{'50 Free':'27.00','100 Free':'59.50','100 Back':'1:10.50','100 Fly':'1:12.00','200 IM':'2:30.00'}}],
       beastPct:3,created:new Date().toISOString(),u:Date.now()},
     rows,goals,schedule,dismissed:[],tomb:{},lastBackup:Date.now(),dirty:0}}
+// the New GOAT banner remembers what it showed; a fresh or reset sample starts over
+const goatsForget=()=>{try{localStorage.removeItem('sharkchase.goats')}catch(x){}};
 const sampleOwn=()=>S&&S.sample?(S.rows||[]).filter(r=>!String(r.id).startsWith('smp-')).length:0;
 function sampleUI(){const s=load();$('sample-box').hidden=!!s;$('samplebar').hidden=!(s&&s.sample);
   const b=$('sb-erase'),r=$('sb-reset');delete b.dataset.armed;delete r.dataset.armed;b.textContent='Erase sample';r.textContent='Reset sample'}
 // put Nitro back the way he started (asks for a second tap if races of your own would be lost)
 $('sb-reset').addEventListener('click',()=>{const r=$('sb-reset'),own=sampleOwn();
   if(own&&!r.dataset.armed){r.dataset.armed=1;r.textContent=`Tap again to reset, removing ${own} race${own===1?'':'s'} you added`;return}
-  const s=sampleState();if(!save(s))return;fill(s.profile);afterSetup(s);sampleUI();window.scrollTo(0,0);
+  const s=sampleState();if(!save(s))return;goatsForget();fill(s.profile);afterSetup(s);sampleUI();window.scrollTo(0,0);
   toast('Nitro is back to his original races, goals and meets.')});
 $('f-sample').addEventListener('click',()=>{if(load())return;const s=sampleState();
   if(!save(s)){err('e-restore','This browser is blocking storage, so the sample could not be loaded. Try turning off private browsing.');return}
-  $('s-erased').hidden=true;fill(s.profile);history.replaceState(null,'','#home');afterSetup(s);sampleUI();
+  goatsForget();$('s-erased').hidden=true;fill(s.profile);history.replaceState(null,'','#home');afterSetup(s);sampleUI();
   toast('Nitro is a sample swimmer. Look around, then erase him from the yellow bar when you\'re ready.')});
 $('sb-erase').addEventListener('click',()=>{const b=$('sb-erase'),own=sampleOwn();
   if(own&&!b.dataset.armed){b.dataset.armed=1;b.textContent=`Tap again to erase, including ${own} race${own===1?'':'s'} you added`;return}
-  try{localStorage.removeItem(KEY)}catch(x){}S=null;
+  try{localStorage.removeItem(KEY)}catch(x){}goatsForget();S=null;
   $('main').hidden=true;$('app').hidden=false;$('ready').hidden=true;$('setup').hidden=false;$('launch').hidden=true;document.body.style.overflow='';
   fill({});history.replaceState(null,'',location.pathname);sampleUI();$('s-erased').hidden=false;window.scrollTo(0,0);$('f-name').focus({preventScroll:true})});
