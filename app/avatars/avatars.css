@@ -33,4 +33,3 @@
 .gfw{transform-box:fill-box;transform-origin:center;animation:gfw 1.8s ease-in-out infinite}
 @keyframes gfw{0%,100%{transform:scale(.82);opacity:.7}50%{transform:scale(1.08);opacity:1}}
 @media (prefers-reduced-motion:reduce){.gcf,.gfw{animation:none}}
-.avpage.nobeast .av-choose,.avpage.nobeast .av-other{display:none}

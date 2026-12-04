@@ -2,8 +2,8 @@
 pillar in the sea, in goggles and a gold medal, fireworks overhead and the beaten shark's fin circling below.
 Comic style like the other beasts: #06090f outlines, flat fills with gradient shading, halftone dots, sunburst rays.
 Confetti falls over the scene (pieces carry class gcf; fireworks gfw; the animations live in avatars.css).
-Run: python3 app/avatars/gen_goat.py  -> app/avatars/goat.svg"""
-import os,math,random
+Run: python3 app/avatars/gen_goat.py  -> app/avatars/goat.svg and goat_cel.svg (the celebration page)"""
+import os,re,math,random
 HERE=os.path.dirname(os.path.abspath(__file__))
 O='#06090f'
 def ST(w=5):return f'stroke="{O}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"'
@@ -68,6 +68,19 @@ def goat(p,pose='stand'):
     return legs+body+neck+head+medal
 
 
+def leap_goat(p):
+    """Mid-leap for the celebration page: hind legs kicked back, front legs reaching forward.
+    Legs carry class glg (hb = hind, fb = front) so CSS can kick them."""
+    F=f'url(#{p}fur)';SH='#d9cfb8'
+    rest=re.split(r'(?=<path d="M46 96)',goat(p,'stand'),maxsplit=1)[1]
+    def leg(x1,y1,x2,y2,fill,cls):
+        dx,dy=x2-x1,y2-y1;L=math.hypot(dx,dy);nx,ny=-dy/L*7.5,dx/L*7.5;ang=math.degrees(math.atan2(dy,dx))-90
+        q=f'<path d="M{x1+nx:.1f} {y1+ny:.1f} L{x2+nx:.1f} {y2+ny:.1f} L{x2-nx:.1f} {y2-ny:.1f} L{x1-nx:.1f} {y1-ny:.1f}Z" fill="{fill}" {ST()}/>'
+        h=f'<path d="M{x2-8} {y2-2} h15 l1 9 h-17Z" fill="{O}" transform="rotate({ang:.0f} {x2} {y2})"/>'
+        return f'<g class="glg {cls}">{q}{h}</g>'
+    legs=leg(62,138,26,184,SH,'hb')+leg(146,140,186,180,SH,'fb')+leg(78,140,40,192,F,'hb h2')+leg(160,138,204,170,F,'fb f2')
+    return f'<g transform="rotate(-10 120 110)">{legs}{rest}</g>'
+
 def confetti(n=44,seed=11):
     """Falling confetti in the same colors as the GOAT burst in the chase lanes."""
     rnd=random.Random(seed);cols=['#ffd166','#ffffff','#7fe7f5','#ff7ab8','#a6ef7a','#c07ae8'];s=''
@@ -106,4 +119,11 @@ def scene_stack(p='gt'):
 {confetti()}
 </svg>'''
 open(os.path.join(HERE,'goat.svg'),'w').write(scene_stack()+'\n')
+# the celebration page ("See the GOAT"): same scene, the GOAT leaping for joy over its rock (class gleap, shadow gshd)
+cel=scene_stack('gc').replace(' class="avfull" preserveAspectRatio="xMidYMid slice"',' class="gcel-svg" preserveAspectRatio="xMidYMin slice" aria-hidden="true"')
+cel=re.sub(r'<g transform="translate\(78 112\) scale\(\.86\)">.*?</g>\n',
+  lambda m:'<ellipse class="gshd" cx="199" cy="284" rx="52" ry="7" fill="#06090f" opacity=".4"/>\n'
+           f'<g class="gleap"><g transform="translate(86 118) scale(.85)">{leap_goat("gc")}</g></g>\n',cel,count=1,flags=re.S)
+assert 'gleap' in cel
+open(os.path.join(HERE,'goat_cel.svg'),'w').write(cel+'\n')
 print('ok')

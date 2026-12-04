@@ -95,13 +95,15 @@ function rateOf(pl,s){const drop=(pl.p.s-s)/pl.p.s*100;if(drop<=0)return{k:0,tex
 const goalFor=ev=>(S.goals||[]).find(g=>g.event===ev);
 function goalProgress(g,b){const s0=secs(g.start),st=(target(g.event)?.s)||secs(g.target),now=b?b.s:s0;return{now,st,prog:Math.max(0,Math.min(1,(s0-now)/((s0-st)||1))),hit:now<=st,days:Math.round((Date.parse(g.by)-T)/DAY)}}
 function renderGoal(a,b){const g=goalFor(EV);
-  if(g){const q=goalProgress(g,b);
+  if(g&&!(NEXT&&NEXT.ev===EV)){const q=goalProgress(g,b);
     $('e-goal').innerHTML=`<div class="goalcard"><p class="gc-k">${esc(target(EV)?.label==='your goal'?'Your own time':target(EV)?.label||'Your own time')}</p><p class="gc-h">${esc(fmt(target(EV)?.s||secs(g.target)))} <span>by ${esc(normDate(g.by))}</span></p><div class="gbar"><i style="width:${Math.round(q.prog*100)}%"></i></div>
       <p class="gc-m"><b>${q.hit?`Goal hit! ${esc(fmt(q.now))}.`:q.days<0?'The date has passed. Every race still counts, so pick a new date when you\'re ready.':`${q.days} days to go. ${gapTxt(q.now-q.st)} left to cut.`}</b></p>
       <p class="hint">Started at ${esc(g.start)}${g.focus?` · Focus: ${esc(g.focus)}`:''}</p><p class="gc-beast"><span>Beast: <b>${beastFor(EV)==='orca'?'Orca':'Grizzly'}</b>, starts within</span><select class="gc-pct edit-only" id="e-gbpct" aria-label="Beast mode starts within">${[2,3,4,5].map(n=>`<option value="${n}"${n===pctFor(EV)?' selected':''}>${n}%</option>`).join('')}</select><button type="button" class="gc-swap edit-only" id="e-gbswap">Switch to the ${beastFor(EV)==='orca'?'Grizzly':'Orca'}</button></p><button class="btn edit-only" type="button" id="e-gdel">${q.hit?'Clear this goal':'Remove goal'}</button></div>`;
     $('e-planner').hidden=true;$('e-gbpct').onchange=ev2=>{const n=+ev2.target.value;commit(()=>{g.beastPct=n},`Beast mode now starts within ${n}% in the ${EV}.`)};$('e-gbswap').onclick=()=>{const nb=beastFor(EV)==='orca'?'bear':'orca';commit(()=>{g.beast=nb},`The ${nb==='orca'?'Orca':'Grizzly'} is your ${EV} beast.`)};$('e-gdel').onclick=()=>commit(()=>{S.goals=S.goals.filter(x=>x!==g)},'Goal removed.',true);return}
   $('e-goal').innerHTML='';$('e-planner').hidden=false;
   if($('f-avatar').dataset.ev!==EV){$('f-avatar').dataset.ev=EV;setAvatar(beastFor(EV));$('e-gbp').value=String(pctFor(EV));GSHARK=null;$('e-gtime').value='';GSEL=null}
+  // coming from the GOAT celebration: the next shark is already picked
+  if(NEXT&&NEXT.ev===EV&&!NEXT.set){NEXT.set=1;GSHARK=NEXT.key;const o=sharkOpts(EV).find(x=>x.key===NEXT.key);$('e-gtime').value=o?o.t:'';GSEL=o?o.s:null}
   beastHint();
   const opts=[['4 weeks',28],['8 weeks',56],['12 weeks',84]].map(([l,d])=>[l,new Date(T+d*DAY).toISOString().slice(0,10)]);
   upcomingMeets().filter(m=>m.t>T+6*DAY).slice(0,4).forEach(m=>opts.push([`${m.meet} · ${shortDate(m.t)}`,new Date(m.t).toISOString().slice(0,10)]));
@@ -184,8 +186,8 @@ $('e-gtime').addEventListener('blur',()=>{const n=normTime($('e-gtime').value);i
 $('e-gsave').addEventListener('click',()=>{const n=normTime($('e-gtime').value),by=$('e-by').value,b=bestOf(good(D(),EV));
   if(!by||!n.ok||!n.t){toast(GSHARK==='time'?'Pick a date and type your own time first.':'Pick a date and a shark first.');return}
   const sk=GSHARK&&GSHARK!=='time'?GSHARK:'time',lab=sk==='time'?'Your own time':(sharkTime(EV,sk)?.label||'');
-  commit(()=>{S.goals=(S.goals||[]).filter(g=>g.event!==EV);S.goals.push({id:uid(),event:EV,shark:sk,sharkLabel:lab,target:n.t,by,start:fmt(b.s),focus:GFOCUS,beast:$('f-avatar').value,beastPct:+$('e-gbp').value,created:isoToday()})},`Your ${EV} shark: ${sk==='time'?n.t:lab+' '+n.t}.`,true);
-  $('e-gtime').value='';GSEL=null;GSHARK=null;GFOCUS='';$('f-avatar').dataset.ev=''});
+  NEXT=null;commit(()=>{S.goals=(S.goals||[]).filter(g=>g.event!==EV);S.goals.push({id:uid(),event:EV,shark:sk,sharkLabel:lab,target:n.t,by,start:fmt(b.s),focus:GFOCUS,beast:$('f-avatar').value,beastPct:+$('e-gbp').value,created:isoToday()})},`Your ${EV} shark: ${sk==='time'?n.t:lab+' '+n.t}.`,true);
+  $('e-gtime').value='';GSEL=null;GSHARK=null;GFOCUS='';NEXT=null;$('f-avatar').dataset.ev=''});
 $('e-dgo').addEventListener('click',dream);$('e-dream').addEventListener('keydown',e=>{if(e.key==='Enter')dream()});
 $('e-dgoal').addEventListener('click',()=>{if(!DREAM||!DREAM.cps.length)return;const c=DREAM.cps[0];
   commit(()=>{S.goals=(S.goals||[]).filter(g=>g.event!==EV);S.goals.push({id:uid(),event:EV,target:fmt(c.s),by:new Date(c.d).toISOString().slice(0,10),start:fmt(DREAM.p.s),focus:`Step 1 toward ${fmt(DREAM.tgt)}`,shark:'time',sharkLabel:'Your own time',beast:beastFor(EV),beastPct:pctFor(EV),created:isoToday()})},'First step saved as the goal.',true);$('e-goalbox').scrollIntoView({block:'start'})});

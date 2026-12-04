@@ -10,9 +10,7 @@ const AV={
     fact:'Orcas can travel up to 100 miles in a day, and great white sharks clear out when orcas show up.',art:'__ORCAART__'}};
 let AVOPEN='bear';
 function setAvatar(k){$('f-avatar').value=k;document.querySelectorAll('.avcard').forEach(c=>c.setAttribute('aria-checked',c.dataset.av===k))}
-// k: bear | orca (with Choose buttons) or goat (from the New GOAT banner, no picking)
-function showAv(k){const a=AV[k],o=k==='bear'?'orca':'bear',beast=k==='bear'||k==='orca';AVOPEN=k;$('avpage').classList.toggle('nobeast',!beast);
-  $('av-best-h').textContent=a.bestTitle||'Best for';$('av-pow-h').textContent=a.powTitle||'Superpowers';
+function showAv(k){const a=AV[k],o=k==='bear'?'orca':'bear';AVOPEN=k;
   $('av-art').innerHTML=a.art;$('av-kind').textContent=a.kind;$('av-h').textContent=a.name;$('av-tag').textContent=a.tag;
   $('av-stats').innerHTML=a.stats.map(([n,v])=>`<div class="av-stat"><span>${n}</span><span class="av-pips" role="img" aria-label="${n}: ${v} out of 5">${[1,2,3,4,5].map(i=>`<i class="${i<=v?'on':''}"></i>`).join('')}</span></div>`).join('');
   $('av-best').innerHTML=a.best.map(e=>`<span>${e}</span>`).join('');
@@ -21,7 +19,7 @@ function showAv(k){const a=AV[k],o=k==='bear'?'orca':'bear',beast=k==='bear'||k=
   const chosen=$('f-avatar').value===k,fe=typeof EV!=='undefined'&&EV?` for the ${EV}`:'';$('av-choose').textContent=chosen?`✓ The ${a.name} is your beast${fe}`:`Choose the ${a.name}${fe}`;$('av-choose').setAttribute('aria-pressed',chosen);
   $('av-other').textContent=`See the ${AV[o].name} (${AV[o].kind.replace('The ','')}) ›`;
   const pg=$('avpage');pg.hidden=false;pg.scrollTop=0;document.body.style.overflow='hidden';$('av-h').focus({preventScroll:true})}
-function closeAv(){$('avpage').hidden=true;document.body.style.overflow='';const c=AVOPEN==='goat'?$('ng-see'):document.querySelector(`.avcard[data-av="${AVOPEN}"]`);c&&c.focus({preventScroll:true})}
+function closeAv(){$('avpage').hidden=true;document.body.style.overflow='';const c=document.querySelector(`.avcard[data-av="${AVOPEN}"]`);c&&c.focus({preventScroll:true})}
 document.querySelectorAll('.avcard').forEach(c=>c.addEventListener('click',()=>showAv(c.dataset.av)));
 $('av-back').addEventListener('click',closeAv);
 $('av-choose').addEventListener('click',()=>{setAvatar(AVOPEN);showAv(AVOPEN);setTimeout(closeAv,450)});
