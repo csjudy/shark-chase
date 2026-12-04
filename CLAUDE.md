@@ -66,7 +66,7 @@ app/strengths.js     Strengths view, backup reminder, install help
 app/sync.js          two-phone sync (send/merge files), per-phone access levels, goal-date repair
 app/sample.js        sample swimmer "Nitro" (made-up 13-year-old boy) loaded from setup, yellow sample bar, erase back to setup
 app/chase_assets.js  top-down lane SVGs: swimmer, shark, BEAST (bear), ORCA, GOAT
-app/avatars/         full-body beast art + generators (gen.py bear+orca, gen_shark.py, gen_goat.py, topdown.py lane orca),
+app/avatars/         full-body beast art + generators (gen.py bear+orca, gen_shark.py, gen_goat.py → goat.svg + goat_cel.svg, topdown.py lane orca),
                      beast page dialog, walkthrough (onb.*), beast cards for the planner (avatars.html)
 app/sharks/          "your own cuts": named sets pasted from anywhere, paste parser csParse()
 app/launch/          comic launch scene generator + its CSS/animation keyframes
@@ -155,7 +155,12 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   animations in avatars.css). GOAT lanes in the shark chase are purple with a gold edge, a "GOAT!" sticker, a gold
   halo, speed lines and a confetti burst in the same six colors. Home shows a "New GOAT!" banner once per beaten
   shark on each phone (`sharkchase.goats` = {event: shark seconds}; a faster shark beaten later counts again);
-  "See the GOAT" opens the GOAT page (`showAv('goat')`, no Choose buttons). All of it stops for reduced motion.
+  "See the GOAT" opens a celebration page (`#gcel`, `showCel` in main.js), not the stats page: the GOAT leaps over
+  its rock (art `avatars/goat_cel.svg` from gen_goat.py, inlined via `__GOATCEL__` in main.html). One new GOAT:
+  "You're the GOAT!", the time, a motivating line and the next shark (`nextShark`: closest faster cut) with
+  "Chase the next shark", which opens that event's goal planner with it picked (`NEXT`). Two or more: "Rare air",
+  a "N new GOATs!" sticker and a swipeable card per GOAT. Goal buttons hide on view-only phones.
+  All of it stops for reduced motion.
 
 ## Ideas not built yet
 

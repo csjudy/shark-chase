@@ -113,3 +113,39 @@ body.typing #main{padding-bottom:24px}
 .ng-see{grid-column:2;grid-row:1/3;background:#ffd166;color:#06090f;border:0;border-radius:999px;font:700 16px Barlow,sans-serif;padding:11px 16px;min-height:44px;cursor:pointer}
 .ng-x{grid-column:3;grid-row:1/3;background:none;border:0;color:#c9d4e0;font-size:24px;line-height:1;width:44px;height:44px;cursor:pointer}
 .ng-see:focus-visible,.ng-x:focus-visible{outline:3px solid #fff;outline-offset:2px}
+/* See the GOAT: celebration page */
+.gcel{position:fixed;inset:0;z-index:30;overflow-y:auto;overscroll-behavior:contain;background:#07101c;color:#fff;font-family:Barlow,system-ui,sans-serif}
+.gcel[hidden]{display:none}
+.gc-art{position:relative;height:min(54svh,460px);overflow:hidden}
+.gc-art svg{display:block;width:100%;height:100%}
+.gc-art::after{content:"";position:absolute;left:0;right:0;bottom:0;height:80px;background:linear-gradient(rgba(7,16,28,0),#07101c)}
+.gc-x{position:fixed;top:calc(env(safe-area-inset-top) + 10px);right:12px;z-index:2;width:44px;height:44px;border-radius:50%;border:0;background:rgba(6,18,31,.7);color:#fff;font-size:26px;line-height:1;cursor:pointer}
+.gc-stamp{position:absolute;left:20px;top:calc(env(safe-area-inset-top) + 64px);margin:0;background:#ffd166;color:#06090f;border:3px solid #06090f;border-radius:12px;padding:4px 14px;box-shadow:4px 4px 0 #06090f;font:italic 800 34px/1.05 "Barlow Condensed",sans-serif;text-transform:uppercase;transform:rotate(-7deg);animation:gpop 2.4s ease-out infinite}
+.gc-body{position:relative;margin-top:-40px;padding:0 20px calc(24px + env(safe-area-inset-bottom));max-width:560px;margin-left:auto;margin-right:auto;display:flex;flex-direction:column;gap:8px}
+.gc-eye{margin:0;font-size:14px;font-weight:700;letter-spacing:.08em;color:#ffd166;text-transform:uppercase}
+.gc-h{margin:0;font:italic 800 clamp(40px,12vw,54px)/.95 "Barlow Condensed",sans-serif;text-transform:uppercase;outline:0}
+.gc-time{margin:0;font-size:17px;line-height:1.35}.gc-time b{font:700 26px "Barlow Condensed",sans-serif;margin-right:4px}
+.gc-say{margin:2px 0 0;font-size:17px;line-height:1.4;color:#c9d4e0;font-weight:600}
+.gc-next{margin-top:8px;background:#0f1d2e;border:2px solid #23384f;border-radius:14px;padding:12px 14px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px}
+.gc-next[hidden],.gc-cards[hidden],.gc-dots[hidden],.gc-stamp[hidden]{display:none}
+.gn-k{margin:0;font-size:13px;font-weight:700;letter-spacing:.06em;color:#7fe7f5;text-transform:uppercase;grid-column:1}
+.gn-t{margin:0;grid-column:2;grid-row:1/3;font:700 30px "Barlow Condensed",sans-serif}
+.gn-l{margin:0;font-size:16px;font-weight:600;grid-column:1}
+.gc-cards{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;margin:8px -20px 0;padding:0 20px 4px;scrollbar-width:none}
+.gc-cards::-webkit-scrollbar{display:none}
+.gcard{flex:none;width:min(300px,78vw);scroll-snap-align:start;background:#0f1d2e;border:2px solid #ffd166;border-radius:16px;padding:14px;box-sizing:border-box;display:flex;flex-direction:column;gap:6px}
+.gk-top{margin:0;display:flex;justify-content:space-between;align-items:baseline;font:700 24px "Barlow Condensed",sans-serif}.gk-t{font-size:28px;color:#ffd166}
+.gk-m{margin:0;font-size:15px;color:#c9d4e0}.gk-n{margin:2px 0 0;font-size:15px}
+.gc-dots{display:flex;gap:8px;justify-content:center;margin-top:4px}.gc-dots i{width:8px;height:8px;border-radius:4px;background:#5d6b7c;transition:width .2s}.gc-dots i.on{width:22px;background:#ffd166}
+.gc-act{display:flex;flex-direction:column;gap:4px;margin-top:12px}
+.gc-go{background:#ffd166;color:#06090f;border:0;border-radius:999px;font:700 18px Barlow,sans-serif;padding:15px 22px;min-height:48px;cursor:pointer;box-shadow:0 6px 16px rgba(0,0,0,.35)}
+.gcard .gc-go{font-size:16px;padding:12px;margin-top:6px;box-shadow:none}
+.gc-home{background:none;border:0;color:#c9d4e0;font:600 16px Barlow,sans-serif;padding:12px;min-height:44px;cursor:pointer}
+.gc-go:focus-visible,.gc-home:focus-visible,.gc-x:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.gleap{transform-box:fill-box;transform-origin:50% 100%;animation:gleap 1s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes gleap{0%,100%{transform:translateY(-6px) rotate(-3deg)}45%{transform:translateY(-38px) rotate(4deg)}}
+.gshd{transform-box:fill-box;transform-origin:center;animation:gshd 1s cubic-bezier(.45,0,.55,1) infinite}
+@keyframes gshd{0%,100%{transform:scale(1);opacity:.4}45%{transform:scale(.6);opacity:.18}}
+.glg{transform-box:fill-box;animation:gkick .45s ease-in-out infinite alternate}.glg.hb{transform-origin:100% 0;--a:18deg}.glg.fb{transform-origin:0 0;--a:-18deg}.glg.h2,.glg.f2{animation-delay:-.2s}
+@keyframes gkick{from{transform:rotate(0)}to{transform:rotate(var(--a))}}
+@media (prefers-reduced-motion:reduce){.gleap,.gshd,.glg,.gc-stamp{animation:none}}

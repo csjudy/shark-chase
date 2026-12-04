@@ -121,7 +121,39 @@ function goatNotice(st){const seen=goatsSeen();NEWGOATS=st.filter(o=>o.x.k==='go
   $('home-goat').hidden=!NEWGOATS.length;if(!NEWGOATS.length)return;const n=NEWGOATS.map(o=>o.ev);
   $('ng-t').textContent=n.length===1?`You beat the shark in the ${n[0]} at ${NEWGOATS[0].b.meet}.`:`You beat the shark in the ${n.slice(0,-1).join(', ')} and ${n[n.length-1]}.`}
 function goatsDone(){const seen=goatsSeen();NEWGOATS.forEach(o=>seen[o.ev]=o.x.t.s);try{localStorage.setItem(GKEY,JSON.stringify(seen))}catch(x){}$('home-goat').hidden=true}
-$('ng-see').addEventListener('click',()=>{goatsDone();showAv('goat')});
+$('ng-see').addEventListener('click',()=>{const g=NEWGOATS.slice();goatsDone();showCel(g)});
+
+// ----- See the GOAT: a celebration page. One new GOAT shows it big with the next shark to chase;
+// two or more show a card for each. "Chase" opens that event's goal planner with the next shark picked. -----
+let NEXT=null; // {ev,key,set}: the shark to pre-pick in the goal planner
+function nextShark(ev,s){return sharkOpts(ev).filter(o=>o.s<s-.004).sort((a,b)=>b.s-a.s)[0]||null}
+const SAYS=['You worked for this. Enjoy it. Then go find a faster shark.','Greatest of all time. For now. The next shark is already circling.','That\'s what all those early practices were for.'];
+function chase(ev){const n=nextShark(ev,bestOf(good(D(),ev)).s);NEXT={ev,key:n?n.key:'time'};closeCel();location.hash=evHash(ev);
+  setTimeout(()=>{const p=$('e-planner');p&&!p.hidden&&p.scrollIntoView({block:'start'})},60)}
+function showCel(list){if(!list.length)return;const one=list.length===1,o=list[0],nums=['','one','two','three','four','five','six'];
+  $('gc-stamp').hidden=one;$('gc-stamp').innerHTML=one?'':`${list.length} new<br>GOATs!`;
+  $('gc-eye').hidden=!one;$('gc-time').hidden=!one;$('gc-say').hidden=!one;$('gc-next').hidden=!one;$('gc-go').hidden=!one;
+  $('gc-cards').hidden=one;$('gc-dots').hidden=one;
+  if(one){const n=nextShark(o.ev,o.b.s);
+    $('gc-eye').textContent=`${o.ev} · ${o.b.meet}`;$('gc-h').textContent='You\'re the GOAT!';
+    $('gc-time').innerHTML=`<b>${esc(fmt(o.b.s))}</b> ${esc(gapTxt(-o.x.gap))} faster than your shark (${esc(o.x.t.label)} ${esc(fmt(o.x.t.s))}).`;
+    $('gc-say').textContent=SAYS[o.ev.length%SAYS.length];
+    $('gc-next').innerHTML=n?`<p class="gn-k">Next shark</p><p class="gn-t">${esc(n.t)}</p><p class="gn-l">${esc(n.label)} · ${esc(gapTxt(o.b.s-n.s))} to go</p>`:
+      `<p class="gn-k">Next shark</p><p class="gn-l">You've beaten every cut we have for the ${esc(o.ev)}. Pick your own time next.</p>`;
+    $('gc-go').textContent=n?'Chase the next shark ›':'Set your own time ›';$('gc-go').onclick=()=>chase(o.ev)}
+  else{$('gc-h').textContent=`Rare air, ${P().name}.`;
+    $('gc-say').hidden=false;$('gc-say').textContent=`Most swimmers never catch their shark. You caught ${nums[list.length]||list.length}.`;
+    $('gc-cards').innerHTML=list.map(g=>{const n=nextShark(g.ev,g.b.s);return`<div class="gcard"><p class="gk-top"><b>${esc(g.ev)}</b><b class="gk-t">${esc(fmt(g.b.s))}</b></p>
+      <p class="gk-m">Beat ${esc(g.x.t.label)} by ${esc(gapTxt(-g.x.gap))}</p><p class="gk-n"><b>Next:</b> ${n?`${esc(n.label)} ${esc(n.t)} · ${esc(gapTxt(g.b.s-n.s))} to go`:'your own time'}</p>
+      <button type="button" class="gc-go edit-only" data-ev="${esc(g.ev)}">Set my next goal ›</button></div>`}).join('');
+    $('gc-dots').innerHTML=list.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('');
+    $('gc-cards').querySelectorAll('.gc-go').forEach(b=>b.onclick=()=>chase(b.dataset.ev))}
+  const c=$('gcel');c.hidden=false;c.scrollTop=0;$('gc-cards').scrollLeft=0;document.body.style.overflow='hidden';$('gc-h').focus({preventScroll:true})}
+function closeCel(){$('gcel').hidden=true;document.body.style.overflow=''}
+$('gc-x').addEventListener('click',closeCel);$('gc-home').addEventListener('click',()=>{closeCel();location.hash='home'});
+$('gc-cards').addEventListener('scroll',()=>{const c=$('gc-cards'),w=c.firstElementChild?c.firstElementChild.offsetWidth+12:1,i=Math.round(c.scrollLeft/w);
+  [...$('gc-dots').children].forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gcel').hidden)closeCel()});
 $('ng-x').addEventListener('click',goatsDone);
 
 // ----- add one -----
@@ -211,7 +243,7 @@ const fileTag=()=>`${P().name.replace(/[^A-Za-z0-9]+/g,'-')}-${isoToday()}`;
 // ----- routing -----
 function renderAll(){if(!S||$('main').hidden)return;meetsList();
   ({home:renderHome,add:renderRecent,races:renderRaces,meets:renderMeets,more:renderMore,event:renderEvent})[TAB]()}
-function route(){let v=location.hash.slice(1);if(v.startsWith('event/')){EV=decodeURIComponent(v.slice(6));v='event'}else if(v==='event')v='home';if(!VIEWS.includes(v))return;if(v==='add'&&DEV.access!=='full'){location.replace('#home');return}if(v!=='event'&&v!=='home')stopPool();
+function route(){let v=location.hash.slice(1);if(!v.startsWith('event/'))NEXT=null;if(v.startsWith('event/')){EV=decodeURIComponent(v.slice(6));v='event'}else if(v==='event')v='home';if(!VIEWS.includes(v))return;if(v==='add'&&DEV.access!=='full'){location.replace('#home');return}if(v!=='event'&&v!=='home')stopPool();
   if($('main').hidden){if(!S)S=load();if(!S)return;showMain(location.hash.slice(1));return}
   TAB=v;VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});const tv=v==='event'?'home':v;document.querySelectorAll('.tabbar a').forEach(a=>a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   renderAll();window.scrollTo(0,0)}
