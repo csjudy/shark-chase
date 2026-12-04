@@ -145,6 +145,7 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 ## Product decisions so far (don't undo without asking CJ)
 
 - Launch: comic pool, fin approaches head-on down lane 4, head rises; tagline "Set your goal. Catch the shark.";
+  the title, Get started and "Free. No account." fade in together as the head rises (7.6s);
   yellow Get started pill with shadow, no outline; small text on a white pill.
 - After Get started: 5-page swipeable walkthrough (How it works, The Shark, Grizzly, Orca, The GOAT) → setup.
   More → "Replay the intro" replays launch + walkthrough without erasing anything.
