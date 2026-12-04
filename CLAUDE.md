@@ -161,6 +161,11 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   "Chase the next shark", which opens that event's goal planner with it picked (`NEXT`). Two or more: "Rare air",
   a "N new GOATs!" sticker and a swipeable card per GOAT. Goal buttons hide on view-only phones.
   All of it stops for reduced motion.
+- Computer layout (window 1024px or wider; phones and tablets keep the bottom tabs): the app bar becomes a blue
+  sidebar on the left with Add (yellow pill), Home, Races, Meets, More, the next meet (`sideNext()`) and the sample
+  bar at its foot. It is the same elements moved by CSS (`@media(min-width:1024px)` at the end of main.css), so
+  routing and handlers are unchanged. Home cards go 3+ across; the event page is two columns (`.ev-main` / `.ev-side`)
+  and shows the lane and the times chart together (`WIDE` in main.js). Resizing switches live.
 
 ## Ideas not built yet
 

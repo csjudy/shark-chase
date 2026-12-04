@@ -1,6 +1,7 @@
 <section id="main" hidden>
   <header class="appbar">
     <div class="ab-in"><b class="ab-name">Shark <span>Chase</span></b><span class="ab-who" id="m-who"></span></div>
+    <div class="side-next" id="side-next" hidden></div>
   </header>
   <div class="samplebar" id="samplebar" role="note" hidden>
     <p><b>Sample swimmer.</b> Nitro is made up. Try adding a race or changing a goal. It all stays on this phone.</p>
@@ -101,6 +102,7 @@
 
   <!-- EVENT DETAIL -->
   <section class="view" id="v-event" aria-labelledby="h-event" hidden>
+    <div class="ev-main">
     <a class="back" href="#home">‹ All events</a>
     <h2 id="h-event" class="vh"></h2>
     <p class="e-best" id="e-best"></p>
@@ -112,7 +114,8 @@
     </div>
     <div id="e-chase"><div class="pool" id="e-pool"></div><p class="fine" id="e-chase-note"></p></div>
     <div id="e-chart" hidden><div class="chartbox"><svg id="e-svg" role="img" aria-label="Times over time"></svg><div class="tip" id="e-tip"></div></div><p class="fine" id="e-chart-note"></p></div>
-
+    </div>
+    <div class="ev-side">
     <div class="panel" id="e-goalbox">
       <h3 class="sh">Goal: your shark</h3>
       <div id="e-goal"></div>
@@ -142,6 +145,7 @@ __GBEAST__
 
     <h3 class="sh" style="margin-top:20px">All swims</h3>
     <div id="e-list"></div>
+    </div>
   </section>
 
   <!-- MEETS -->

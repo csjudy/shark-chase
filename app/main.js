@@ -156,6 +156,12 @@ $('gc-cards').addEventListener('scroll',()=>{const c=$('gc-cards'),w=c.firstElem
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gcel').hidden)closeCel()});
 $('ng-x').addEventListener('click',goatsDone);
 
+// ----- computer layout (1024px and wider): the app bar becomes a sidebar with the tabs, next meet and sample bar -----
+const WIDE=matchMedia('(min-width:1024px)');
+function sideNext(){const m=upcomingMeets()[0],el=$('side-next');el.hidden=!m;if(!m)return;const d=Math.round((m.t-T)/DAY);
+  el.innerHTML=`<p class="sn-k">Next meet</p><p class="sn-m">${esc(m.meet)}</p><p class="sn-d">${esc(shortDate(m.t))}${m.start?' · '+esc(m.start):''} · ${d<=0?'today':d===1?'tomorrow':`in ${d} days`}</p>`}
+WIDE.addEventListener('change',()=>{if(S&&!$('main').hidden)renderAll()});
+
 // ----- add one -----
 const evOptions=sel=>`<optgroup label="Individual">${ORDER.map(e=>`<option${e===sel?' selected':''}>${e}</option>`).join('')}</optgroup><optgroup label="Relay splits">${RELAYS.map(e=>`<option${e===sel?' selected':''}>${e}</option>`).join('')}</optgroup>`;
 function meetsList(){const m=[...new Set(S.rows.slice().reverse().map(r=>r.meet).filter(Boolean))];$('meets').innerHTML=m.slice(0,40).map(x=>`<option value="${esc(x)}">`).join('')}
@@ -241,7 +247,7 @@ function renderStd(){const p=P(),ag=$('m-ag').value,lv=$('m-lv').value,sc=p.stat
 function download(name,text,type){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000)}
 const fileTag=()=>`${P().name.replace(/[^A-Za-z0-9]+/g,'-')}-${isoToday()}`;
 // ----- routing -----
-function renderAll(){if(!S||$('main').hidden)return;meetsList();
+function renderAll(){if(!S||$('main').hidden)return;meetsList();sideNext();
   ({home:renderHome,add:renderRecent,races:renderRaces,meets:renderMeets,more:renderMore,event:renderEvent})[TAB]()}
 function route(){let v=location.hash.slice(1);if(!v.startsWith('event/'))NEXT=null;if(v.startsWith('event/')){EV=decodeURIComponent(v.slice(6));v='event'}else if(v==='event')v='home';if(!VIEWS.includes(v))return;if(v==='add'&&DEV.access!=='full'){location.replace('#home');return}if(v!=='event'&&v!=='home')stopPool();
   if($('main').hidden){if(!S)S=load();if(!S)return;showMain(location.hash.slice(1));return}
