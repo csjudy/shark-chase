@@ -247,3 +247,15 @@ $('m-wipe-yes').addEventListener('click',()=>{try{localStorage.removeItem(KEY);l
 // phones only: hide the fixed tab bar while the keyboard is up
 const touch=matchMedia('(pointer:coarse)').matches,typeable=el=>el&&(el.matches('textarea,select')||(el.matches('input')&&!/^(checkbox|radio|file|button|submit)$/.test(el.type)));
 if(touch){document.addEventListener('focusin',e=>{if(typeable(e.target))document.body.classList.add('typing')});document.addEventListener('focusout',()=>setTimeout(()=>{if(!typeable(document.activeElement))document.body.classList.remove('typing')},60))}
+
+// iPhone home-screen app only: some iOS versions (seen on iOS 26) size the page shorter than the screen,
+// so the fixed tab bar stops short of the bottom and leaves a blank strip. Measure the shortfall and
+// push the bar down into it. navigator.standalone exists only on iOS, so Android and browsers are untouched.
+function fixBottomGap(){
+  if(navigator.standalone!==true)return;
+  const tall=Math.max(screen.width,screen.height),short=Math.min(screen.width,screen.height);
+  const gap=Math.round((innerHeight>innerWidth?tall:short)-innerHeight);
+  // a real shortfall is a few dozen points; anything bigger is the keyboard, so leave it alone
+  document.documentElement.style.setProperty('--vgap',(gap>0&&gap<100?gap:0)+'px');
+}
+fixBottomGap();addEventListener('resize',fixBottomGap);addEventListener('orientationchange',()=>setTimeout(fixBottomGap,300));
