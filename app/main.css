@@ -8,6 +8,11 @@ html.ios-app,html.ios-app body,html.ios-app #main{min-height:100vh;min-height:10
 .appbar{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(5vw,16px) 10px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
 .ab-in{max-width:760px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .ab-name{font:700 italic 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}.ab-name span{color:#ffd166}
+.ab-sync{position:relative;display:inline-flex;align-items:center;gap:5px;align-self:center;margin-left:auto;padding:5px 12px 5px 9px;min-height:32px;box-sizing:border-box;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
+.ab-sync svg{width:18px;height:18px}.ab-sync:hover{background:rgba(255,255,255,.22)}.ab-sync[aria-current]{background:#ffd166;color:#06090f}
+.ab-sync:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.ab-dot{position:absolute;top:-2px;right:-2px;width:11px;height:11px;border-radius:50%;background:#ff6b3d;border:2px solid var(--deep)}.ab-dot[hidden]{display:none}
+.golink{display:flex;flex-direction:column;gap:2px;text-decoration:none;color:inherit}.golink b{color:var(--deep);font-size:17px}.golink b::after{content:" ›"}.golink span{color:var(--muted,#5b6b7a);font-size:15px}
 .ab-who{font-size:15px;color:#d8e8f5;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .views{max-width:760px;margin:0 auto;padding:18px max(5vw,16px) 24px}
 .vh{font:700 32px/1.1 "Barlow Condensed",sans-serif;margin:4px 0 4px}
@@ -221,7 +226,8 @@ details.moreopt>summary{cursor:pointer;font-weight:700;color:var(--deep);padding
   .appbar{position:fixed;left:0;top:0;bottom:0;width:248px;box-sizing:border-box;padding:24px 22px;box-shadow:none;z-index:6}
   .ab-in{display:block;max-width:none}
   .ab-name{display:block;font-size:30px}
-  .ab-who{display:block;margin-top:8px;white-space:normal}
+  .ab-who{display:block;margin-top:8px;white-space:normal;padding-right:86px}
+  .ab-sync{position:absolute;right:22px;top:58px}
   .tabbar{left:16px;right:auto;top:118px;bottom:auto;width:216px;transform:none;flex-direction:column;gap:4px;background:none;border:0;border-radius:0;padding:0;z-index:7}
   .tabbar a{flex:none;flex-direction:row;justify-content:flex-start;gap:12px;padding:10px 14px;min-height:44px;border-radius:10px;font-size:16px;color:#d6e4f2}
   .tabbar a:hover{background:rgba(255,255,255,.08)}

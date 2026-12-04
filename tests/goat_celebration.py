@@ -87,10 +87,10 @@ with sync_playwright() as p:
     pg.click('#ng-x');pg.wait_for_timeout(200);check('dismiss hides it',pg.is_hidden('#home-goat'))
 
     # a view-only phone celebrates but has no goal buttons
-    pg.goto(URL+'#more');pg.wait_for_timeout(200);pg.check('input[name=acc][value=view]');pg.wait_for_timeout(200)
+    pg.goto(URL+'#sync');pg.wait_for_timeout(200);pg.check('input[name=acc][value=view]');pg.wait_for_timeout(200)
     pg.evaluate("localStorage.removeItem('sharkchase.goats')");pg.goto(URL+'#home');pg.reload();pg.wait_for_timeout(800);pg.click('#ng-see');pg.wait_for_timeout(400)
     check('view-only: no goal buttons',pg.is_visible('#gcel') and all(not pg.locator('#gcel .gc-go').nth(i).is_visible() for i in range(pg.locator('#gcel .gc-go').count())))
-    pg.click('#gc-x');pg.goto(URL+'#more');pg.wait_for_timeout(200);pg.check('input[name=acc][value=full]')
+    pg.click('#gc-x');pg.goto(URL+'#sync');pg.wait_for_timeout(200);pg.check('input[name=acc][value=full]')
 
     # reduced motion: no burst, everything still visible
     rm=b.new_page(viewport={'width':390,'height':844},reduced_motion='reduce')

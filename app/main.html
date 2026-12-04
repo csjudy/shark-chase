@@ -1,6 +1,6 @@
 <section id="main" hidden>
   <header class="appbar">
-    <div class="ab-in"><b class="ab-name">Shark <span>Chase</span></b><span class="ab-who" id="m-who"></span></div>
+    <div class="ab-in"><b class="ab-name">Shark <span>Chase</span></b><a class="ab-sync" id="ab-sync" href="#sync" aria-label="Sync with another phone"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4v13M3.5 13.5 7 17l3.5-3.5M17 20V7M13.5 10.5 17 7l3.5 3.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span>Sync</span><i class="ab-dot" id="ab-dot" hidden></i></a><span class="ab-who" id="m-who"></span></div>
     <div class="side-next" id="side-next" hidden></div>
   </header>
   <div class="samplebar" id="samplebar" role="note" hidden>
@@ -192,13 +192,8 @@ __GBEAST__
   </section>
 
   <!-- MORE -->
-  <section class="view" id="v-more" aria-labelledby="h-more" hidden>
-    <h2 id="h-more" class="vh">More</h2>
-    <div class="panel">
-      <h3 class="sh">Swimmer</h3>
-      <div class="facts"><dl id="m-facts"></dl></div>
-      <button class="btn full-only" type="button" id="m-edit">Edit setup</button>
-    </div>
+  <section class="view" id="v-sync" aria-labelledby="h-sync" hidden>
+    <h2 id="h-sync" class="vh">Sync</h2>
     <div class="panel" id="m-sync">
       <h3 class="sh">Sync with another phone</h3>
       <p class="hint">For a parent and swimmer who both use Shark Chase. After a meet, tap <b>Send my changes</b> and share the file by Messages or AirDrop; open it on the other phone. It works both ways: the newer change to each race, goal or meet wins, and nothing is lost when you each change different things.</p>
@@ -222,6 +217,15 @@ __GBEAST__
         <label class="acc"><input type="radio" name="acc" value="goals"><span><b>Goals and notes</b>Set goals and add notes to races. Race times come from the other phone.</span></label>
         <label class="acc"><input type="radio" name="acc" value="view"><span><b>View only</b>See everything, including the shark chase. Change nothing.</span></label></div>
     </div>
+  </section>
+  <section class="view" id="v-more" aria-labelledby="h-more" hidden>
+    <h2 id="h-more" class="vh">More</h2>
+    <div class="panel">
+      <h3 class="sh">Swimmer</h3>
+      <div class="facts"><dl id="m-facts"></dl></div>
+      <button class="btn full-only" type="button" id="m-edit">Edit setup</button>
+    </div>
+    <a class="panel golink" id="m-synclink" href="#sync"><b>Sync with another phone</b><span id="m-syncst">Send and receive changes, name this phone</span></a>
     <div class="panel">
       <h3 class="sh">The intro</h3>
       <p class="hint">See the launch screen and the shark, Grizzly, Orca and GOAT pages again. Nothing is erased.</p>

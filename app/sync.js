@@ -82,7 +82,10 @@ $('m-import').addEventListener('change',async e=>{const f=e.target.files[0];e.ta
   try{const r=handleIncoming(JSON.parse(await f.text()));$('e-import').textContent=''}catch(x){$('e-import').textContent='That file isn\'t a Shark Chase backup or race list.'}},true);
 
 // ----- "N new swims aren't on the other phone yet" -----
-function markSent(){DEV.sentAt=Date.now();DEV.syncSnooze=0;saveDev()}
+function markSent(){DEV.sentAt=Date.now();DEV.syncSnooze=0;saveDev();syncDot()}
+// the header Sync button: a dot while swims added here haven't reached the other phone
+function syncDot(){const u=unsent(),on=!!u&&DEV.access!=='view';$('ab-dot').hidden=!on;$('ab-sync').setAttribute('aria-label',on?'Sync with another phone. '+unsentTxt(u):'Sync with another phone');
+  if($('m-syncst'))$('m-syncst').textContent=on?unsentTxt(u):'Send and receive changes, name this phone'}
 function unsent(){const ps=Object.values(DEV.peers);if(!ps.length||!S)return null;const since=DEV.sentAt||Date.parse(S.lastBackup)||0;
   const n=S.rows.filter(r=>r.dev===DEV.id&&(r.c||0)>since).length;return n?{n,peer:ps.sort((a,b)=>b.mergedAt-a.mergedAt)[0].name}:null}
 const unsentTxt=u=>`${u.n} new swim${u.n>1?'s':''} ${u.n>1?'aren\'t':'isn\'t'} on ${/^another phone$/i.test(u.peer)?'the other phone':u.peer} yet.`;
