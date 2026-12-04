@@ -1,0 +1,10 @@
+# generated
+dist/
+tests/out/
+app/launch/fincomic.svg.html
+icons/tools/_icon_*.svg
+__pycache__/
+*.zip
+.DS_Store
+# The swimmer's real data and the test copy that contains it. Never commit or publish.
+private/

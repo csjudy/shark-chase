@@ -1,0 +1,724 @@
+{
+"rows": [
+{
+"id": "s1-001",
+"date": "Dec 9, 2025",
+"event": "50 Free",
+"meet": "Dual Meet A",
+"type": "HS dual",
+"time": "32.93",
+"note": ""
+},
+{
+"id": "s1-002",
+"date": "Dec 9, 2025",
+"event": "200 IM",
+"meet": "Dual Meet A",
+"type": "HS dual",
+"time": "2:56.10",
+"note": ""
+},
+{
+"id": "s1-003",
+"date": "Dec 12, 2025",
+"event": "50 Free",
+"meet": "Dual Meet B",
+"type": "HS dual",
+"time": "30.94",
+"note": ""
+},
+{
+"id": "s1-004",
+"date": "Dec 12, 2025",
+"event": "100 Breast",
+"meet": "Dual Meet B",
+"type": "HS dual",
+"time": "1:40.91",
+"note": ""
+},
+{
+"id": "s1-005",
+"date": "Dec 12, 2025",
+"event": "200 FR-R (Split)",
+"meet": "Dual Meet B",
+"type": "HS dual",
+"time": "36.56",
+"note": ""
+},
+{
+"id": "s1-006",
+"date": "Dec 16, 2025",
+"event": "100 Free",
+"meet": "Dual Meet C",
+"type": "HS dual",
+"time": "1:11.00",
+"note": ""
+},
+{
+"id": "s1-007",
+"date": "Dec 16, 2025",
+"event": "200 IM",
+"meet": "Dual Meet C",
+"type": "HS dual",
+"time": "3:04.13",
+"note": ""
+},
+{
+"id": "s1-008",
+"date": "Dec 16, 2025",
+"event": "200 FR-R (Anchor)",
+"meet": "Dual Meet C",
+"type": "HS dual",
+"time": "31.96",
+"note": ""
+},
+{
+"id": "s1-010",
+"date": "Dec 18, 2025",
+"event": "100 Free",
+"meet": "Dual Meet D",
+"type": "HS dual",
+"time": "1:11.87",
+"note": ""
+},
+{
+"id": "s1-011",
+"date": "Dec 18, 2025",
+"event": "200 Free",
+"meet": "Dual Meet D",
+"type": "HS dual",
+"time": "2:30.05",
+"note": ""
+},
+{
+"id": "s1-012",
+"date": "Dec 18, 2025",
+"event": "200 FR-R (Split)",
+"meet": "Dual Meet D",
+"type": "HS dual",
+"time": "34.38",
+"note": ""
+},
+{
+"id": "s1-013",
+"date": "Jan 6, 2026",
+"event": "50 Free",
+"meet": "Dual Meet E",
+"type": "HS dual",
+"time": "32.17",
+"note": ""
+},
+{
+"id": "s1-014",
+"date": "Jan 6, 2026",
+"event": "100 Breast",
+"meet": "Dual Meet E",
+"type": "HS dual",
+"time": "1:36.15",
+"note": ""
+},
+{
+"id": "s1-015",
+"date": "Jan 6, 2026",
+"event": "200 FR-R (Split)",
+"meet": "Dual Meet E",
+"type": "HS dual",
+"time": "DQ",
+"note": ""
+},
+{
+"id": "s1-016",
+"date": "Jan 10, 2026",
+"event": "100 Free",
+"meet": "Invitational F",
+"type": "HS invitational",
+"time": "1:08.95",
+"note": ""
+},
+{
+"id": "s1-017",
+"date": "Jan 10, 2026",
+"event": "100 Breast",
+"meet": "Invitational F",
+"type": "HS invitational",
+"time": "1:32.20",
+"note": ""
+},
+{
+"id": "s1-018",
+"date": "Jan 10, 2026",
+"event": "200 FR-R (Split)",
+"meet": "Invitational F",
+"type": "HS invitational",
+"time": "32.79",
+"note": ""
+},
+{
+"id": "s1-020",
+"date": "Jan 14, 2026",
+"event": "100 Breast",
+"meet": "Dual Meet G",
+"type": "HS dual",
+"time": "1:35.27",
+"note": ""
+},
+{
+"id": "s1-021",
+"date": "Jan 14, 2026",
+"event": "200 IM",
+"meet": "Dual Meet G",
+"type": "HS dual",
+"time": "2:56.88",
+"note": ""
+},
+{
+"id": "s1-022",
+"date": "Jan 14, 2026",
+"event": "200 FR-R (Split)",
+"meet": "Dual Meet G",
+"type": "HS dual",
+"time": "31.94",
+"note": ""
+},
+{
+"id": "s1-023",
+"date": "Jan 20, 2026",
+"event": "100 Free",
+"meet": "Dual Meet H",
+"type": "HS dual",
+"time": "1:08.72",
+"note": ""
+},
+{
+"id": "s1-024",
+"date": "Jan 20, 2026",
+"event": "200 IM",
+"meet": "Dual Meet H",
+"type": "HS dual",
+"time": "2:54.69",
+"note": ""
+},
+{
+"id": "s1-025",
+"date": "Jan 20, 2026",
+"event": "200 FR-R (Anchor)",
+"meet": "Dual Meet H",
+"type": "HS dual",
+"time": "31.34",
+"note": ""
+},
+{
+"id": "s1-026",
+"date": "Jan 27, 2026",
+"event": "200 Free",
+"meet": "Dual Meet I",
+"type": "HS dual",
+"time": "2:39.39",
+"note": ""
+},
+{
+"id": "s1-027",
+"date": "Jan 27, 2026",
+"event": "100 Breast",
+"meet": "Dual Meet I",
+"type": "HS dual",
+"time": "1:41.83",
+"note": ""
+},
+{
+"id": "s1-028",
+"date": "Jan 27, 2026",
+"event": "200 FR-R (Split)",
+"meet": "Dual Meet I",
+"type": "HS dual",
+"time": "37.39",
+"note": ""
+},
+{
+"id": "s1-029",
+"date": "Jan 29, 2026",
+"event": "100 Fly",
+"meet": "Dual Meet J",
+"type": "HS dual",
+"time": "1:30.12",
+"note": ""
+},
+{
+"id": "s1-030",
+"date": "Jan 29, 2026",
+"event": "200 IM",
+"meet": "Dual Meet J",
+"type": "HS dual",
+"time": "2:59.26",
+"note": ""
+},
+{
+"id": "s1-031",
+"date": "Jan 29, 2026",
+"event": "200 FR-R (Split)",
+"meet": "Dual Meet J",
+"type": "HS dual",
+"time": "31.33",
+"note": ""
+},
+{
+"id": "s1-032",
+"date": "Feb 12\u201314, 2026",
+"event": "200 FR-R (Anchor)",
+"meet": "Invitational K",
+"type": "HS championship",
+"time": "29.90",
+"note": ""
+},
+{
+"id": "s1-033",
+"date": "Feb 12\u201314, 2026",
+"event": "200 FR-R (Anchor)",
+"meet": "Invitational K",
+"type": "HS championship",
+"time": "29.97",
+"note": ""
+},
+{
+"id": "s1-034",
+"date": "Jul 30, 2022",
+"event": "100 FR-R (Anchor)",
+"meet": "Invitational L",
+"type": "Summer league",
+"time": "23.13",
+"note": ""
+},
+{
+"id": "s1-035",
+"date": "Jul 26\u201329, 2023",
+"event": "50 Free",
+"meet": "Invitational M",
+"type": "Summer league",
+"time": "NS",
+"note": ""
+},
+{
+"id": "s1-036",
+"date": "Jul 26\u201329, 2023",
+"event": "50 Back",
+"meet": "Invitational M",
+"type": "Summer league",
+"time": "NS",
+"note": ""
+},
+{
+"id": "s1-037",
+"date": "Jul 26\u201329, 2023",
+"event": "50 Breast",
+"meet": "Invitational M",
+"type": "Summer league",
+"time": "NS",
+"note": ""
+},
+{
+"id": "s1-038",
+"date": "Jul 26\u201329, 2023",
+"event": "100 MED-R (Anchor)",
+"meet": "Invitational M",
+"type": "Summer league",
+"time": "27.66",
+"note": ""
+},
+{
+"id": "s1-043",
+"date": "Feb 4, 2024",
+"event": "100 Free",
+"meet": "Invitational N",
+"type": "Club meet",
+"time": "1:40.54",
+"note": ""
+},
+{
+"id": "s1-045",
+"date": "Feb 4, 2024",
+"event": "100 Back",
+"meet": "Invitational N",
+"type": "Club meet",
+"time": "1:52.68",
+"note": ""
+},
+{
+"id": "s1-046",
+"date": "Feb 4, 2024",
+"event": "50 Breast",
+"meet": "Invitational N",
+"type": "Club meet",
+"time": "DQ",
+"note": ""
+},
+{
+"id": "s1-047",
+"date": "Feb 4, 2024",
+"event": "100 IM",
+"meet": "Invitational N",
+"type": "Club meet",
+"time": "DQ",
+"note": ""
+},
+{
+"id": "s1-048",
+"date": "Feb 24, 2024",
+"event": "50 Free",
+"meet": "Invitational O",
+"type": "Club meet",
+"time": "40.26",
+"note": ""
+},
+{
+"id": "s1-050",
+"date": "Feb 24, 2024",
+"event": "100 Free",
+"meet": "Invitational O",
+"type": "Club meet",
+"time": "1:35.13",
+"note": ""
+},
+{
+"id": "s1-051",
+"date": "Feb 24, 2024",
+"event": "50 Back",
+"meet": "Invitational O",
+"type": "Club meet",
+"time": "53.02",
+"note": ""
+},
+{
+"id": "s1-053",
+"date": "Feb 24, 2024",
+"event": "100 Back",
+"meet": "Invitational O",
+"type": "Club meet",
+"time": "1:53.84",
+"note": ""
+},
+{
+"id": "s1-054",
+"date": "Feb 24, 2024",
+"event": "50 Breast",
+"meet": "Invitational O",
+"type": "Club meet",
+"time": "1:02.11",
+"note": ""
+},
+{
+"id": "s1-055",
+"date": "Mar 2, 2024",
+"event": "50 Free",
+"meet": "Invitational P",
+"type": "Club championship",
+"time": "39.75",
+"note": ""
+},
+{
+"id": "s1-056",
+"date": "Mar 1\u20133, 2024",
+"event": "100 Free",
+"meet": "Invitational P",
+"type": "Club championship",
+"time": "NS",
+"note": ""
+},
+{
+"id": "s1-057",
+"date": "Mar 1\u20133, 2024",
+"event": "50 Back",
+"meet": "Invitational P",
+"type": "Club championship",
+"time": "NS",
+"note": ""
+},
+{
+"id": "s1-058",
+"date": "Mar 1\u20133, 2024",
+"event": "100 Back",
+"meet": "Invitational P",
+"type": "Club championship",
+"time": "DQ",
+"note": ""
+},
+{
+"id": "s1-059",
+"date": "Mar 2, 2024",
+"event": "50 Breast",
+"meet": "Invitational P",
+"type": "Club championship",
+"time": "1:02.48",
+"note": ""
+},
+{
+"id": "s1-060",
+"date": "Aug 1\u20132, 2025",
+"event": "50 Free",
+"meet": "Invitational Q",
+"type": "Summer league",
+"time": "34.99",
+"note": ""
+},
+{
+"id": "s1-061",
+"date": "Aug 1\u20132, 2025",
+"event": "50 Back",
+"meet": "Invitational Q",
+"type": "Summer league",
+"time": "NS",
+"note": ""
+},
+{
+"id": "s1-062",
+"date": "Aug 1\u20132, 2025",
+"event": "50 Breast",
+"meet": "Invitational Q",
+"type": "Summer league",
+"time": "49.98",
+"note": ""
+},
+{
+"id": "s1-063",
+"date": "Aug 1\u20132, 2025",
+"event": "200 FR-R (Split)",
+"meet": "Invitational Q",
+"type": "Summer league",
+"time": "38.16",
+"note": ""
+},
+{
+"id": "s1-064",
+"date": "Aug 1\u20132, 2025",
+"event": "200 MED-R (Breast)",
+"meet": "Invitational Q",
+"type": "Summer league",
+"time": "50.20",
+"note": ""
+},
+{
+"id": "s1-067",
+"date": "Dec 20, 2025",
+"event": "100 Breast",
+"meet": "Invitational R",
+"type": "HS invitational",
+"time": "1:33.00",
+"note": ""
+},
+{
+"id": "s1-068",
+"date": "Dec 20, 2025",
+"event": "200 FR-R (Split)",
+"meet": "Invitational R",
+"type": "HS invitational",
+"time": "31.54",
+"note": ""
+},
+{
+"id": "s1-069",
+"date": "Dec 20, 2025",
+"event": "50 Free",
+"meet": "Invitational R",
+"type": "HS invitational",
+"time": "31.46",
+"note": ""
+},
+{
+"id": "s1-072",
+"date": "Jan 18, 2026",
+"event": "200 Back",
+"meet": "Invitational S",
+"type": "Club meet",
+"time": "2:51.51",
+"note": ""
+},
+{
+"id": "s1-073",
+"date": "Jan 18, 2026",
+"event": "200 Breast",
+"meet": "Invitational S",
+"type": "Club meet",
+"time": "3:25.05",
+"note": ""
+},
+{
+"id": "s1-074",
+"date": "Jan 18, 2026",
+"event": "200 IM",
+"meet": "Invitational S",
+"type": "Club meet",
+"time": "2:56.36",
+"note": ""
+},
+{
+"id": "s1-076",
+"date": "Jan 31, 2026",
+"event": "100 Free",
+"meet": "Invitational T",
+"type": "Club meet",
+"time": "1:09.43",
+"note": ""
+},
+{
+"id": "s1-078",
+"date": "Jan 31, 2026",
+"event": "100 Back",
+"meet": "Invitational T",
+"type": "Club meet",
+"time": "1:26.28",
+"note": ""
+},
+{
+"id": "s1-080",
+"date": "Jan 31, 2026",
+"event": "100 Breast",
+"meet": "Invitational T",
+"type": "Club meet",
+"time": "1:34.44",
+"note": ""
+},
+{
+"id": "s1-082",
+"date": "Jan 31, 2026",
+"event": "100 Fly",
+"meet": "Invitational T",
+"type": "Club meet",
+"time": "1:36.44",
+"note": ""
+},
+{
+"id": "s1-083",
+"date": "Jan 31, 2026",
+"event": "200 IM",
+"meet": "Invitational T",
+"type": "Club meet",
+"time": "DQ",
+"note": ""
+},
+{
+"id": "s1-084",
+"date": "Feb 28\u2013Mar 1, 2026",
+"event": "50 Free",
+"meet": "Invitational U",
+"type": "Club championship",
+"time": "31.15",
+"note": ""
+},
+{
+"id": "s1-086",
+"date": "Feb 28\u2013Mar 1, 2026",
+"event": "100 Free",
+"meet": "Invitational U",
+"type": "Club championship",
+"time": "1:09.22",
+"note": ""
+},
+{
+"id": "s1-087",
+"date": "Feb 28\u2013Mar 1, 2026",
+"event": "100 Back",
+"meet": "Invitational U",
+"type": "Club championship",
+"time": "1:22.49",
+"note": ""
+},
+{
+"id": "s1-089",
+"date": "Feb 28\u2013Mar 1, 2026",
+"event": "100 Breast",
+"meet": "Invitational U",
+"type": "Club championship",
+"time": "1:37.39",
+"note": ""
+},
+{
+"id": "s1-090",
+"date": "Feb 28\u2013Mar 1, 2026",
+"event": "200 Breast",
+"meet": "Invitational U",
+"type": "Club championship",
+"time": "3:18.43",
+"note": ""
+},
+{
+"id": "s1-092",
+"date": "Feb 28\u2013Mar 1, 2026",
+"event": "100 Fly",
+"meet": "Invitational U",
+"type": "Club championship",
+"time": "1:29.53",
+"note": ""
+},
+{
+"id": "s1-093",
+"date": "Feb 28\u2013Mar 1, 2026",
+"event": "200 IM",
+"meet": "Invitational U",
+"type": "Club championship",
+"time": "2:49.11",
+"note": ""
+},
+{
+"id": "s1-094",
+"date": "Jul 25, 2026",
+"event": "50 Free",
+"meet": "Invitational V",
+"type": "Summer league",
+"time": "28.66",
+"note": ""
+},
+{
+"id": "s1-096",
+"date": "Jul 25, 2026",
+"event": "100 Free",
+"meet": "Invitational V",
+"type": "Summer league",
+"time": "1:04.19",
+"note": ""
+},
+{
+"id": "s1-098",
+"date": "Jul 25, 2026",
+"event": "100 Breast",
+"meet": "Invitational V",
+"type": "Summer league",
+"time": "1:26.57",
+"note": ""
+},
+{
+"id": "s1-099",
+"date": "Jul 25, 2026",
+"event": "200 IM",
+"meet": "Invitational V",
+"type": "Summer league",
+"time": "2:39.91",
+"note": ""
+},
+{
+"id": "s1-100",
+"date": "Oct 30\u2013Nov 1, 2026",
+"event": "50 Free",
+"meet": "Invitational W",
+"type": "Club meet",
+"time": "29.71",
+"note": ""
+},
+{
+"id": "s1-101",
+"date": "Oct 30\u2013Nov 1, 2026",
+"event": "200 Free",
+"meet": "Invitational W",
+"type": "Club meet",
+"time": "2:23.89",
+"note": ""
+},
+{
+"id": "s1-103",
+"date": "Oct 30\u2013Nov 1, 2026",
+"event": "100 Breast",
+"meet": "Invitational W",
+"type": "Club meet",
+"time": "1:27.66",
+"note": ""
+}
+]
+}
