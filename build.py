@@ -16,6 +16,12 @@ js_str=lambda t:'`'+t.replace('`','\\`')+'`'
 # each inline copy of an SVG needs its own ids, or it borrows gradients from a hidden copy and paints uncolored
 prefix=lambda svg,p:re.sub(r'url\(#',f'url(#{p}',re.sub(r'id="',f'id="{p}',svg))
 GBEAST=rd('avatars','avatars.html').replace('__BEARART__',prefix(bear,'pb')).replace('__ORCAART__',prefix(orca,'po'))
+# new-best art (gen_train.py) and the full beasts, as data: URIs for <img>, so repeated copies never share ids
+import json
+from urllib.parse import quote
+duri=lambda svg:'data:image/svg+xml,'+quote(re.sub(r'>\s+<','><',svg.strip()),safe=" /:=;,.-()'!")
+TRAINART=json.dumps({k:duri(rd('avatars',f+'.svg')) for k,f in (('bear','bear'),('orca','orca'),('bear_train','bear_train'),('orca_train','orca_train'),
+  ('nerv1','shark_nerv1'),('nerv2','shark_nerv2'),('nerv3_bear','shark_nerv3_bear'),('nerv3_orca','shark_nerv3_orca'))})
 
 # 3. assemble the page from its pieces
 src=rd('index_src.html')
@@ -26,7 +32,7 @@ src=src.replace('__AVJS__',(rd('avatars','avatars.js')+rd('avatars','onb.js')+rd
   .replace("'__BEARART__'",js_str(bear)).replace("'__ORCAART__'",js_str(orca)).replace("'__SHARKART__'",js_str(shark)).replace("'__GOATART__'",js_str(goat)))
 src=src.replace('</style>',rd('avatars','avatars.css')+rd('avatars','onb.css')+rd('sharks','custom.css')+'</style>',1)
 src=src.replace('__MAIN_CSS__',rd('main.css')+rd('chase.css')+rd('event.css')).replace('__MAIN_HTML__',rd('main.html').replace('__GOATCEL__',rd('avatars','goat_cel.svg')))
-src=src.replace('__MAIN_JS__',rd('chase_assets.js')+rd('main.js')+rd('event.js')+rd('strengths.js')+rd('sync.js')+rd('sample.js'))
+src=src.replace('__MAIN_JS__',rd('chase_assets.js')+rd('main.js').replace('__TRAINART__',TRAINART)+rd('event.js')+rd('strengths.js')+rd('sync.js')+rd('sample.js'))
 page=src.replace('__LAUNCH_BG__',rd('launch','fincomic.svg.html')).replace('__LAUNCH_STAGE__','')
 page=page.replace('</style>',rd('launch','fin2.css')+rd('launch','fin2_keys.css')+rd('launch','blue.css')+'.launch.blue.comic::after{background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.28))}</style>',1)
 page=page.replace('<section class="launch" id="launch"','<section class="launch fin blue comic" id="launch"',1)

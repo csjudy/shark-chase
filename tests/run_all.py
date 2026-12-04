@@ -3,7 +3,7 @@ A test passes when it exits cleanly and reports no page errors.
 Usage: python3 tests/run_all.py [name ...]"""
 import subprocess,sys,os,pathlib,time
 T=pathlib.Path(__file__).resolve().parent
-TESTS=['walkthrough','launch_to_walkthrough','event_page','strengths_backup','two_phone_sync','replay_intro','custom_cuts','per_event_beast','shark_goal','lane_colors','layout_audit','edit_meet','sample_swimmer','goat_celebration','desktop_layout','workflow']
+TESTS=['walkthrough','launch_to_walkthrough','event_page','strengths_backup','two_phone_sync','replay_intro','custom_cuts','per_event_beast','shark_goal','lane_colors','layout_audit','edit_meet','sample_swimmer','goat_celebration','desktop_layout','workflow','beast_training']
 pick=sys.argv[1:] or TESTS;bad=[]
 for n in pick:
     t0=time.time();args=[sys.executable,str(T/f'{n}.py')]+(['390','320'] if n=='layout_audit' else [])
