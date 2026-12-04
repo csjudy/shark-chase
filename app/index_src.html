@@ -45,6 +45,7 @@ main{padding:clamp(22px,4vw,44px) max(5vw,16px) 56px}
 .col{max-width:560px;margin:0 auto}
 h2{font:700 30px/1.1 "Barlow Condensed",sans-serif;margin:0 0 6px}
 .lead{color:var(--mute);margin:0 0 22px}
+.joinbox{background:var(--card);border-radius:12px;padding:12px 14px;margin:0 0 20px}.joinbox>summary{cursor:pointer;line-height:1.35}.joinbox[open]>summary{margin-bottom:8px}.joinbox .btn{width:100%}
 .field{margin:0 0 20px}.field>label,.legend{display:block;font-weight:600;margin-bottom:6px}
 .hint{font-size:14px;color:var(--mute);margin:6px 0 0}
 input,select{font:inherit;font-size:16px;width:100%;min-height:48px;padding:10px 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
@@ -161,6 +162,13 @@ __LAUNCH_STAGE__
       <button class="btn" type="button" id="f-sample">Explore with a sample swimmer</button>
       <p class="hint">When you're done, tap <b>Erase sample</b> in the yellow bar at the top. You'll come back here to set up your own swimmer or restore a backup.</p>
     </div>
+    <details class="joinbox" id="join-box"><summary><b>Joining from another phone?</b> Load their file instead of setting up.</summary>
+      <p class="hint">On the phone that already has Shark Chase, go to <b>More → Sync</b> and tap <b>Send my changes</b>. Send the file to this phone by Messages or AirDrop, save it to Files, then load it here.</p>
+      <label class="btn pri" for="f-restore" style="display:flex;align-items:center;justify-content:center">Load their file</label>
+      <div class="field" style="margin-top:12px"><label for="f-joincode">Or paste the text they sent</label><textarea id="f-joincode" rows="2" placeholder="Starts with SHARKCHASE…" autocomplete="off"></textarea></div>
+      <button class="btn" type="button" id="f-joingo">Load pasted text</button>
+      <p class="err" id="e-join" role="alert"></p>
+    </details>
     <div class="field"><label for="f-name">Swimmer's name</label>
       <input id="f-name" autocomplete="off" placeholder="What should the app call them?" maxlength="30">
       <p class="err" id="e-name"></p></div>
@@ -173,7 +181,7 @@ __LAUNCH_STAGE__
       <p class="hint">USA Swimming publishes separate standards for boys and girls.</p>
       <p class="err" id="e-sex"></p></div>
     <div class="field"><label for="f-state">High school state cuts</label>
-      <select id="f-state"><option value="ny">New York (NYSPHSAA)</option><option value="custom">Another state: I'll enter the cuts</option><option value="none">None / not swimming high school</option></select>
+      <select id="f-state"><option value="ny">New York (NYSPHSAA)</option><option value="custom">Another state: I'll enter the cuts</option><option value="none" selected>None / not swimming high school</option></select>
       <p class="hint" id="h-state"></p>
       <details id="ny-cuts" class="cutbox"><summary id="ny-sum">See the New York cuts</summary><table class="cuts"><tbody id="ny-body"></tbody></table>
         <p class="hint">NYSPHSAA state qualifying standards for yards. These have stayed the same for several seasons. Check with the coach if they change.</p></details>
@@ -226,6 +234,8 @@ const NYSECT={boys:{'200 Free':'2:11.00','200 IM':'2:37.00','50 Free':'26.30','1
 function SHARKNAME(t,p){if(/^c:/.test(t||'')){const c=csFind(p?p.sharks:CS,t)||csFind(load()?.profile?.sharks,t);return c?c.label:'Your own shark speeds'}return t==='state'?'High school state cut':t==='sect'?'NY Sectionals (Division 1)':'USA '+t}
 const CUT_EVENTS=['50 Free','100 Free','200 Free','500 Free','100 Back','100 Breast','100 Fly','200 IM'];
 function normTime(v){v=String(v||'').trim();if(!v)return{ok:true,t:''};let m;
+  // plain digits: the last two are hundredths ("2835" → 28.35, "10235" → 1:02.35)
+  if(m=v.match(/^(\d{3,6})$/)){const d=m[1],h=d.slice(-2),r=d.slice(0,-2);v=r.length<=2?`${+r}.${h}`:`${+r.slice(0,-2)}:${r.slice(-2)}.${h}`}
   if(m=v.match(/^(\d{1,2}):(\d{2}):(\d{2})$/))v=`${+m[1]}:${m[2]}.${m[3]}`;
   if(m=v.match(/^(\d{1,2})\.(\d{2})\.(\d{1,2})$/))v=`${+m[1]}:${m[2]}.${m[3]}`;
   m=v.match(/^(?:(\d{1,2}):)?(\d{1,2})\.(\d{1,2})$/);if(!m)return{ok:false,t:v};
@@ -259,7 +269,7 @@ $('f-state').addEventListener('change',stateUI);document.querySelectorAll('input
 __AVJS__
 buildGrid({});csLoad({});stateUI();
 function fill(p){$('f-name').value=p.name||'';$('f-birth').value=p.birth||'';document.querySelectorAll('input[name=sex]').forEach(r=>r.checked=r.value===p.sex);
-  $('f-state').value=p.state||'ny';$('f-cutname').value=p.customCuts?.label||'';buildGrid(p.customCuts?.cuts||{});csLoad(p);stateUI()}
+  $('f-state').value=p.state||'none';$('f-cutname').value=p.customCuts?.label||'';buildGrid(p.customCuts?.cuts||{});csLoad(p);stateUI()}
 function showReady(s){const p=s.profile,a=ageAt(p.birth,T),nb=nextBday(p.birth),na=ageAt(p.birth,nb),d=new Date(nb);
   $('r-hi').textContent=`You're set, ${p.name}!`;
   $('r-line').textContent=`The shark is waiting. Add some times and it'll show which events you're close to catching.`;
@@ -288,13 +298,17 @@ $('setup').addEventListener('submit',e=>{e.preventDefault();
   const s={...prev,v:1,profile:{name,birth,sex,state:$('f-state').value,customCuts:customCuts||prev.profile?.customCuts||null,course:'SCY',target:$('f-target').value,sharks:CS.map(c=>({id:c.id,label:c.label,cuts:{...c.cuts}})),beastPct:prev.profile?.beastPct||3,created:prev.profile?.created||new Date().toISOString(),u:Date.now()}};
   if(!save(s))err('e-restore','This browser is blocking storage, so the setup could not be saved. Try turning off private browsing.');
   afterSetup(s)});
-$('f-restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;err('e-restore');
-  try{const s=JSON.parse(await f.text());if(!s||!s.profile||!s.profile.name||!/^\d{4}-\d{2}$/.test(s.profile.birth||''))throw new Error();
+// a backup, or a sync file / text from the other phone: both carry the profile and everything else
+function restoreFrom(s){if(!s||!s.profile||!s.profile.name||!/^\d{4}-\d{2}$/.test(s.profile.birth||''))throw new Error();
     s.rows=Array.isArray(s.rows)?s.rows:[];s.goals=Array.isArray(s.goals)?s.goals:[];s.schedule=Array.isArray(s.schedule)?s.schedule:[];s.tomb=s.tomb||{};
     if(s.from&&s.from.id&&typeof DEV!=='undefined'&&s.from.id!==DEV.id){DEV.peers[s.from.id]={name:s.from.name||'Another phone',got:s.sent||Date.now(),mergedAt:Date.now()};saveDev()}
     ['kind','from','sent','exported'].forEach(k=>delete s[k]);s.v=1;
     if(!save(s))throw new Error();fill(s.profile);afterSetup(s)}
-  catch(x){err('e-restore','That file isn’t a Shark Chase backup.')}e.target.value=''});
+$('f-restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;err('e-restore');err('e-join');
+  try{restoreFrom(JSON.parse(await f.text()))}
+  catch(x){err($('join-box').open?'e-join':'e-restore','That file isn’t a Shark Chase backup or changes file.')}e.target.value=''});
+$('f-joingo').addEventListener('click',async()=>{err('e-join');const t=$('f-joincode').value;if(!t.trim()){err('e-join','Paste the text from the other phone first.');return}
+  try{restoreFrom(await fromCode(t));$('f-joincode').value=''}catch(x){err('e-join','That text isn’t a Shark Chase code. Copy the whole thing, starting with SHARKCHASE.')}});
 $('r-edit').addEventListener('click',()=>{const s=load();if(s)fill(s.profile);$('ready').hidden=true;$('setup').hidden=false;$('f-name').focus()});
 __MAIN_JS__
 const s=load();if(s){fill(s.profile);afterSetup(s)}

@@ -14,6 +14,7 @@ with sync_playwright() as p:
     pg.click('.sopt.own');pg.wait_for_timeout(200);print('own shown',pg.is_visible('#e-own'))
     pg.click('.sopt[data-k=sect]') if pg.locator('.sopt[data-k=sect]').count() else None;pg.wait_for_timeout(200)
     print('chosen:',pg.evaluate("[...document.querySelectorAll('.sopt')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.k)"),pg.input_value('#e-gtime'))
+    pg.click('#e-more summary');pg.wait_for_timeout(100)  # beast settings live under More options
     pg.select_option('#e-gbp','5');pg.wait_for_timeout(100);print('hint:',pg.inner_text('#av-hint'))
     pg.click('#e-gsave');pg.wait_for_timeout(500)
     g=pg.evaluate("JSON.parse(localStorage.getItem('sharkchase.v1')).goals");print('goal:',[(x['event'],x.get('shark'),x.get('sharkLabel'),x['target'],x['by'],x.get('beast'),x.get('beastPct')) for x in g])

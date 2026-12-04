@@ -56,7 +56,7 @@ function sampleState(){
 // the New GOAT banner remembers what it showed; a fresh or reset sample starts over
 const goatsForget=()=>{try{localStorage.removeItem('sharkchase.goats')}catch(x){}};
 const sampleOwn=()=>S&&S.sample?(S.rows||[]).filter(r=>!String(r.id).startsWith('smp-')).length:0;
-function sampleUI(){const s=load();$('sample-box').hidden=!!s;$('samplebar').hidden=!(s&&s.sample);
+function sampleUI(){const s=load();$('sb-where').textContent=/iPhone|iPod|Android.*Mobile/i.test(navigator.userAgent)?'phone':'device';$('sample-box').hidden=!!s;$('samplebar').hidden=!(s&&s.sample);
   const b=$('sb-erase'),r=$('sb-reset');delete b.dataset.armed;delete r.dataset.armed;b.textContent='Erase sample';r.textContent='Reset sample'}
 // put Nitro back the way he started (asks for a second tap if races of your own would be lost)
 $('sb-reset').addEventListener('click',()=>{const r=$('sb-reset'),own=sampleOwn();

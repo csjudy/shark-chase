@@ -12,6 +12,7 @@ with sync_playwright() as p:
     pg.goto(URL+'#event/200%20IM');pg.wait_for_timeout(600);print('200 IM default:',pg.input_value('#f-avatar'),'| hint:',pg.inner_text('#av-hint'))
     pg.goto(URL+'#event/100%20Free');pg.wait_for_timeout(600)
     pg.locator('#e-planner .avfield').scroll_into_view_if_needed();pg.wait_for_timeout(200);pg.locator('#e-planner').screenshot(path=OUT+'/pb_planner.png')
+    pg.click('#e-more summary');pg.wait_for_timeout(100)  # beast settings live under More options
     pg.click('#e-planner .avcard[data-av=orca]');pg.wait_for_timeout(300);print('page:',pg.inner_text('#av-h'),'|',pg.inner_text('#av-choose'),'| back:',pg.inner_text('#av-back'))
     pg.click('#av-choose');pg.wait_for_timeout(700);print('picked:',pg.input_value('#f-avatar'))
     pg.wait_for_timeout(100)

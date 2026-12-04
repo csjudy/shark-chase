@@ -116,7 +116,7 @@ function planner(a=good(D(),EV)){const byT=Date.parse($('e-by').value),pl=byT>T?
   const wk=Math.round((byT-T)/(7*DAY)),t=target(EV);
   $('e-gnow').innerHTML=`Best now: <b>${fmt(pl.p.s)}</b>. That's about <b>${wk} week${wk===1?'':'s'}</b> away.`;
   const opts=sharkOpts(EV);
-  if(GSHARK==null){const nx=opts.find(o=>LEVELS.includes(o.key)&&o.s<pl.p.s);GSHARK=nx?nx.key:'time';if(nx)$('e-gtime').value=nx.t}
+  if(GSHARK==null){const nx=nextShark(EV,pl.p.s);GSHARK=nx?nx.key:'time';$('e-gtime').value=nx?nx.t:''}  // the closest faster cut
   $('e-sharks').innerHTML=opts.map(o=>{const beat=pl.p.s<=o.s;return`<button type="button" class="sopt${beat?' beat':''}" data-k="${esc(o.key)}" aria-pressed="${GSHARK===o.key}"><span>${esc(o.label)}</span><b>${esc(o.t)}</b><span>${beat?'already beaten':'cut '+gapTxt(pl.p.s-o.s)}</span></button>`}).join('')+`<button type="button" class="sopt own" data-k="time" aria-pressed="${GSHARK==='time'}"><span>My own time</span><b>✎</b><span>pick or type one</span></button>`;
   $('e-sharks').querySelectorAll('.sopt').forEach(b=>b.onclick=()=>{GSHARK=b.dataset.k;const o=opts.find(x=>x.key===GSHARK);if(o){$('e-gtime').value=o.t;GSEL=o.s}else{$('e-gtime').value='';GSEL=null}planner(a);if(GSHARK==='time')$('e-gtime').focus()});
   $('e-own').hidden=GSHARK!=='time';

@@ -9,6 +9,7 @@ with sync_playwright() as p:
     pg.goto(url+'#more');pg.wait_for_timeout(300);pg.set_input_files('#m-import',ROWS);pg.wait_for_timeout(300)
     print('bkstat',pg.inner_text('#m-bkstat'))
     pg.goto(url+'#home');pg.reload();pg.wait_for_timeout(400)
+    if pg.is_visible('#home-goat'):pg.click('#ng-x');pg.wait_for_timeout(300)  # Home shows one notice at a time; the GOAT banner comes first
     print('reminder',pg.is_visible('#home-bk'),pg.inner_text('#home-bk-t'))
     pg.screenshot(path=OUT+'/s_bk.png')
     pg.click('#h-vstr');pg.wait_for_timeout(300);pg.screenshot(path=OUT+'/s_str.png',full_page=True)
