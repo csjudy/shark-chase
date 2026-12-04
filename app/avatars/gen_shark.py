@@ -75,5 +75,5 @@ svg=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" class="avf
 <path d="M-10 520 C70 506 140 526 220 512 C290 500 350 520 410 508 L410 570 L-10 570Z" fill="#0b4a48" {ST}/>
 <path d="M30 520 C34 496 44 480 52 470 M44 520 C50 500 62 488 70 482 M330 514 C334 492 344 478 352 470 M344 514 C352 498 362 490 372 486" fill="none" stroke="#0e6a5e" stroke-width="7" stroke-linecap="round"/>
 </svg>'''
-open(os.path.join(HERE,'shark.svg'),'w').write(svg)
-print('ok')
+if __name__=='__main__':open(os.path.join(HERE,'shark.svg'),'w').write(svg)
+if __name__=='__main__':print('ok')

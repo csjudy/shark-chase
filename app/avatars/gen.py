@@ -91,7 +91,7 @@ bear=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" class="av
 <!-- speed flecks -->
 <path d="M24 420 l40 -10 M18 448 l56 -12 M330 412 l46 10 M322 440 l58 12" stroke="#fff3d6" stroke-width="5" opacity=".8"/>
 </svg>'''
-open(os.path.join(HERE,'bear.svg'),'w').write(bear.replace('class="avfull">','class="avfull" preserveAspectRatio="xMidYMid slice">',1))
+if __name__=='__main__':open(os.path.join(HERE,'bear.svg'),'w').write(bear.replace('class="avfull">','class="avfull" preserveAspectRatio="xMidYMid slice">',1))
 
 # ================= ORCA =================
 import math
@@ -158,5 +158,5 @@ orca=f'''<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 560" class="av
 </g>
 <path d="M300 520 l60 -8 M20 520 l50 6" stroke="#bfe9ff" stroke-width="4" opacity=".6"/>
 </svg>'''
-open(os.path.join(HERE,'orca.svg'),'w').write(orca.replace('class="avfull">','class="avfull" preserveAspectRatio="xMidYMid slice">',1))
-print('ok')
+if __name__=='__main__':open(os.path.join(HERE,'orca.svg'),'w').write(orca.replace('class="avfull">','class="avfull" preserveAspectRatio="xMidYMid slice">',1))
+if __name__=='__main__':print('ok')
