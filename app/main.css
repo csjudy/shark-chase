@@ -73,7 +73,7 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:
 .panel table.cuts td{border-bottom-color:var(--line)}
 .panel.danger{background:transparent;border:1.5px solid var(--line)}
 /* bottom tabs */
-.tabbar{position:fixed;left:0;right:0;bottom:0;z-index:6;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+.tabbar{position:fixed;left:0;right:0;bottom:calc(-1 * var(--vgap,0px));z-index:6;display:flex;background:var(--bg);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .tabbar a{flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 0 9px;min-height:58px;font-size:13px;font-weight:600;color:var(--mute);text-decoration:none}
 .tabbar svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
 .tabbar a[href="#more"] svg{fill:currentColor;stroke:none}.tabbar a[href="#home"] svg{fill:none}
