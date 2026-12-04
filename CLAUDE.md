@@ -64,7 +64,7 @@ app/main.js          state, routing, Home, Races, More, target()/sharkTime()/sha
 app/event.js         event page, chase lanes (renderPool), goal planner + goal card, big goal (dream mapper), meet sheet
 app/strengths.js     Strengths view, backup reminder, install help
 app/sync.js          two-phone sync (send/merge files), per-phone access levels, goal-date repair
-app/sample.js        sample swimmer "Max" (made-up 13-year-old boy) loaded from setup, yellow sample bar, erase back to setup
+app/sample.js        sample swimmer "Nitro" (made-up 13-year-old boy) loaded from setup, yellow sample bar, erase back to setup
 app/chase_assets.js  top-down lane SVGs: swimmer, shark, BEAST (bear), ORCA, GOAT
 app/avatars/         full-body beast art + generators (gen.py bear+orca, gen_shark.py, gen_goat.py, topdown.py lane orca),
                      beast page dialog, walkthrough (onb.*), beast cards for the planner (avatars.html)
@@ -145,9 +145,9 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   View only. No PIN.
 - Hosting: GitHub Pages now. App Store considered later (would need a wrapper, $99/yr, guideline 4.2 risk;
   Codemagic cloud macOS builds since CJ has no Mac).
-- Sample swimmer (setup → "Explore with a sample swimmer"): Max, 13, boys, NY, built relative to today so he
+- Sample swimmer (setup → "Explore with a sample swimmer"): Nitro, 13, boys, NY, built relative to today so he
   stays 13 and his meets stay upcoming. Chosen to show GOAT, beast (bear, orca, a 5% range) and shark states and
-  every goal type. A yellow bar on every tab invites trying things, and has Reset sample (back to the original Max) and
+  every goal type. A yellow bar on every tab invites trying things, and has Reset sample (back to the original Nitro) and
   Erase sample (back to setup). Both need a second tap if the person added races. The setup box only shows when no swimmer is saved.
 
 ## Ideas not built yet
