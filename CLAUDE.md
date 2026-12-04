@@ -110,7 +110,7 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   unlocked**; already in beast mode → **the hunt**: within p → shark glances back, p/3 → sweating, p/6 → panicking with the
   beast's shadow behind it (GULP!). Beating the shark → the GOAT screen (no hero). Results pick the strongest stage
   (unlocked > hunt > training). Home: shark cards with a new best this season (`seasonPBs`) get an "In training" badge and
-  "Xs more for <beast> mode"; beast cards add "It's sweating." / "It can feel you coming."
+  "Xs more for <beast> mode"; beast cards add "It's sweating." / "You're on its tail."
 - `beastFor(ev)` / `defaultBeast(ev)` (avatars.js): goal's beast, else 50s/100s → bear, longer → orca.
 - `sharkOpts(ev)`: every standard with a time for that event (drives "Pick your shark" chips).
 - Age group: USA standards go by age on the meet day (`agFor`, `ageAt`).

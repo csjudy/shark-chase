@@ -31,7 +31,7 @@ with sync_playwright() as p:
     check('hunt tag',pg.locator('.rs .tg-hunt').count()==1)
     pg.click('#res-ok')
     paste(pg,'100 Back 1:10.30')
-    check('hunt step 3: the shark can feel you coming',pg.text_content('#res-h')=='The shark can feel you coming!',pg.text_content('#res-h'))
+    check('hunt step 3: you\'re on its tail',pg.text_content('#res-h')=="You're on its tail!",pg.text_content('#res-h'))
     check('hunt step 3: shadow art',' rh-hunt3' in pg.get_attribute('#res-hero','class') and art(pg).startswith('data:image/svg+xml'))
     check('hunt step 3: meter shows the gap',pg.text_content('#rm-m').startswith('0.30s from catching'),pg.text_content('#rm-m'))
     pg.screenshot(path=OUT+'/beast_hunt.png');pg.click('#res-ok')
