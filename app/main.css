@@ -85,6 +85,13 @@ textarea{font:inherit;font-size:16px;width:100%;padding:10px 12px;border-radius:
 .tabbar a[aria-current=page]{color:var(--blue)}
 .tabbar a[href="#add"] svg{background:var(--deep);color:#fff;border-radius:50%;padding:3px;width:30px;height:30px;margin-top:-4px}
 @media(min-width:900px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:600px;border:1px solid var(--line);border-bottom:0;border-radius:14px 14px 0 0}}
+/* sample swimmer: yellow bar in the app, dashed box on the setup page */
+.samplebar{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;background:#ffd166;color:#06090f;padding:10px max(5vw,16px);font-size:15px;line-height:1.35}
+.samplebar p{margin:0;flex:1 1 260px}
+.samplebar button{font:600 15px Barlow,sans-serif;min-height:44px;padding:0 16px;border:2px solid #06090f;border-radius:999px;background:#fff;color:#06090f;cursor:pointer}
+.samplebox{border:2px dashed var(--line);border-radius:14px;padding:14px 16px;margin:0 0 22px}
+.samplebox p{margin:0 0 10px}.samplebox .hint{margin:10px 0 0}
+.note-ok{background:var(--card);border-radius:12px;padding:10px 14px;margin:0 0 18px;font-weight:600}
 /* dialog + toast */
 dialog#ed,dialog#mted{border:0;border-radius:16px;padding:20px;width:min(520px,calc(100vw - 24px));background:var(--bg);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
 dialog#ed::backdrop,dialog#mted::backdrop{background:rgba(3,15,30,.55)}

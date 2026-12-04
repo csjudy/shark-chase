@@ -205,7 +205,7 @@ function route(){let v=location.hash.slice(1);if(v.startsWith('event/')){EV=deco
   if($('main').hidden){if(!S)S=load();if(!S)return;showMain(location.hash.slice(1));return}
   TAB=v;VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});const tv=v==='event'?'home':v;document.querySelectorAll('.tabbar a').forEach(a=>a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   renderAll();window.scrollTo(0,0)}
-function showMain(v){S=load();if(!S)return;$('launch').hidden=true;document.body.style.overflow='';$('app').hidden=true;$('main').hidden=false;$('m-who').textContent=`${P().name} · ${agNow()}`;
+function showMain(v){S=load();if(!S)return;sampleUI();$('launch').hidden=true;document.body.style.overflow='';$('app').hidden=true;$('main').hidden=false;$('m-who').textContent=`${P().name} · ${agNow()}`;
   if(!$('a-date').value)$('a-date').value=isoToday();if(!$('a-ev').options.length)$('a-ev').innerHTML=evOptions('50 Free');
   if(location.hash.slice(1)!==v)location.hash=v;else route()}
 function afterSetup(s){S=s;const hv=location.hash.slice(1);if(s.rows&&s.rows.length)showMain(VIEWS.includes(hv)||hv.startsWith('event/')?hv:'home');else{$('main').hidden=true;$('app').hidden=false;showReady(s)}}
