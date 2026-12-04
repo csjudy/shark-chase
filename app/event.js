@@ -45,10 +45,11 @@ function renderEvent(){const ev=EV,rows=D(),a=good(rows,ev),b=bestOf(a);
   $('e-status').textContent=x.k==='goat'?`You're ahead of the shark (${fmt(x.t.s)}, ${x.t.label}) by ${gapTxt(x.gap)}. GOAT.`:x.k==='beast'?`Beast mode: ${gapTxt(x.gap)} to catch the shark (${fmt(x.t.s)}, ${x.t.label}).`:x.k==='shark'?`The shark (${fmt(x.t.s)}, ${x.t.label}) is ${gapTxt(x.gap)} ahead. That's ${x.pct.toFixed(1)}%.`:'No shark time for this event in this age group.';
   const hs=[['Sectionals',sectCut(ev).t],['States',P().state==='ny'?stateCut(ev).t:null],...(P().sharks||[]).map(c=>[c.label,c.cuts[ev]])].filter(c=>c[1]);
   $('e-hs').hidden=!hs.length;$('e-hs').innerHTML=hs.map(([n,t])=>{const g=b.s-secs(t);return`<span class="hs ${g<=0?'made':''}">${esc(n)} ${esc(t)} · ${g<=0?'made it!':gapTxt(g)+' to go'}</span>`}).join('');
-  const showChase=$('e-vchase').getAttribute('aria-pressed')==='true';
-  $('e-chase').hidden=!showChase;$('e-chart').hidden=showChase;
+  // on a computer the lane and the chart show together, so no switch
+  const wide=WIDE.matches,showChase=wide||$('e-vchase').getAttribute('aria-pressed')==='true';
+  $('e-chase').hidden=!showChase;$('e-chart').hidden=showChase&&!wide;
   if(showChase){renderPool($('e-pool'),x.t?[{e:ev,p:b,t:x.t}]:[]);$('e-chase-note').textContent=x.t?`The gap in the lane grows with how far behind the shark you are. Within ${pctFor(ev)}% the swimmer turns into the ${beastFor(ev)==='orca'?'orca':'grizzly'}. Ahead of the shark, GOAT.`:''}
-  else{stopPool();drawChart()}
+  if(wide)drawChart();else if(!showChase){stopPool();drawChart()}
   renderGoal(a,b);
   const list=a.concat(rows.filter(r=>r.event===ev&&r.s==null)).sort((p,q)=>(q.d?q.d.t:0)-(p.d?p.d.t:0));
   $('e-list').innerHTML=list.map(r=>`<button type="button" class="race" data-id="${r.id}"><span class="ev">${esc(r.meet)}<span class="nt">${esc(r.date)}${r.note?' · '+esc(r.note):''}</span></span>${r===b?'<span class="tag">Best</span>':''}<span class="tm">${esc(r.time)}</span></button>`).join('')}
