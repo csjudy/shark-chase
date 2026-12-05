@@ -160,7 +160,7 @@
         </div>
         <div class="field"><span class="legend">How hard?</span><p id="e-grate" class="grate"></p></div>
         <details class="moreopt" id="e-more"><summary>More options: focus and beast</summary>
-        <div class="field"><span class="legend">One thing to focus on <span class="opt">(optional)</span></span><div class="chips" id="e-focus"></div></div>
+        <div class="field"><span class="legend">One thing to focus on <span class="opt">(optional)</span></span><div class="chips" id="e-focus"></div><p class="fine tight" id="e-focus-note">Ideas to try. Your coach knows your stroke best.</p></div>
 __GBEAST__
         </details>
         <button class="btn pri" type="button" id="e-gsave">Save goal</button>
@@ -171,7 +171,7 @@ __GBEAST__
       <h3 class="sh">Big goal</h3>
       <p class="hint">Dreaming bigger, like a state cut or a time a few seasons away? Type it in to see roughly when it could happen and the steps along the way.</p>
       <div class="row2"><div class="field"><label for="e-dream">Dream time</label><input id="e-dream" inputmode="decimal" autocomplete="off" placeholder="e.g. 25.00"></div><div class="field" style="align-self:end"><button class="btn" type="button" id="e-dgo">Map it</button></div></div>
-      <div id="e-dout" hidden><p id="e-dsum"></p><table class="cuts steps"><tbody id="e-dtab"></tbody></table><button class="btn edit-only" type="button" id="e-dgoal" style="margin-top:12px">Make the first step my goal</button></div>
+      <div id="e-dout" hidden><p id="e-dsum"></p><table class="cuts steps"><tbody id="e-dtab"></tbody></table><p class="fine tight" id="e-dnote" hidden>A rough guess from your past times, not a promise. Every swimmer grows at their own pace.</p><button class="btn edit-only" type="button" id="e-dgoal" style="margin-top:12px">Make the first step my goal</button></div>
     </div>
 
     </div>
@@ -270,6 +270,7 @@ __GBEAST__
         <div class="field"><label for="m-lv">Level</label><select id="m-lv"></select></div>
       </div>
       <table class="cuts"><tbody id="m-std"></tbody></table>
+      <p class="fine" id="m-std-check">These cut times were copied by hand from the published sheets and can be wrong or out of date. Check the official sheet before a meet that counts.</p>
     </div>
     <div class="panel" id="m-install" hidden>
       <h3 class="sh">Put it on your home screen</h3>
@@ -295,6 +296,7 @@ __GBEAST__
       <button class="btn" type="button" id="m-wipe">Erase everything…</button>
       <div id="m-wipe2" hidden><p class="err">This can't be undone.</p><button class="btn bad" type="button" id="m-wipe-yes">Yes, erase everything</button></div>
     </div>
+    <div class="panel" id="m-about"><h3 class="sh">About Shark Chase</h3><div class="about-note"></div></div>
     <a class="panel golink" id="m-news" href="#news"><b>What's new</b><span id="m-ver"></span></a>
     <p class="fine">Shark Chase keeps no account and sends nothing anywhere. Standards: USA Swimming 2024–2028 age group motivational times (short course yards).</p>
   </section>

@@ -6,6 +6,13 @@ const secs=t=>{const m=String(t??'').trim().match(/^(?:(\d+):)?(\d{1,2}\.\d{2})$
 const fmt=s=>{if(s==null)return'—';s=Math.round(s*100)/100;const m=Math.floor(s/60),r=(s-m*60).toFixed(2);return m?m+':'+r.padStart(5,'0'):r};
 const gapTxt=s=>(Math.round(Math.abs(s)*100)/100).toFixed(2)+'s';
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+// MORE-04 / SETUP-06 / LOOK-08: the full disclaimer, written once, shown in More → About and setup's "Read more"
+const ABOUT=`<p>Built by a swim dad, not a swim coach, with help from Claude, an AI. It's for setting goals and tracking progress.</p>
+<ul class="about-list"><li><b>Not coaching.</b> Goals, focus tips and Big goal timelines are estimates. Your coach knows your swimming best.</li>
+<li><b>Not medical advice.</b> Ask a doctor about health, injuries or diet.</li>
+<li><b>Check official cuts.</b> Cut times were copied by hand and can be wrong or out of date.</li>
+<li><b>Not official.</b> Not connected to USA Swimming, NYSPHSAA or any team.</li></ul>`;
+document.querySelectorAll('.about-note').forEach(e=>e.innerHTML=ABOUT);
 const uid=()=>'r'+Math.random().toString(36).slice(2,9);
 const cap=x=>x[0].toUpperCase()+x.slice(1,3).toLowerCase();
 const isoToday=()=>`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}-${String(today.getDate()).padStart(2,'0')}`;
