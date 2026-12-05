@@ -25,6 +25,10 @@ jobs:
         with:
           python-version: '3.12'
 
+      - name: Changelog entry for this PR (REL-15)
+        if: github.event_name == 'pull_request'
+        run: python tools/changelog.py ${{ github.event.pull_request.number }}
+
       - name: Build dist/
         run: python build.py
 
