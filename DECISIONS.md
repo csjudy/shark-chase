@@ -30,6 +30,7 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 | MORE | More | backup, replay intro |
 | DESK | Computer layout | 1024px and wider |
 | LOOK | Look and voice | colors, type, art style, copy |
+| REL | Versions and release notes | version numbers, CHANGELOG.md, What's new in the app, updating old copies |
 
 ## TECH · How it's built
 
@@ -115,7 +116,6 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 
 | ID | Decision | Why | Where | Test | Status | Since |
 |---|---|---|---|---|---|---|
-| HOME-01 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", unsent swims, backup, things to check, birthday. | One thing to do, not a wall of alerts. | `NOTICES`, `oneNotice()` | `workflow.py` | live | 2026-12-04 · #11 |
 | HOME-02 | "How did <meet> go?" shows for a scheduled meet in the last week with no times yet. Hiding it ("Not this one") is remembered per meet. | Prompts adding times right after a meet. | `meetNotice()`, `dismissed` (`meet:<id>`) | `workflow.py` | live | 2026-12-04 · #11 |
 | HOME-03 | A card per event: best time, a small lane, the gap to the shark, the shark's time, the latest swim, and the goal bar if there's a goal. | — | `renderHome()` | `sample_swimmer.py` | live | 2026-12-03 · #1 |
 | HOME-04 | Shark cards with a new best this season get an "In training" badge and "Xs more for <beast> mode"; beast cards add "It's sweating." or "You're on its tail." | Matches CHASE-07/08. | `renderHome()`, `seasonPBs()` | `beast_training.py` | live | 2026-12-04 · #12 |
@@ -125,6 +125,7 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 | HOME-08 | Events not swum in the last 365 days fold under "Older events". | Covers a full season plus summer. | `renderHome()` cutoff | — | live | 2026-12-05 (recorded) |
 | HOME-09 | The birthday notice (HOME-07) shows within 120 days of moving up an age group. | Enough time to chase the old cuts. | `renderHome()`, `#home-bday` | — | live | 2026-12-05 (recorded) |
 | HOME-10 | "How did <meet> go?" only shows on phones with Everything access. | Only those phones can add times. | `meetDue()` | `workflow.py` | live | 2026-12-05 (recorded) |
+| HOME-11 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", What's new (REL-07), unsent swims, backup, things to check, birthday. | One thing to do, not a wall of alerts. | `NOTICES`, `oneNotice()` | `workflow.py` | to build | 2026-12-05 |
 
 ## ADD · Adding times
 
@@ -213,6 +214,30 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 | LOOK-06 | Copy is plain, short, kid-friendly and in the second person ("you"). It should appeal to all kids, girls included. | — | — | — | live | 2026-12-03 · #1 |
 | LOOK-07 | No jargon in the app: "cuts" and "time standard" are fine; never "PWA" or "localStorage". | — | — | — | live | 2026-12-03 · #1 |
 
+## REL · Versions and release notes
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| REL-01 | Release notes have two audiences: short kid-friendly lines in the app for families, and a plain changelog in the repo for CJ. Each PR writes both. | Families want "what's new for me"; CJ wants a record of what shipped. | — | — | to build | 2026-12-05 |
+| REL-02 | The version is the PR number, shown as "Version 23 · Dec 5, 2026". | Known before merging, matches GitHub, never bumped by hand, easy for a kid to say. | — | — | to build | 2026-12-05 |
+| REL-03 | The version shows at the bottom of More with "What's new ›" (the full list of in-app notes), and small on the Sync screen. | Sync is where two phones' versions matter (REL-18). | — | — | to build | 2026-12-05 |
+| REL-04 | One `CHANGELOG.md` at the repo root, newest first, one entry per PR. `build.py` reads it to build the in-app notes and the version. | One source, so the app and the repo can't drift apart. | — | — | to build | 2026-12-05 |
+| REL-05 | The changelog starts fresh at the first PR after this decision; PRs 1–22 are not backfilled (LATER-09). | — | — | — | to build | 2026-12-05 |
+| REL-06 | Every merge gets an entry at one of three levels: silent (repo only, e.g. visual fixes), normal (Home card, REL-07) or big (full-screen page, REL-11). | About half of PRs are fixes nobody needs to read about; big ones deserve a moment. | — | — | to build | 2026-12-05 |
+| REL-07 | The What's new card on Home: a small beast face, "New in Version N", 1–3 short lines, "See all ›" (opens the list in More) and × to close. | Readable without a tap; the beast face makes it part of the app, not a system message. | — | — | to build | 2026-12-05 |
+| REL-08 | The What's new card comes after "New GOAT!" and "How did <meet> go?" and before unsent swims, backup, things to check and birthday (HOME-11). | GOATs and the meet prompt are time-sensitive; the reminders below keep coming back. | — | — | to build | 2026-12-05 |
+| REL-09 | The card stays until closed, or 7 days after this phone first showed it, whichever comes first. | Doesn't block the reminders under it for long. | — | — | to build | 2026-12-05 |
+| REL-10 | A phone that skipped versions gets one combined card, "What's new since you last looked", with up to 4 lines, then See all. | One card, nothing lost. | — | — | to build | 2026-12-05 |
+| REL-11 | A big update opens one comic page over Home, once, on the first open after the update: sunburst background, a beast holding a "NEW!" sticker, a title with flair, 2–4 lines, an optional picture. It replaces the Home card for that version. The same art every time. | Feels like an event without new art per release. | — | — | to build | 2026-12-05 |
+| REL-12 | On the big page, "Try it" opens the screen the notes name and a small "Later" closes. With no screen named, the button says "Let's go" and just closes. | The best way to explain a new feature is to drop the kid into it. | — | — | to build | 2026-12-05 |
+| REL-13 | Claude writes both lines and proposes the level (and the screen for a big one) in every PR, and shows them word for word in the Claude Code reply when opening the PR. CJ edits them in a reply before "merge it". | CJ never has to open the PR body on GitHub. | — | — | to build | 2026-12-05 |
+| REL-14 | In-app lines: plain, second person, what you can do now, one line on a phone, no jargon (LOOK-06/07). Only the big page title gets comic flair ("New moves!"). | Matches the app's voice; the beasts don't talk anywhere else. | — | — | to build | 2026-12-05 |
+| REL-15 | The PR check fails if `CHANGELOG.md` has no entry for that PR's number. A silent entry counts. | A rule gets forgotten; a failed check doesn't. Every version in the app has an entry. | — | — | to build | 2026-12-05 |
+| REL-16 | A new phone starts caught up: first install, fresh setup, joining from another phone, restoring a backup. The list in More still shows the history. | Nothing to compare against; the walkthrough covers the basics. | — | — | to build | 2026-12-05 |
+| REL-17 | Neither the card nor the big page shows during the launch screen, the walkthrough or setup. With the sample swimmer they show as normal. | Someone exploring Nitro is still a real user who got an update. | — | — | to build | 2026-12-05 |
+| REL-18 | Sync files carry the sender's version. An older phone still merges, then says "Mom's phone has a newer Shark Chase (Version 25). Open the app online to update." The Sync screen shows both versions. If the file's data format number is newer than the phone understands, it refuses the file and asks to update. | Keeps syncing working across versions without mangling data from a newer format. | — | — | to build | 2026-12-05 |
+| REL-19 | When the app comes back to the screen and a newer version is out, a small yellow bar shows "New version ready · Update"; tapping it reloads, then What's new shows as usual. No automatic reload. | iPhones keep Home Screen apps alive for days; an automatic reload could wipe a half-typed time. | — | — | to build | 2026-12-05 |
+
 ## Later
 
 | ID | Idea | Call | Why / what would bring it back | Since |
@@ -223,6 +248,9 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 | LATER-04 | Editing a set of your own cuts from the goal planner | deferred | — | 2026-12-05 (recorded) |
 | LATER-05 | Appending new meet results as CJ sends them (paste from SwimCloud into Add → Paste) | deferred | — | 2026-12-05 (recorded) |
 | LATER-06 | App Store version | deferred | Needs a wrapper app, $99/yr, and risks Apple's guideline 4.2 (thin web wrappers); would build with Codemagic's cloud Macs since there's no Mac. | 2026-12-05 (recorded) |
+| LATER-07 | Push notifications or email about updates | ruled out | Needs a server (TECH-01). | 2026-12-05 |
+| LATER-08 | App Store release notes | deferred | Comes with the App Store version (LATER-06). | 2026-12-05 |
+| LATER-09 | Backfilling the changelog with PRs 1–22 | ruled out | CJ chose to start fresh (REL-05). | 2026-12-05 |
 
 ## Open questions
 
@@ -236,8 +264,16 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 
 | ID | Old decision | Replaced by | When |
 |---|---|---|---|
+| HOME-01 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", unsent swims, backup, things to check, birthday. | HOME-11 | 2026-12-05 |
 
 ## Log
+
+### 2026-12-05 · Versions and release notes
+- PR: https://github.com/csjudy/shark-chase/pull/26
+- Added: REL-01–REL-19 (new area REL), HOME-11
+- Changed: HOME-01 → HOME-11 (What's new joins the notice order after the meet prompt)
+- Parked: LATER-07 (push/email, ruled out), LATER-08 (App Store notes, deferred), LATER-09 (backfill, ruled out)
+- Build follows in a separate PR (mockups of the Home card and big page first).
 
 ### 2026-12-05 · Backfill from the built app
 - PR: https://github.com/csjudy/shark-chase/pull/23
