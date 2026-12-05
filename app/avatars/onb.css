@@ -54,7 +54,7 @@
 .onb-hand:hover{border-color:#ffd166}.onb-hand:focus-visible{outline:3px solid #fff;outline-offset:2px}.onb-hand b{color:#ffd166}
 .oh-faces{display:flex;flex:none}.oh-faces img{width:40px;height:40px;border-radius:50%;object-fit:cover;border:3px solid #06090f;background:#1971c2}.oh-faces img+img{margin-left:-10px}
 .oh-faces img[data-face=shark]{object-position:50% 52%;background:#12b5a5}.oh-faces img[data-face=bear]{object-position:50% 26%;background:#e8590c}
-.oh-faces img[data-face=orca]{object-position:62% 34%}.oh-faces img[data-face=goat]{object-position:58% 22%;background:#6741d9}
+.oh-faces img[data-face=orca]{object-position:50% 50%}.oh-faces img[data-face=goat]{object-position:58% 22%;background:#6741d9}
 .oh-t{flex:1}.oh-go{color:#ffd166;font-size:22px;font-weight:700}
 /* ---------- bottom bar: Back (computers) + Next naming the next screen ---------- */
 .onb-btns{justify-self:end;display:flex;gap:10px;align-items:center}

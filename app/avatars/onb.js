@@ -53,7 +53,7 @@ function onbLanes(){const box=$('onb-pool'),sh=28.19;if(!box||typeof renderPool!
     const rot=ln.querySelectorAll('.ppack>.rot')[1];if(!rot)return;const x=parseFloat((rot.style.transform.match(/translate\(([\d.]+)px/)||[])[1]||0);
     rot.insertAdjacentHTML('beforebegin',`<span class="sktag" style="left:${Math.round(x-80)}px">Goal ${fmt(sh)}</span>`)})}
 function showOnb(done){ONB_DONE=done||null;onbSync();const o=$('onb'),tr=$('onb-track');o.hidden=false;document.body.style.overflow='hidden';
-  if(typeof ART!=='undefined')o.querySelectorAll('img[data-face]').forEach(i=>{if(!i.src)i.src=ART[i.dataset.face==='bear'?'bear':i.dataset.face]});
+  if(typeof ART!=='undefined')o.querySelectorAll('img[data-face]').forEach(i=>{if(!i.src)i.src=ART[i.dataset.face+'_face']||ART[i.dataset.face]});
   onbLanes();
   tr.scrollLeft=0;[...tr.children].forEach(s=>s.scrollTop=0);delete tr.dataset.ready;ONB_I=-1;onbUpd();
   const h=o.querySelector('.onb-h');h&&h.focus({preventScroll:true})}

@@ -169,7 +169,8 @@ function snapBests(rows=D()){const m={};evsWith(rows).forEach(ev=>{const b=bestO
 // ----- what a new best means, by how far the shark is: in training (more than the beast % behind), beast mode unlocked,
 // the hunt (already in beast mode: the shark gets nervous in 3 steps, at the beast %, a third of it and a sixth of it), GOAT -----
 const ART=__TRAINART__;   // data: URIs (built from app/avatars/gen_train.py output), so copies never share SVG ids
-document.querySelectorAll('.su-faces img[data-face]').forEach(i=>{i.src=ART[i.dataset.face]});
+{const ab=document.querySelector('.appbar'),abh=()=>document.documentElement.style.setProperty('--abh',(innerWidth>=1024?0:ab.offsetHeight)+'px');new ResizeObserver(abh).observe(ab);addEventListener('resize',abh)}
+document.querySelectorAll('.su-faces img[data-face]').forEach(i=>{i.src=ART[i.dataset.face+'_face']||ART[i.dataset.face]});
 const BNAME=ev=>beastFor(ev)==='orca'?'Orca':'Grizzly';
 function nerves(ev,x){if(!x||x.k!=='beast')return 0;const p=pctFor(ev);return x.pct<=p/6?3:x.pct<=p/3?2:1}
 const toBeast=(ev,x)=>x&&x.k==='shark'?x.gap-x.t.s*pctFor(ev)/100:0;   // seconds still to cut for beast mode
