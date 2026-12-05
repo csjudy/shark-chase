@@ -300,7 +300,7 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 ## Log
 
 ### 2026-12-05 · Goals and sharks
-- PR: (link added when opened)
+- PR: https://github.com/csjudy/shark-chase/pull/30
 - Added: GOAL-07–GOAL-18, LOOK-08, LOOK-09, HOME-22, HOME-23, SETUP-06 (all to build)
 - Changed: GOAL-01 → GOAL-11 (goal date optional, dream added), GOAL-03 → GOAL-10 (the sheet starts on the closest faster
   cut), GOAL-04 → GOAL-09 (shark ladder instead of one card and a dropdown), GOAL-06 → GOAL-18 (optional date, GOAT not
