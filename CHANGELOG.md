@@ -21,6 +21,9 @@ Picture: <big updates only, optional: a repo path, e.g. docs/screens/goal_planne
 The PR check fails without an entry for the PR's number (REL-15). Put the entry on top; when merging, keep it
 on top of anything that merged meanwhile and set the date to the merge day.
 
+## 32 · 2026-12-05 · silent
+- Ledger only: CJ kept the two Meets tab calls from #29 as built; adds MEETS-06 (past-only meets hint, "All meets" heading).
+
 ## 29 · 2026-12-05 · normal
 - App: Add a meet or your team calendar from the big yellow button at the top of Meets.
 - App: Print your meet sheet from its new card, right under it.

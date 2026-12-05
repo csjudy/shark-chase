@@ -292,7 +292,7 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 - Added: MEETS-03–05
 - Decided while building: with meets but no races the sheet card waits too ("Add some races…", MEETS-04);
   only past meets shows "No upcoming meets" with the Show past meets switch, and the heading reads "All meets" when it's on
-  (MEETS-06). CJ kept both as built; MEETS-06 recorded in #PR.
+  (MEETS-06). CJ kept both as built; MEETS-06 recorded in #32.
 
 ### 2026-12-05 · Hero names the sweating events
 - PR: https://github.com/csjudy/shark-chase/pull/28
