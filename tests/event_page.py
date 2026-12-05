@@ -19,7 +19,7 @@ with sync_playwright() as p:
     pg.click('#e-gsave');pg.wait_for_timeout(300);print('goal',pg.inner_text('#e-goal')[:80])
     pg.fill('#e-dream','2:10.00');pg.click('#e-dgo');pg.wait_for_timeout(200);print('dream',pg.inner_text('#e-dsum')[:160]);print(pg.inner_text('#e-dtab').replace('\n',' | ')[:200])
     pg.screenshot(path=OUT+'/e_event2.png',full_page=True)
-    pg.goto(url+'#home');pg.wait_for_timeout(300);print('card goal',pg.locator('.c-goal').count())
+    pg.goto(url+'#home');pg.wait_for_timeout(300);pg.click('#h-vcards');pg.wait_for_timeout(200);print('card goal',pg.locator('.c-goal').count())
     pg.goto(url+'#meets');pg.wait_for_timeout(300)
     pg.fill('#mt-date','2026-12-19');pg.fill('#mt-name','Winter Invitational');pg.click('#mt-add');pg.wait_for_timeout(200)
     pg.set_input_files('#mt-ics',ICS);pg.wait_for_timeout(300);print('meets',pg.locator('.mt').count(),pg.inner_text('#t-msg'))
