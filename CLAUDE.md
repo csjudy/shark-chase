@@ -144,6 +144,9 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 - iPhone status bar (iOS 26): Safari ignores theme-color and tints the top from the html/body background (both are the
   header blue; #app/#main carry the white page), and a Home Screen app with status-bar-style black-translucent gets a
   system blur over the top since iOS 26.1, so that meta tag is gone. Installs keep the old style until re-added.
+  Even without that tag, iOS 26 still blurs a strip just under the status bar in a Home Screen app (Safari is fine), over
+  the solid fixed app bar too. So in the Home Screen app (`html.ios-app`, set from `navigator.standalone` in main.js) the
+  app bar and setup bar keep their blue but add ~20px above the title (test: `ios_app_header`).
 - iPhone: data in Safari and in the home-screen app are separate stores. Downloads (backup/CSV) don't work inside
   the claude.ai artifact viewer, only on the real site.
 - Only network use: Google Fonts (Barlow, Barlow Condensed). Everything else is inline.
