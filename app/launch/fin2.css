@@ -6,7 +6,7 @@
 .launch.fin .ltitle h1 .c2{color:#c8283a;text-shadow:0 0 22px rgba(200,40,58,.35)}
 .launch.fin .ltitle p{color:#8fa9bd;letter-spacing:.12em;text-transform:uppercase;font-size:clamp(13px,1.8vw,15px);margin-top:14px}
 .launch.fin .ltitle{opacity:0;animation:fadeIn 2.4s 7.6s ease forwards}
-.launch.fin .lcta{opacity:0;animation:fadeIn 1.2s 2.4s ease forwards}
+.launch.fin .lcta{opacity:0;animation:fadeIn 2.4s 7.6s ease forwards}
 .launch.fin .pill{background:transparent;color:#e8f1f8;box-shadow:inset 0 0 0 1.5px rgba(232,241,248,.55);font-weight:600;letter-spacing:.2em;font-size:17px;min-height:52px}
 .launch.fin .pill:hover{box-shadow:inset 0 0 0 1.5px #e8f1f8;background:rgba(232,241,248,.06)}
 .launch.fin .lcta small{color:#6f8aa0}
