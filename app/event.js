@@ -153,7 +153,7 @@ function dream(){const n=normTime($('e-dream').value),tgt=n.ok?secs(n.t):null,a=
   $('e-dsum').innerHTML=sum+' Each step below is a goal for that season.';
   $('e-dtab').innerHTML=`<tr><td><b>End of season</b></td><td><b>Age</b></td><td><b>Step</b></td></tr>`+cps.map(c=>{const lv=levelOf(EV,c.s,agFor(c.age)),sc=stateCut(EV).t&&c.s<=secs(stateCut(EV).t);const se=sectCut(EV).t&&c.s<=secs(sectCut(EV).t);
     return`<tr><td>Feb ${new Date(c.d).getUTCFullYear()}${c.s<=tgt?' ★':''}</td><td>${c.age}</td><td><b>${fmt(c.s)}</b>${lv?` <span class="opt">USA ${lv}</span>`:''}${sc?' <span class="opt">state cut</span>':se?' <span class="opt">sectionals</span>':''}</td></tr>`}).join('');
-  $('e-dout').hidden=false;$('e-dnote').hidden=false;DREAM={tgt,cps,p}}  // GOAL-08
+  $('e-dout').hidden=false;$('e-dnote').hidden=false;DREAM={tgt,cps,p}}  // GOAL-20
 
 // ----- meets -----
 function meetsSorted(){return(S.schedule||[]).map(m=>({...m,t:pdate(m.date)?.t})).filter(m=>m.t!=null).sort((a,b)=>a.t-b.t)}

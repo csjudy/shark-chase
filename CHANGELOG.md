@@ -24,7 +24,10 @@ on top of anything that merged meanwhile and set the date to the merge day.
 ## 31 · 2026-12-05 · normal
 - App: New in More: About Shark Chase. Who made it, and what it is (and isn't).
 - App: Goal tips and Big goal timelines now remind you that your coach knows your swimming best.
-- Disclaimer: setup card with Read more, About panel in More, coach line under focus chips, Big goal note, cut-sheet line (LOOK-08–10, SETUP-06, GOAL-07/08, MORE-04/05).
+- Disclaimer: setup card with Read more, About panel in More, coach line under focus chips, Big goal note, cut-sheet line (LOOK-10–12, SETUP-07, GOAL-19/20, MORE-04/05).
+
+## 30 · 2026-12-05 · silent
+- Decisions only (no app change): the shark is the goal. Shark ladder on the event page, optional goal date, saved dreams, "goal" for planning and "shark" for the chase, sharks named by event (GOAL-07–18, LOOK-08–09, HOME-23–24, SETUP-06). Built in a follow-up PR.
 
 ## 32 · 2026-12-05 · silent
 - Ledger only: CJ kept the two Meets tab calls from #29 as built; adds MEETS-06 (past-only meets hint, "All meets" heading).

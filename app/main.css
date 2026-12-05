@@ -363,7 +363,7 @@ details.moreopt>summary{cursor:pointer;font-weight:700;color:var(--deep);padding
 #hero-bsee{flex:none;font-style:normal;font-weight:700;margin-left:4px}
 @media(min-width:1024px){.hero.tall{height:270px}}
 #home-hero{cursor:pointer}
-/* MORE-04 / SETUP-06: the disclaimer note (About panel and setup's "Read more") */
+/* MORE-04 / SETUP-07: the disclaimer note (About panel and setup's "Read more") */
 .fine.tight{margin-top:8px}
 .about-note p{margin:0 0 8px}
 .about-list{margin:0;padding-left:18px}

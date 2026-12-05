@@ -46,7 +46,7 @@ This repo is public: never commit real swimmer data, names, schools or meet sche
   even if the run is interrupted). A test passes when its last line is `[]`. Add or update tests for what you change.
 - `private/` holds the real swimmer's data: gitignored, never committed, published, uploaded or quoted.
 - **Decisions live in [DECISIONS.md](DECISIONS.md)**, a ledger with an ID per decision (product and technical).
-  Read the rows for the area you're touching before building; cite IDs (e.g. GOAL-03) in commits, tests and code
+  Read the rows for the area you're touching before building; cite IDs (e.g. GOAL-02) in commits, tests and code
   comments; don't undo a decision without asking. Any PR that changes behavior a row describes updates that row in
   the same PR, or stops and asks.
 - **Spot decisions as you work and put them on the ledger**, whether or not `/think-tank` was used. A decision is
