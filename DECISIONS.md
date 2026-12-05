@@ -240,6 +240,7 @@ kept ones become rows.
 ## Log
 
 ### 2026-12-05 · Backfill from the built app
+- PR: https://github.com/csjudy/shark-chase/pull/23
 - Recorded everything live as of PR #20, from CLAUDE.md, the PR history and the code. Moved CLAUDE.md's
   "Product decisions so far", "Look and voice" and "Ideas not built yet" here.
 - Added: TECH-01–10, CHASE-01–09, CUTS-01–05, LAUNCH-01–04, ONB-01–06, SETUP-01–05, NAV-01–03,
