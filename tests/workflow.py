@@ -76,8 +76,15 @@ with sync_playwright() as p:
     # planner starts at the closest faster cut
     edit(pg,"s.goals=s.goals.filter(g=>g.event!=='100 Breast')")
     pg.goto(URL+'#event/100%20Breast');pg.wait_for_timeout(800)
-    picked=pg.locator('#e-sharks .sopt[aria-pressed=true]').text_content()
-    check('planner preselects the closest faster cut',picked.startswith('USA B'),picked)
+    picked=pg.locator('#e-sharks .shcard .sh-l').text_content()
+    check('planner preselects the closest faster cut',picked.startswith('USA B') and pg.input_value('#e-shsel')=='B',picked)
+    check('one shark on show, the rest in Change shark',pg.locator('#e-sharks .shcard').count()==1 and pg.locator('#e-shsel option').count()>=5)
+    edit(pg,"s.goals=s.goals.filter(g=>g.event!=='100 Free')")
+    pg.goto(URL+'#event/100%20Free');pg.wait_for_timeout(800)
+    opts=pg.locator('#e-shsel option').all_text_contents()
+    check('beaten sharks are ticked, not greyed',any(o.startswith('✓ USA B ') and o.endswith('beaten') for o in opts),opts)
+    pg.select_option('#e-shsel','B');pg.wait_for_timeout(200)
+    check('picking a beaten shark shows a tick',pg.locator('#e-sharks .shcard.beat').count()==1 and '✓' in pg.inner_text('#e-sharks .sh-g'),pg.inner_text('#e-sharks .sh-g'))
     check('focus and beast under More options',pg.is_hidden('#e-focus') and pg.locator('#e-more').count()==1)
     # reminder that new swims aren't on the other phone
     pg.evaluate("()=>{const d=JSON.parse(localStorage.getItem('sharkchase.device'));d.peers={x:{name:\"Mom's phone\",got:1,mergedAt:Date.now()-5000}};d.sentAt=Date.now()-3000;localStorage.setItem('sharkchase.device',JSON.stringify(d))}")

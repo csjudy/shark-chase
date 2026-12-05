@@ -129,8 +129,9 @@ details{margin:0 0 20px;border-top:1px solid var(--line);padding-top:14px}summar
 @media(prefers-reduced-motion:reduce){.launch *{animation:none!important}}
 @media(min-aspect-ratio:4/3){.launch .stage{top:clamp(170px,24svh,240px);height:calc(100% - clamp(170px,24svh,240px))}.launch .flags{transform:translateY(38px)}.lcta{left:52%;right:4%;bottom:calc(14svh)}}
 .backlight{animation:pulse 4s ease-in-out infinite alternate}@keyframes pulse{from{opacity:.75}to{opacity:1}}
+.bmy{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
 /* setup: solid header, form card + side column on computers */
-.setbar{background:#0a4f8f;color:#fff;padding:calc(env(safe-area-inset-top) + 18px) max(5vw,18px) 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.setbar{background:#0a4f8f;color:#fff;padding:calc(env(safe-area-inset-top) + 18px) max(5vw,18px) 16px}
 .setbar-in{max-width:1120px;margin:0 auto}
 .setbar h1{margin:0;font:700 italic clamp(34px,8vw,46px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}.setbar h1 span{color:#ffd166}
 .setbar p{margin:6px 0 0;font-size:15px;color:#d8e8f5}
@@ -210,8 +211,9 @@ __LAUNCH_STAGE__
     <div class="field"><label for="f-name">Swimmer's name</label>
       <input id="f-name" autocomplete="off" placeholder="What should the app call them?" maxlength="30">
       <p class="err" id="e-name"></p></div>
-    <div class="field"><label for="f-birth">Birth month and year</label>
-      <input id="f-birth" type="month" min="2005-01">
+    <div class="field" role="group" aria-labelledby="l-birth"><span class="legend" id="l-birth">Birth month and year</span>
+      <div class="bmy"><select id="f-bmon" aria-label="Birth month"><option value="">Month</option></select><select id="f-byear" aria-label="Birth year"><option value="">Year</option></select></div>
+      <input type="hidden" id="f-birth">
       <p class="hint">Used for USA Swimming age groups, which go by age on the day of the meet. The exact day isn't needed.</p>
       <p class="err" id="e-birth"></p></div>
     <div class="field" role="radiogroup" aria-labelledby="l-sex"><span class="legend" id="l-sex">Time standards</span>
@@ -284,7 +286,12 @@ const today=new Date(),T=Date.UTC(today.getFullYear(),today.getMonth(),today.get
 function ageAt(birth,t){const[y,m]=birth.split('-').map(Number),d=new Date(t),dy=d.getUTCFullYear(),dm=d.getUTCMonth()+1;return dy-y-((dm<m||(dm===m&&d.getUTCDate()<15))?1:0)}
 const agFor=a=>a<=10?'10 & under':a<=12?'11-12':a<=14?'13-14':a<=16?'15-16':'17-18';
 function nextBday(birth){const m=+birth.split('-')[1];let t=Date.UTC(today.getFullYear(),m-1,15);if(t<=T)t=Date.UTC(today.getFullYear()+1,m-1,15);return t}
-$('f-birth').max=`${today.getFullYear()}-${String(today.getMonth()+1).padStart(2,'0')}`;
+// birth month and year: two plain dropdowns (the browser month picker was hard to use)
+MN.forEach((m,i)=>$('f-bmon').add(new Option(['January','February','March','April','May','June','July','August','September','October','November','December'][i],String(i+1).padStart(2,'0'))));
+for(let y=today.getFullYear()-4;y>=today.getFullYear()-20;y--)$('f-byear').add(new Option(String(y),String(y)));
+const birthSet=()=>{const m=$('f-bmon').value,y=$('f-byear').value;$('f-birth').value=m&&y?`${y}-${m}`:''};
+const birthUI=()=>{const[y,m]=($('f-birth').value||'-').split('-');$('f-byear').value=y||'';$('f-bmon').value=m||''};
+$('f-bmon').addEventListener('change',birthSet);$('f-byear').addEventListener('change',birthSet);
 const sexNow=()=>(document.querySelector('input[name=sex]:checked')||{}).value;
 function stateUI(){const st=$('f-state').value,sx=sexNow();
   $('ny-cuts').hidden=st!=='ny';$('custom-cuts').hidden=st!=='custom';
@@ -302,7 +309,7 @@ function buildGrid(cuts){const g=$('cut-grid');g.innerHTML='';CUT_EVENTS.forEach
 $('f-state').addEventListener('change',stateUI);document.querySelectorAll('input[name=sex]').forEach(r=>r.addEventListener('change',stateUI));
 __AVJS__
 buildGrid({});csLoad({});stateUI();
-function fill(p){$('f-name').value=p.name||'';$('f-birth').value=p.birth||'';document.querySelectorAll('input[name=sex]').forEach(r=>r.checked=r.value===p.sex);
+function fill(p){$('f-name').value=p.name||'';$('f-birth').value=p.birth||'';birthUI();document.querySelectorAll('input[name=sex]').forEach(r=>r.checked=r.value===p.sex);
   $('f-state').value=p.state||'none';$('f-cutname').value=p.customCuts?.label||'';buildGrid(p.customCuts?.cuts||{});csLoad(p);stateUI()}
 function showReady(s){const p=s.profile,a=ageAt(p.birth,T),nb=nextBday(p.birth),na=ageAt(p.birth,nb),d=new Date(nb);
   $('r-hi').textContent=`You're set, ${p.name}!`;

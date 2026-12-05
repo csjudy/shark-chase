@@ -5,7 +5,7 @@
    it. There, make the page at least the full screen tall (lvh = the whole screen). Safari tabs and Android keep svh. */
 @media (display-mode: standalone){html,body,#main{min-height:100vh;min-height:100lvh}}
 html.ios-app,html.ios-app body,html.ios-app #main{min-height:100vh;min-height:100lvh}
-.appbar{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(5vw,16px) 10px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.appbar{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(5vw,16px) 10px}
 .ab-in{max-width:760px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .ab-name{font:700 italic 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}.ab-name span{color:#ffd166}
 .ab-sync{position:relative;display:inline-flex;align-items:center;gap:5px;align-self:center;margin-left:auto;padding:5px 12px 5px 9px;min-height:32px;box-sizing:border-box;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:15px;text-decoration:none}

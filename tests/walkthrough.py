@@ -40,6 +40,6 @@ with sync_playwright() as p:
     chk('setup: solid header, no rope',hd['y']==0 and d.locator('#setup-view .rope, .setbar .rope').count()==0 and d.evaluate("getComputedStyle(document.querySelector('.setbar')).backgroundColor")=='rgb(10, 79, 143)')
     chk('setup: form card with side column',sd['x']>m['x']+m['width'] and abs(sd['y']-m['y'])<2,(m,sd))
     chk('setup: how-it-works card first in the side column',bx('#onb-open')['y']<bx('#sample-box')['y'] and d.locator('.su-faces img').count()==4)
-    chk('setup: name and birth side by side',abs(bx('#f-name')['y']-bx('#f-birth')['y'])<2)
+    chk('setup: name and birth side by side',abs(bx('#f-name')['y']-bx('#f-bmon')['y'])<2)
     d.screenshot(path=OUT+'/setup_desktop.png',full_page=True)
     print(errs)

@@ -8,12 +8,12 @@ with sync_playwright() as p:
     pg.goto(URL+'#event/100%20Breast');pg.reload();pg.wait_for_timeout(900)
     print('status before:',pg.inner_text('#e-status'))
     print('opts:',pg.inner_text('#e-sharks').replace('\n',' '))
-    print('preselected:',pg.evaluate("[...document.querySelectorAll('.sopt')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.k)"),'gtime',pg.input_value('#e-gtime'),'own hidden',pg.is_hidden('#e-own'))
+    print('preselected:',[pg.input_value('#e-shsel')],'gtime',pg.input_value('#e-gtime'),'own hidden',pg.is_hidden('#e-own'))
     pg.locator('#e-planner').screenshot(path=OUT+'/sg_planner.png')
     # choose own time, then a standard again
-    pg.click('.sopt.own');pg.wait_for_timeout(200);print('own shown',pg.is_visible('#e-own'))
-    pg.click('.sopt[data-k=sect]') if pg.locator('.sopt[data-k=sect]').count() else None;pg.wait_for_timeout(200)
-    print('chosen:',pg.evaluate("[...document.querySelectorAll('.sopt')].filter(b=>b.getAttribute('aria-pressed')==='true').map(b=>b.dataset.k)"),pg.input_value('#e-gtime'))
+    pg.select_option('#e-shsel','time');pg.wait_for_timeout(200);print('own shown',pg.is_visible('#e-own'))
+    pg.select_option('#e-shsel','sect') if pg.locator('#e-shsel option[value=sect]').count() else None;pg.wait_for_timeout(200)
+    print('chosen:',[pg.input_value('#e-shsel')],pg.input_value('#e-gtime'))
     pg.click('#e-more summary');pg.wait_for_timeout(100)  # beast settings live under More options
     pg.select_option('#e-gbp','5');pg.wait_for_timeout(100);print('hint:',pg.inner_text('#av-hint'))
     pg.click('#e-gsave');pg.wait_for_timeout(500)
