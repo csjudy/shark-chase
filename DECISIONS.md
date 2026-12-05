@@ -104,6 +104,7 @@ replaced IDs.
 | SETUP-04 | "Joining from another phone?" sets up from the other phone's sync file or pasted text. | — | `restoreFrom()` | `two_phone_sync.py`, `workflow.py` | live | 2026-12-04 · #11 |
 | SETUP-05 | Solid blue header (no pool texture or rope). On a computer the form is a card with "1 · The swimmer" (two-column fields) and "2 · The shark", plus a side column: How it works, Just looking? (sample), Already use Shark Chase?, privacy note. On a phone, sample and already-use sit above the form, How it works and privacy below. | — | `.setbar`, `aside.su-side` (`display:contents` plus flex `order` on a phone) | `desktop_layout.py` | live | 2026-12-04 · #15 |
 | SETUP-06 | Setup has "Default goal" (hint: "your shark in every event") and "+ Add cuts from another state or club". | LOOK-08 wording. | — | — | to build | 2026-12-05 |
+| SETUP-07 | Setup has a second small card under the privacy note (ⓘ): "Built by a swim dad with the help of AI. It's for setting goals and tracking progress, not coaching or medical advice." Its "Read more" opens the full note (MORE-04) in place. On a computer it sits in the side column under the privacy note. | Parents decide at setup; the details are there without leaving it. | `#su-about` in `index_src.html` | `disclaimer.py` | live | 2026-12-05 · #31 |
 
 ## NAV · Navigation
 
@@ -164,6 +165,8 @@ replaced IDs.
 | GOAL-16 | A "+ Add a shark" rung at the top of the ladder offers "My own time" (type a time, with the Comfortable / Realistic / Stretch suggestions; it becomes a rung and your goal) and "Cuts from a club or state" (the setup paste editor, CUTS-05; the new set shows on every event's ladder). Editing a set stays in setup (LATER-04). | New club cuts show up mid-season, when you're looking at the event. | — | — | to build | 2026-12-05 |
 | GOAL-17 | One dream per event, saved and synced, shows as a dashed rung at the top of the ladder: "Dream · 49.50 · around Feb 2029". It is never the shark: the lane, beast mode and GOAT ignore it. "Dream bigger ›" sets or changes it with the dream mapper; making a step your goal goes through the GOAL-10 sheet, which says what it replaces. | A home for long-range dreams without a second target. | — | — | to build | 2026-12-05 |
 | GOAL-18 | The Goals view is "Your goals": every goal with its shark, time left to cut and days left (or no date). "Set your season goals" puts every event on one screen with the closest faster cut, one goal date defaulting to a championship meet from the schedule plus a "No date" chip, and Save all. Caught goals show as GOAT, not "Goal hit!". | Set a season in one go; dates are optional (GOAL-11). | — | — | to build | 2026-12-05 |
+| GOAL-19 | Under the focus chips in the goal planner: "Ideas to try. Your coach knows your stroke best." | The chips are the app's only technique tips (some about breathing); the coach decides those. | `#e-focus-note` in `main.html` | `disclaimer.py` | live | 2026-12-05 · #31 |
+| GOAL-20 | Under a Big goal result (only when a path is shown): "A rough guess from your past times, not a promise. Every swimmer grows at their own pace." | The multi-year projection could read as a promise, or discourage a kid whose path looks slow. | `#e-dnote`, `dream()` | `disclaimer.py` | live | 2026-12-05 · #31 |
 
 ## GOAT · GOAT
 
@@ -214,6 +217,8 @@ replaced IDs.
 | MORE-01 | Home reminds the family to save a backup file, because everything lives only on the phone. | Data can't be recovered otherwise (TECH-01). | `backupNotice()` | `strengths_backup.py` | live | 2026-12-03 · #1 |
 | MORE-02 | More has install help for adding the app to the Home Screen. | — | `#m-install` | — | live | 2026-12-03 · #1 |
 | MORE-03 | The backup reminder starts at 5 races. It then asks when there's never been a backup, after 30 days with changes, or after 25 changes. "Remind me next week" snoozes it. | — | `backupNotice()` | `strengths_backup.py` | live | 2026-12-05 (recorded) |
+| MORE-04 | More has an "About Shark Chase" panel next to What's new: "Built by a swim dad, not a swim coach, with help from Claude, an AI. It's for setting goals and tracking progress." then four bullets with bold leads: Not coaching (goals, focus tips and Big goal timelines are estimates; your coach knows your swimming best), Not medical advice (ask a doctor about health, injuries or diet), Check official cuts (copied by hand, can be wrong or out of date), Not official (not connected to USA Swimming, NYSPHSAA or any team). The same text is used by setup (SETUP-07). Announced once with a normal What's new card. | One honest place for what the app is and isn't. | `#m-about`, `ABOUT` in main.js | `disclaimer.py` | live | 2026-12-05 · #31 |
+| MORE-05 | Under the Shark times table in More: the cut times were copied by hand and can be wrong or out of date, so check the official sheet before a meet that counts. | That's where families look up cuts. | `#m-std-check` in `main.html` | `disclaimer.py` | live | 2026-12-05 · #31 |
 
 ## DESK · Computer layout
 
@@ -236,6 +241,9 @@ replaced IDs.
 | LOOK-07 | No jargon in the app: "cuts" and "time standard" are fine; never "PWA" or "localStorage". | — | — | — | live | 2026-12-03 · #1 |
 | LOOK-08 | "Goal" on paper, "shark" in the water. Planning says goal: the Goals view, the Home Goals line, "Set your season goals", the goal date, the goal progress bar, the "Make … your goal?" sheet, setup's "Default goal". The chase says shark: the lane, the ladder, the status line, catch cards, catching (GOAT), "Chase the next shark", "Pick your shark", the toast "New 100 Free shark: USA A 51.99". Both words mean the same thing (GOAL-07); GOAL-08 ties them together. | Both words carry a feeling: a goal is planned, a shark is chased. A rule, so new screens get it right too. | — | — | to build | 2026-12-05 |
 | LOOK-09 | A shark carries its event's name wherever a line could be read on its own ("the 100 Free shark", "the 500 Free shark is sweating", "You caught the 50 Fly shark"): Home (hero, catch cards), toasts, results, the GOAT screens, the status line, the default copy and the sheet. On the event page the event is named once, in the title and bridge line; the rungs just say "USA A". Goals view and season goals rows are already per event. | Each shark belongs to one event; that's what makes it a goal. | — | — | to build | 2026-12-05 |
+| LOOK-10 | The disclaimer covers four things: not coaching, not medical advice, cut times copied by hand, and no connection to USA Swimming, NYSPHSAA or any team. Short lines say "built by a swim dad with the help of AI"; the full note (MORE-04) names Claude. It never names CJ. | Honest about who made it and how, while keeping the family private (TECH-09). | `ABOUT` in main.js | `disclaimer.py` | live | 2026-12-05 · #31 |
+| LOOK-11 | Disclaimer lines kids see next to tips use the app's voice ("Your coach knows your stroke best"); the full note is plain and written for parents. | One block of text can't speak to both. | `#e-focus-note`, `ABOUT` | `disclaimer.py` | live | 2026-12-05 · #31 |
+| LOOK-12 | No tap-through "I understand" screen, no terms or privacy policy page (those come with an App Store version, LATER-06), and nothing in the walkthrough. | Keeps the first run fun; with no accounts a click-through records nothing; setup already shows the line. | — | `disclaimer.py` | live | 2026-12-05 · #31 |
 
 ## REL · Versions and release notes
 
@@ -303,6 +311,13 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 | REL-08 | The What's new card comes after "New GOAT!" and "How did <meet> go?" and before unsent swims, backup, things to check and birthday (HOME-11). | REL-20 | 2026-12-05 |
 
 ## Log
+
+### 2026-12-05 · Disclaimer: built by a swim dad with AI help, not coaching
+- PR: https://github.com/csjudy/shark-chase/pull/31
+- Added: LOOK-10–12, SETUP-07, GOAL-19, GOAL-20, MORE-04, MORE-05
+- Parked: terms and privacy policy pages wait for the App Store version (LATER-06)
+- Decided while building, for CJ to confirm: the "announce once in What's new" call lives in MORE-04 rather than its own REL row
+- Renumbered SETUP-06 → SETUP-07, GOAL-07/08 → GOAL-19/20, LOOK-08–10 → LOOK-10–12 after #30 merged (it took those IDs).
 
 ### 2026-12-05 · Goals and sharks
 - PR: https://github.com/csjudy/shark-chase/pull/30

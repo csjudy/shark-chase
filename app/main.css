@@ -363,3 +363,15 @@ details.moreopt>summary{cursor:pointer;font-weight:700;color:var(--deep);padding
 #hero-bsee{flex:none;font-style:normal;font-weight:700;margin-left:4px}
 @media(min-width:1024px){.hero.tall{height:270px}}
 #home-hero{cursor:pointer}
+/* MORE-04 / SETUP-07: the disclaimer note (About panel and setup's "Read more") */
+.fine.tight{margin-top:8px}
+.about-note p{margin:0 0 8px}
+.about-list{margin:0;padding-left:18px}
+.about-list li{margin:0 0 6px}
+#m-about .about-note{font-size:15px;color:var(--mute)}
+.su-about{margin-top:10px}
+.su-about>div{flex:1;min-width:0}
+.aboutmore summary{cursor:pointer;color:var(--deep);font-weight:600;margin-top:6px}
+.aboutmore .about-note{margin-top:8px}
+details.aboutmore{margin:4px 0 0;border:0;padding:0}
+.aboutmore summary{min-height:0;margin:0;padding:4px 0}

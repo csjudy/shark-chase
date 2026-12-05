@@ -139,9 +139,9 @@ function planner(a=good(D(),EV)){const byT=Date.parse($('e-by').value),pl=byT>T?
 function project(a){const p=bestOf(a),own=ownRate(a),out=[[],[],[]];
   [.5,1,1.6].forEach((mu,k)=>{let t=p.s;for(let m=0;m<=72;m++){const tm=T+m*30.44*DAY,am=ageAt(P().birth,tm);out[k].push({m,t:tm,age:am,s:t});let base=AGERATE(am);if(m<12&&own&&own>base)base=(base+Math.min(own,12))/2;t*=1-base*mu/1200}});
   return{p,paths:out}}
-function dream(){const n=normTime($('e-dream').value),tgt=n.ok?secs(n.t):null,a=good(D(),EV);if(!tgt||!a.length){$('e-dout').hidden=false;$('e-dsum').textContent='Type a time like 25.00 or 1:02.50.';$('e-dtab').innerHTML='';DREAM=null;return}
+function dream(){const n=normTime($('e-dream').value),tgt=n.ok?secs(n.t):null,a=good(D(),EV);if(!tgt||!a.length){$('e-dout').hidden=false;$('e-dsum').textContent='Type a time like 25.00 or 1:02.50.';$('e-dnote').hidden=true;$('e-dtab').innerHTML='';DREAM=null;return}
   const{p,paths}=project(a);
-  if(tgt>=p.s){$('e-dout').hidden=false;$('e-dsum').textContent=`You've already beaten ${fmt(tgt)}. Dream bigger!`;$('e-dtab').innerHTML='';DREAM=null;return}
+  if(tgt>=p.s){$('e-dout').hidden=false;$('e-dsum').textContent=`You've already beaten ${fmt(tgt)}. Dream bigger!`;$('e-dnote').hidden=true;$('e-dtab').innerHTML='';DREAM=null;return}
   const reach=paths.map(ps=>ps.find(x=>x.s<=tgt)),r=reach[1],st=reach[2];
   const when=x=>`${MN[new Date(x.t).getUTCMonth()]} ${new Date(x.t).getUTCFullYear()} (age ${x.age})`;
   let sum=`${fmt(p.s)} to ${fmt(tgt)} is ${gapTxt(p.s-tgt)} (${((p.s-tgt)/p.s*100).toFixed(1)}%). `;
@@ -153,7 +153,7 @@ function dream(){const n=normTime($('e-dream').value),tgt=n.ok?secs(n.t):null,a=
   $('e-dsum').innerHTML=sum+' Each step below is a goal for that season.';
   $('e-dtab').innerHTML=`<tr><td><b>End of season</b></td><td><b>Age</b></td><td><b>Step</b></td></tr>`+cps.map(c=>{const lv=levelOf(EV,c.s,agFor(c.age)),sc=stateCut(EV).t&&c.s<=secs(stateCut(EV).t);const se=sectCut(EV).t&&c.s<=secs(sectCut(EV).t);
     return`<tr><td>Feb ${new Date(c.d).getUTCFullYear()}${c.s<=tgt?' ★':''}</td><td>${c.age}</td><td><b>${fmt(c.s)}</b>${lv?` <span class="opt">USA ${lv}</span>`:''}${sc?' <span class="opt">state cut</span>':se?' <span class="opt">sectionals</span>':''}</td></tr>`}).join('');
-  $('e-dout').hidden=false;DREAM={tgt,cps,p}}
+  $('e-dout').hidden=false;$('e-dnote').hidden=false;DREAM={tgt,cps,p}}  // GOAL-20
 
 // ----- meets -----
 function meetsSorted(){return(S.schedule||[]).map(m=>({...m,t:pdate(m.date)?.t})).filter(m=>m.t!=null).sort((a,b)=>a.t-b.t)}
