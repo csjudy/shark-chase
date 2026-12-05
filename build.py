@@ -20,12 +20,12 @@ GBEAST=rd('avatars','avatars.html').replace('__BEARART__',prefix(bear,'pb')).rep
 import json
 from urllib.parse import quote
 duri=lambda svg:'data:image/svg+xml,'+quote(re.sub(r'>\s+<','><',svg.strip()),safe=" /:=;,.-()'!")
-TRAINART=json.dumps({k:duri(rd('avatars',f+'.svg')) for k,f in (('bear','bear'),('orca','orca'),('bear_train','bear_train'),('orca_train','orca_train'),
+TRAINART=json.dumps({k:duri(rd('avatars',f+'.svg')) for k,f in (('bear','bear'),('orca','orca'),('shark','shark'),('goat','goat'),('bear_train','bear_train'),('orca_train','orca_train'),
   ('nerv1','shark_nerv1'),('nerv2','shark_nerv2'),('nerv3_bear','shark_nerv3_bear'),('nerv3_orca','shark_nerv3_orca'))})
 
 # 3. assemble the page from its pieces
 src=rd('index_src.html')
-src=src.replace('__AVFIELD__','<button type="button" class="onb-link" id="onb-open">How does Shark Chase work? ›</button>')
+src=src.replace('__AVFIELD__','<button type="button" class="su-how" id="onb-open"><b>How does Shark Chase work?</b><span class="su-faces" aria-hidden="true"><img data-face="shark" alt="">›<img data-face="bear" alt="">›<img data-face="orca" alt="">›<img data-face="goat" alt=""></span><span>Set a goal, chase the shark, lock into beast mode, become the GOAT.</span><em>See how it works ›</em></button>')
 src=src.replace('__CSFIELD__',rd('sharks','custom.html'))
 src=src.replace('__AVPAGE__',rd('avatars','avpage.html')+rd('avatars','onb.html'))
 src=src.replace('__AVJS__',(rd('avatars','avatars.js')+rd('avatars','onb.js')+rd('sharks','custom.js'))

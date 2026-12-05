@@ -27,7 +27,8 @@ with sync_playwright() as p:
     check('sidebar tabs navigate',pg.evaluate('location.hash')=='#races' and pg.locator('.tabbar a[aria-current=page]').get_attribute('href')=='#races')
     pg.goto(URL+'#event/100%20Free');pg.wait_for_timeout(1200)
     g,pool,ls=box(pg,'#e-goalbox'),box(pg,'#e-pool'),box(pg,'#e-list')
-    check('goal and swims in the right column',g['x']>pool['x']+pool['width'] and ls['x']>=g['x']-1 and g['y']<pool['y'],(g,pool))
+    check('goal in the right column',g['x']>pool['x']+pool['width'] and g['y']<pool['y'],(g,pool))
+    check('All swims in the left column under the lane',abs(ls['x']-pool['x'])<2 and ls['y']>pool['y'],(ls,pool))
     check('lane and chart together, no switch',pg.is_visible('#e-chase') and pg.is_visible('#e-chart') and pg.is_hidden('#e-vchase'))
     check('chart drawn',pg.locator('#e-svg circle, #e-svg path').count()>3)
     pg.screenshot(path=OUT+'/desktop_event.png')
@@ -42,7 +43,9 @@ with sync_playwright() as p:
     pg.set_viewport_size({'width':1280,'height':800});pg.goto(URL+'#home');pg.wait_for_timeout(800)
     pg.screenshot(path=OUT+'/desktop_home.png')
     pg.click('#ng-see');pg.wait_for_timeout(500);cel=box(pg,'.gc-art')
-    check('celebration centered, not stretched',cel['width']<=520 and abs(cel['x']+cel['width']/2-640)<4,cel)
+    cards=[box(pg,f'.gcard:nth-child({i})') for i in(1,2)]
+    check('two GOATs: full screen, art on the left',cel['x']==0 and cel['height']==800 and cel['width']<640,cel)
+    check('two GOATs: every card side by side, no swiping',cards[0]['y']==cards[1]['y'] and cards[1]['x']>cards[0]['x']+cards[0]['width'] and cards[1]['x']+cards[1]['width']<=1280 and pg.is_hidden('#gc-dots'),cards)
     b.close()
 print('failed:',bad) if bad else None
 print(errs if not bad else ['checks failed'])

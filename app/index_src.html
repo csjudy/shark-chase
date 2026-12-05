@@ -129,6 +129,33 @@ details{margin:0 0 20px;border-top:1px solid var(--line);padding-top:14px}summar
 @media(prefers-reduced-motion:reduce){.launch *{animation:none!important}}
 @media(min-aspect-ratio:4/3){.launch .stage{top:clamp(170px,24svh,240px);height:calc(100% - clamp(170px,24svh,240px))}.launch .flags{transform:translateY(38px)}.lcta{left:52%;right:4%;bottom:calc(14svh)}}
 .backlight{animation:pulse 4s ease-in-out infinite alternate}@keyframes pulse{from{opacity:.75}to{opacity:1}}
+/* setup: solid header, form card + side column on computers */
+.setbar{background:#0a4f8f;color:#fff;padding:calc(env(safe-area-inset-top) + 18px) max(5vw,18px) 16px;box-shadow:0 2px 10px rgba(0,0,0,.18)}
+.setbar-in{max-width:1120px;margin:0 auto}
+.setbar h1{margin:0;font:700 italic clamp(34px,8vw,46px)/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}.setbar h1 span{color:#ffd166}
+.setbar p{margin:6px 0 0;font-size:15px;color:#d8e8f5}
+#setup{display:flex;flex-direction:column}
+.su-side{display:contents}.su-top{order:0}.samplebox{order:1}.su-have{order:2}.su-main{order:3}.su-how{order:4}.privacy{order:5}
+.su-sec{margin:22px 0 12px;font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--deep)}.su-main>.su-sec:first-child{margin-top:0}
+.su-have{background:var(--card);border-radius:12px;padding:14px;margin:0 0 20px;display:flex;flex-direction:column;gap:10px}.su-have .joinbox{margin:0;background:none;padding:0}
+.su-h{margin:0;font-weight:700}
+.su-how{margin:22px 0 0;padding:16px 18px;border-radius:14px;background:#0a4f8f;color:#fff;border:0;text-align:left;font:inherit;cursor:pointer;display:flex;flex-direction:column;gap:10px;width:100%}
+.su-how b{font:700 italic 21px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;color:#ffd166}.su-how span{font-size:15px;line-height:1.4;color:#d8e8f5}.su-how em{font-style:normal;font-weight:700;color:#ffd166}
+.su-how:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+.su-faces{display:flex;align-items:center;gap:6px;color:#9fc4e6}.su-faces img{width:42px;height:42px;border-radius:50%;object-fit:cover;border:3px solid #06090f}
+.su-faces img[data-face=shark]{object-position:50% 52%;background:#12b5a5}.su-faces img[data-face=bear]{object-position:50% 26%;background:#e8590c}.su-faces img[data-face=orca]{object-position:62% 34%;background:#1971c2}.su-faces img[data-face=goat]{object-position:58% 22%;background:#6741d9}
+@media(min-width:1024px){
+  main:has(#setup:not([hidden])){background:light-dark(#eef3f8,#06182a)}
+  .col:has(#setup:not([hidden])){max-width:1120px}
+  #setup{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:0 28px;align-items:start}
+  .su-top{grid-column:1/-1;margin-bottom:18px}
+  .su-main{grid-column:1;grid-row:2;background:var(--bg);border:1px solid var(--line);border-radius:18px;padding:26px 30px}
+  .su-side{display:flex;flex-direction:column;gap:16px;grid-column:2;grid-row:2}
+  .su-side>*{margin:0!important;order:0}
+  .su-grid{display:grid;grid-template-columns:1fr 1fr;gap:0 20px}
+  .su-grid>.field:has(details[open]),.su-grid>.field:has(#custom-cuts:not([hidden])){grid-column:1/-1}
+  .su-main>.btn.pri{max-width:280px}
+}
 /* slim header on the setup screen */
 .scene.slim{height:auto;padding:calc(env(safe-area-inset-top) + 22px) max(5vw,18px) 34px}
 .scene.slim .title{position:static;max-width:none}.scene.slim .rope{bottom:10px}
@@ -147,21 +174,23 @@ __LAUNCH_STAGE__
 <small>Free. No account. Everything stays on this device.</small></div>
 </section>
 <div id="app">
-<header class="scene slim" aria-label="Shark Chase">
-  <div class="title"><h1>Shark <span>Chase</span></h1><p>Let's set things up. It takes about a minute.</p></div>
-  <div class="rope"></div>
+<header class="setbar" aria-label="Shark Chase">
+  <div class="setbar-in"><h1>Shark <span>Chase</span></h1><p>Let's set things up. It takes about a minute.</p></div>
 </header>
 
 <main><div class="col">
   <form id="setup" novalidate>
-    <h2>Set up your swimmer</h2>
+    <div class="su-top"><h2>Set up your swimmer</h2>
     <p class="lead">A few details so the app compares times against the right standards. You can change these later.</p>
-    <p class="note-ok" id="s-erased" role="status" hidden>The sample swimmer is erased. Set up your swimmer below, or restore a backup file at the bottom of this page.</p>
+    <p class="note-ok" id="s-erased" role="status" hidden>The sample swimmer is erased. Set up your swimmer below, or restore a backup file.</p></div>
+    <aside class="su-side">
+    __AVFIELD__
     <div class="samplebox" id="sample-box" hidden>
       <p><b>Just looking?</b> Try Shark Chase with Nitro, a made-up 13-year-old swimmer with a season and a half of races, goals and upcoming meets.</p>
       <button class="btn" type="button" id="f-sample">Explore with a sample swimmer</button>
       <p class="hint">When you're done, tap <b>Erase sample</b> in the yellow bar at the top. You'll come back here to set up your own swimmer or restore a backup.</p>
     </div>
+    <div class="su-have"><p class="su-h">Already use Shark Chase?</p>
     <details class="joinbox" id="join-box"><summary><b>Joining from another phone?</b> Load their file instead of setting up.</summary>
       <p class="hint">On the phone that already has Shark Chase, go to <b>More → Sync</b> and tap <b>Send my changes</b>. Send the file to this phone by Messages or AirDrop, save it to Files, then load it here.</p>
       <label class="btn pri" for="f-restore" style="display:flex;align-items:center;justify-content:center">Load their file</label>
@@ -169,6 +198,15 @@ __LAUNCH_STAGE__
       <button class="btn" type="button" id="f-joingo">Load pasted text</button>
       <p class="err" id="e-join" role="alert"></p>
     </details>
+    <label class="btn" for="f-restore" style="display:flex;align-items:center;justify-content:center">Restore from a backup file</label>
+    <input type="file" id="f-restore" accept=".json,application/json" hidden>
+    <p class="err" id="e-restore" role="alert"></p></div>
+    <div class="privacy"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+      <span>Everything stays on this device. There's no account, and nothing is sent anywhere. You can export a backup file at any time.</span></div>
+    </aside>
+    <div class="su-main">
+    <p class="su-sec">1 · The swimmer</p>
+    <div class="su-grid">
     <div class="field"><label for="f-name">Swimmer's name</label>
       <input id="f-name" autocomplete="off" placeholder="What should the app call them?" maxlength="30">
       <p class="err" id="e-name"></p></div>
@@ -191,18 +229,14 @@ __LAUNCH_STAGE__
         <div class="cutgrid" id="cut-grid"></div>
         <p class="err" id="e-cuts"></p>
       </div></div>
+    </div>
+    <p class="su-sec">2 · The shark</p>
 __CSFIELD__
-__AVFIELD__
     <details><summary>More options</summary>
       <div class="field"><label for="f-course">Pool</label><select id="f-course"><option value="SCY" selected>Short course yards (SCY)</option><option value="LCM" disabled>Long course meters (coming later)</option></select></div>
     </details>
     <button class="btn pri" type="submit">Start chasing</button>
-    <div class="or">or</div>
-    <label class="btn" for="f-restore" style="display:flex;align-items:center;justify-content:center">Restore from a backup file</label>
-    <input type="file" id="f-restore" accept=".json,application/json" hidden>
-    <p class="err" id="e-restore" role="alert"></p>
-    <div class="privacy"><svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3z" fill="none" stroke="currentColor" stroke-width="2"/></svg>
-      <span>Everything stays on this device. There's no account, and nothing is sent anywhere. You can export a backup file at any time.</span></div>
+    </div>
   </form>
 
   <section class="ready" id="ready" hidden aria-live="polite">
