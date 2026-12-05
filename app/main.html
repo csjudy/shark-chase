@@ -198,21 +198,35 @@ __GBEAST__
   <!-- MEETS -->
   <section class="view" id="v-meets" aria-labelledby="h-meets" hidden>
     <h2 id="h-meets" class="vh">Meets</h2>
+    <!-- MEETS-03: intro, Add meet (opens in place), meet sheet card, then the list -->
+    <p class="mt-intro" id="mt-intro"></p>
+    <button class="btn mt-addbtn full-only" type="button" id="mt-open" aria-expanded="false" aria-controls="mt-form"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Add meet</button>
+    <div class="mt-form full-only" id="mt-form" hidden>
+      <div class="mt-fhead"><h3 class="sh" id="mt-fh" tabindex="-1">Add a meet</h3><button class="mt-close" type="button" id="mt-close">Close <span aria-hidden="true">✕</span></button></div>
+      <div class="seg2" role="tablist" aria-label="How to add meets">
+        <button type="button" role="tab" id="mt-t1" aria-selected="true" aria-controls="mt-p1">One meet</button>
+        <button type="button" role="tab" id="mt-t2" aria-selected="false" aria-controls="mt-p2">Team calendar</button>
+      </div>
+      <div id="mt-p1" role="tabpanel" aria-labelledby="mt-t1">
+        <div class="row2"><div class="field"><label for="mt-date">Date</label><input id="mt-date" type="date"></div><div class="field"><label for="mt-name">Meet</label><input id="mt-name" autocomplete="off" placeholder="e.g. Sectionals"></div></div>
+        <div class="field"><label for="mt-where">Where <span class="opt">(optional)</span></label><input id="mt-where" autocomplete="off"></div>
+        <button class="btn pri" type="button" id="mt-add">Add meet</button>
+      </div>
+      <div id="mt-p2" role="tabpanel" aria-labelledby="mt-t2" hidden>
+        <p class="hint" style="margin-top:0">Most team sites and TeamUnify/SwimTopia calendars can export or subscribe as .ics. Importing again updates the meets it added.</p>
+        <input id="mt-ics" class="vis-hide" type="file" accept=".ics,text/calendar">
+        <label class="btn pri" for="mt-ics" id="mt-icsbtn">Choose calendar file (.ics)</label>
+        <p class="err" id="e-ics" role="alert"></p>
+      </div>
+    </div>
+    <div class="mt-sheet" id="mt-sheet">
+      <div class="mt-pg" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      <div><h3>Meet sheet</h3><p id="mt-sheet-t"></p><button class="btn mt-print" type="button" id="mt-print"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9V3h12v6M6 18H4v-7h16v7h-2M7 14h10v7H7z"/></svg>Print meet sheet</button></div>
+    </div>
+    <h3 class="sh mt-lh" id="mt-lh">Upcoming meets</h3>
     <div id="mt-list"></div>
     <p class="hint full-only" id="mt-tip" hidden>Tap a meet to change or delete it.</p>
-    <label class="tog"><input type="checkbox" id="mt-past"> Show past meets</label>
-    <div class="panel">
-      <h3 class="sh">Meet sheet</h3>
-      <p class="hint">A one-page sheet with each event, the best time, a column to write in times at each upcoming meet, and the shark time to beat. Print it, or save it as a PDF from the print screen.</p>
-      <button class="btn pri" type="button" id="mt-print">Print meet sheet</button>
-    </div>
-    <div class="panel full-only">
-      <h3 class="sh">Add a meet</h3>
-      <div class="row2"><div class="field"><label for="mt-date">Date</label><input id="mt-date" type="date"></div><div class="field"><label for="mt-name">Meet</label><input id="mt-name" autocomplete="off" placeholder="e.g. Sectionals"></div></div>
-      <div class="field"><label for="mt-where">Where <span class="opt">(optional)</span></label><input id="mt-where" autocomplete="off"></div>
-      <button class="btn" type="button" id="mt-add">Add meet</button>
-      <div class="field" style="margin-top:16px"><label for="mt-ics">Import a team calendar (.ics)</label><input id="mt-ics" type="file" accept=".ics,text/calendar"><p class="hint">Most team sites and TeamUnify/SwimTopia calendars can export or subscribe as .ics.</p><p class="err" id="e-ics" role="alert"></p></div>
-    </div>
+    <label class="tog" id="mt-pastbox"><input type="checkbox" id="mt-past"> Show past meets</label>
   </section>
 
   <!-- MORE -->

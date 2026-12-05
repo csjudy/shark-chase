@@ -21,6 +21,11 @@ Picture: <big updates only, optional: a repo path, e.g. docs/screens/goal_planne
 The PR check fails without an entry for the PR's number (REL-15). Put the entry on top; when merging, keep it
 on top of anything that merged meanwhile and set the date to the merge day.
 
+## 29 · 2026-12-05 · normal
+- App: Add a meet or your team calendar from the big yellow button at the top of Meets.
+- App: Print your meet sheet from its new card, right under it.
+- Meets tab rework (MEETS-03–05): short intro (one line once there are meets), "+ Add meet" opens the form in place with One meet / Team calendar tabs, meet sheet card (dashed placeholder until there's a meet and a race), then "Upcoming meets" heading the list.
+
 ## 28 · 2026-12-05 · normal
 - App: The big message on Home now tells you which events the shark is sweating in.
 - Hero names the sweating events, else the beast-mode events (HOME-22, replaces HOME-14).
