@@ -77,22 +77,17 @@ function renderHome(){const rows=D(),p=P(),evs=evsWith(rows);
   $('h-home').textContent=`Hi ${p.name}`;
   $('home-empty').hidden=!!evs.length;{const ng=(S.goals||[]).filter(g=>evs.includes(g.event)).length,open=evs.filter(ev=>!goalFor(ev)).length;$('home-goals').hidden=!evs.length;
     $('home-goals').innerHTML=ng?`<b>Goals</b> ${ng} set${open?` · ${open} event${open>1?'s':''} without one`:''}<span>›</span>`:`<b>Set your season goals</b> Pick a shark for every event at once<span>›</span>`}
-$('cards').innerHTML='';$('home-chips').innerHTML='';
+$('cards').innerHTML='';
   const st=evs.map(ev=>{const a=good(rows,ev);return{ev,a,b:bestOf(a),l:latestOf(a)}}).map(o=>({...o,x:statusOf(o.ev,o.b)}));
   const goats=st.filter(o=>o.x.k==='goat').length,beasts=st.filter(o=>o.x.k==='beast').length;
   const lastT=Math.max(...rows.filter(r=>r.d).map(r=>r.d.t),0);
-  $('home-line').textContent=!evs.length?'Let\'s get some race times in.':goats?`You're ahead of the shark in ${goats} event${goats>1?'s':''}. Keep it up.`:beasts?`The shark is within reach in ${beasts} event${beasts>1?'s':''}.`:'Every swim gets you closer. Here\'s where the shark is.';
-  if(evs.length){const ch=[[`${evs.length} event${evs.length>1?'s':''}`,''],[`${rows.filter(r=>r.s!=null).length} swims`,'']];
-    if(goats)ch.push([`${goats} GOAT`,'st-goat']);if(beasts)ch.push([`${beasts} beast mode`,'st-beast']);
-    const dr=seasonDrops(rows);if(dr.n)ch.push([`${gapTxt(dr.tot)} dropped this season`,'st-drop']);
-    if(lastT)ch.push([`Last meet ${shortDate(lastT)}`,'']);
-    $('home-chips').innerHTML=ch.map(([t,c])=>`<span class="chip ${c}">${esc(t)}</span>`).join('')}
-  const nb=nextBday(p.birth),na=ageAt(p.birth,nb),days=Math.round((nb-T)/DAY);
+    const nb=nextBday(p.birth),na=ageAt(p.birth,nb),days=Math.round((nb-T)/DAY);
   $('home-bday').hidden=!(agFor(na)!==agNow()&&days<=120);
   if(!$('home-bday').hidden)$('home-bday').textContent=`${p.name} turns ${na} in ${MN[new Date(nb).getUTCMonth()]} and moves up to ${agFor(na)}. The shark gets faster then, so times that beat it now may not later.`;
   const cutoff=T-365*DAY,recent=st.filter(o=>o.l.d.t>=cutoff),older=st.filter(o=>o.l.d.t<cutoff);
-  let olderBox=null;if(older.length){olderBox=document.createElement('details');olderBox.className='older';olderBox.innerHTML=`<summary>Older events (${older.length}) · not swum in the last year</summary><div class="cards"></div>`}
-  [...recent,...older].forEach(o=>{const{ev,a,b,l,x}=o,c=document.createElement('article');c.className='card st-'+x.k;c.tabIndex=0;c.dataset.ev=ev;c.setAttribute('role','link');c.setAttribute('aria-label',`${ev}: open details`);
+  const olderN=older.filter(o=>!favOn()||isFav(o.ev)).length;let olderBox=null;if(olderN){olderBox=document.createElement('details');olderBox.className='older';olderBox.innerHTML=`<summary>Older events (${olderN}) · not swum in the last year</summary><div class="cards"></div>`}
+  const fv=favOn(),show=o=>!fv||isFav(o.ev);
+  [...recent.filter(show),...older.filter(show)].forEach(o=>{const{ev,a,b,l,x}=o,c=document.createElement('article');c.className='card st-'+x.k;c.tabIndex=0;c.dataset.ev=ev;c.setAttribute('role','link');c.setAttribute('aria-label',`${ev}: open details`);
     const prev=bestOf(a.filter(r=>r!==l&&r.d.t<=l.d.t));
     let last;if(a.length===1)last='First swim in this event. The next one shows if you\'re getting faster.';
     else if(l===b&&prev)last=`<span class="up">Latest swim was a new best!</span> ${gapTxt(prev.s-b.s)} faster than before.`;
@@ -104,7 +99,7 @@ $('cards').innerHTML='';$('home-chips').innerHTML='';
       if(n)badge=`<span class="c-badge st-train" title="${n} new best${n>1?'s':''} this season">In training</span>`}
     else gap='No shark time for this event in this age group yet.';
     const lv=levelOf(ev,b.s);
-    c.innerHTML=`<div class="c-top"><h3 class="c-ev">${esc(ev)}</h3>${badge}</div>
+    c.innerHTML=`<div class="c-top"><h3 class="c-ev">${isFav(ev)?'<span class="c-star" aria-label="Favorite">★</span> ':''}${esc(ev)}</h3>${badge}</div>
       <p class="c-best">${fmt(b.s)}<small>Best · ${esc(b.date)} · ${esc(b.meet)}</small></p>
       ${x.k!=='none'?`<div class="lane" role="img" aria-label="${x.k==='goat'?'Ahead of the shark':'Shark ahead by '+gapTxt(x.gap)}"><span class="fin" style="left:${x.k==='goat'?72:90}%">${FIN}</span><span class="me" style="left:${Math.max(8,pos)}%"></span></div>`:''}
       <p class="c-gap">${gap}</p>${x.t?`<p class="c-std">Shark: ${fmt(x.t.s)} (${esc(x.t.label)})${lv?` · Your best is a USA ${lv} time`:''}</p>`:''}
@@ -113,19 +108,17 @@ $('cards').innerHTML='';$('home-chips').innerHTML='';
   if(olderBox)$('cards').after(olderBox);document.querySelectorAll('#v-home .older').forEach(d=>d!==olderBox&&d.remove());
   const ck=checks().length;$('home-chk').hidden=!ck;if(ck)$('home-chk').textContent=`${ck} thing${ck>1?'s':''} to check in your races. Tap to review.`;
   const chase=$('h-vchase').getAttribute('aria-pressed')==='true',strv=$('h-vstr').getAttribute('aria-pressed')==='true';$('cards').hidden=chase||strv;$('home-pool').hidden=!chase;$('home-str').hidden=!strv;document.querySelectorAll('#v-home .older').forEach(d=>d.hidden=chase||strv);if(strv)renderStrengths(rows,st);
-  backupNotice();goatNotice(st);meetNotice();newsNotice();syncNotice();oneNotice();newsShown();
-  if(chase)renderPool($('home-pool'),st.filter(o=>o.x.t&&o.l.d.t>=cutoff).map(o=>({e:o.ev,p:o.b,t:o.x.t})));else stopPool();
+  backupNotice();goatNotice(st);meetNotice();newsNotice();syncNotice();oneNotice();newsShown();renderHero(st,rows);renderCatch(st,cutoff);favNote(chase||!strv);
+  if(chase)renderPool($('home-pool'),st.filter(o=>o.x.t&&o.l.d.t>=cutoff&&(!favOn()||isFav(o.ev))).map(o=>({e:o.ev,p:o.b,t:o.x.t})));else stopPool();
   $('home-seg').hidden=!evs.length;
   $('home-std').textContent=evs.length?`Each event's shark is its goal. Events without a goal use ${SHARKFALL(p)} for ${agNow()} ${p.sex}. Set a goal on any event to pick its shark and beast.`:''}
 
 // ----- New GOAT! banner on Home: once per beaten shark, per phone (a faster shark beaten later counts again) -----
 const GKEY='sharkchase.goats';let NEWGOATS=[];
 const goatsSeen=()=>{try{return JSON.parse(localStorage.getItem(GKEY))||{}}catch(x){return{}}};
-function goatNotice(st){const seen=goatsSeen();NEWGOATS=st.filter(o=>o.x.k==='goat'&&seen[o.ev]!==o.x.t.s);
-  $('home-goat').hidden=!NEWGOATS.length;if(!NEWGOATS.length)return;const n=NEWGOATS.map(o=>o.ev);
-  $('ng-t').textContent=n.length===1?`You beat the shark in the ${n[0]} at ${NEWGOATS[0].b.meet}.`:`You beat the shark in the ${n.slice(0,-1).join(', ')} and ${n[n.length-1]}.`}
-function goatsDone(){const seen=goatsSeen();NEWGOATS.forEach(o=>seen[o.ev]=o.x.t.s);try{localStorage.setItem(GKEY,JSON.stringify(seen))}catch(x){}$('home-goat').hidden=true}
-$('ng-see').addEventListener('click',()=>{const g=NEWGOATS.slice();goatsDone();showCel(g)});
+// new GOATs show as the first slide of the Home hero until opened (see heroAlerts)
+function goatNotice(st){const seen=goatsSeen();NEWGOATS=st.filter(o=>o.x.k==='goat'&&seen[o.ev]!==o.x.t.s)}
+function goatsDone(){const seen=goatsSeen();NEWGOATS.forEach(o=>seen[o.ev]=o.x.t.s);try{localStorage.setItem(GKEY,JSON.stringify(seen))}catch(x){}}
 
 // ----- See the GOAT: a celebration page. One new GOAT shows it big with the next shark to chase;
 // two or more show a card for each. "Chase" opens that event's goal planner with the next shark picked. -----
@@ -158,7 +151,6 @@ $('gc-x').addEventListener('click',closeCel);$('gc-home').addEventListener('clic
 $('gc-cards').addEventListener('scroll',()=>{const c=$('gc-cards'),w=c.firstElementChild?c.firstElementChild.offsetWidth+12:1,i=Math.round(c.scrollLeft/w);
   [...$('gc-dots').children].forEach((d,j)=>d.classList.toggle('on',j===i))},{passive:true});
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('gcel').hidden)closeCel()});
-$('ng-x').addEventListener('click',()=>{goatsDone();renderHome()});
 
 // ----- after adding times: what changed (new bests, sharks caught, beast mode), season drops, a burst for every new best -----
 const seasonStart=(t=T)=>{const d=new Date(t),y=d.getUTCFullYear();return Date.UTC(d.getUTCMonth()>=8?y:y-1,8,1)};  // seasons start Sep 1
@@ -228,18 +220,23 @@ let BATCH=null;
 
 // ----- Home: "How did the meet go?" for a scheduled meet in the last week with no times yet -----
 function meetDue(){if(DEV.access!=='full')return null;const dis=new Set(S.dismissed||[]),rows=D();
-  return meetsSorted().filter(m=>m.t<=T&&m.t>=T-7*DAY&&!dis.has('meet:'+m.id)).reverse().find(m=>{const d=pdate(m.date);return d&&!rows.some(r=>r.d&&r.d.lo<=d.hi&&d.lo<=r.d.hi)})||null}
+  return meetsSorted().filter(m=>m.t<=T&&m.t>=T-2*DAY&&!dis.has('meet:'+m.id)).reverse().find(m=>{const d=pdate(m.date);return d&&!rows.some(r=>r.d&&r.d.lo<=d.hi&&d.lo<=r.d.hi)})||null}
 const isoOf=t=>new Date(t).toISOString().slice(0,10);
 function useMeet(m){$('a-date').value=isoOf(m.t);$('a-meet').value=m.meet;$('b-date').value=isoOf(m.t);$('b-meet').value=m.meet;$('e-a-meet').textContent=''}
 let MEETQ=null;
-function meetNotice(){MEETQ=meetDue();$('home-meet').hidden=!MEETQ;if(MEETQ)$('home-meet-t').innerHTML=`<b>How did ${esc(MEETQ.meet)} go?</b> Add ${P().name}'s times from ${MEETQ.t>=T?'today':esc(shortDate(MEETQ.t))}. The date and meet are filled in for you.`}
+function meetNotice(){MEETQ=meetDue();$('home-meet').hidden=!MEETQ;if(!MEETQ)return;const m=MEETQ,today=m.t>=T,rows=D();
+  // closest shark the swimmer could have caught there, to make adding times worth it
+  const cl=evsWith(rows).map(ev=>({ev,x:statusOf(ev,bestOf(good(rows,ev)))})).filter(o=>o.x.k==='beast'||o.x.k==='shark').sort((a,b)=>a.x.pct-b.x.pct)[0];
+  $('meet-art').src=ART.shark;$('home-meet-k').textContent=today?'Meet day':'Meet results';$('home-meet-h').textContent=`How did ${m.meet} go?`;
+  $('home-meet-t').textContent=`Add your times and see if you caught ${cl?`the ${cl.ev} shark. You were ${gapTxt(cl.x.gap)} away.`:'a shark.'}`;
+  $('home-meet-go').textContent=`Add my ${m.meet.length>22?'meet':m.meet} times`}
 $('home-meet-go').addEventListener('click',()=>{if(!MEETQ)return;useMeet(MEETQ);location.hash='add'});
 $('home-meet-x').addEventListener('click',()=>{if(!MEETQ)return;const id='meet:'+MEETQ.id;commit(()=>{S.dismissed=[...(S.dismissed||[]),id]},'Hidden. You can still add times from the Add tab.',true)});
 function syncNotice(){const u=unsent(),snz=DEV.syncSnooze&&DEV.syncSnooze>Date.now();$('home-sync').hidden=!u||snz||DEV.access==='view';if(!$('home-sync').hidden)$('home-sync-t').innerHTML=`<b>${esc(unsentTxt(u))}</b> Send them so both phones match.`}
 $('home-sync-go').addEventListener('click',()=>$('s-send').click());
 $('home-sync-x').addEventListener('click',()=>{DEV.syncSnooze=Date.now()+DAY;saveDev();renderHome()});
 // only one notice on Home at a time, most important first
-const NOTICES=['home-goat','home-meet','home-news','home-sync','home-bk','home-chk','home-bday'];   // HOME-11
+const NOTICES=['home-news','home-sync','home-bk','home-chk','home-bday'];   // HOME-21 (new GOATs and the meet prompt live in the hero now)
 function oneNotice(){let shown=false;NOTICES.forEach(id=>{if(!$(id).hidden){if(shown)$(id).hidden=true;shown=true}})}
 
 // ----- Add form: one-tap meets (scheduled ones from the last 10 days and the next 2) and usual events -----
@@ -284,6 +281,98 @@ $('g-save').addEventListener('click',()=>{const by=$('g-by').value;if(!by||Date.
   commit(()=>{S.goals=S.goals||[];picks.forEach(({ev,o})=>{const old=goalFor(ev);S.goals=S.goals.filter(g=>g.event!==ev);
     S.goals.push({id:uid(),event:ev,shark:o.key,sharkLabel:o.label,target:o.t,by,start:fmt(bestOf(good(rows,ev)).s),focus:old?.focus||'',beast:beastFor(ev),beastPct:pctFor(ev),created:isoToday()})})},
     `Saved ${picks.length} goal${picks.length>1?'s':''}. Each event's shark is set.`,true);window.scrollTo(0,0)});
+
+// ----- Home hero: a big rotating message with the beast, shark or GOAT. Minimize per phone (DEV.heroMin).
+// For 2 days after a scheduled meet with no times yet, the "How did <meet> go?" panel (#home-meet) takes its place. -----
+const HCOL={goat:'#4b1d7a',nerv1:'#0e6e74',nerv2:'#0e6e74',nerv3_bear:'#0e6e74',nerv3_orca:'#0e6e74',shark:'#0e6e74',bear:'#b4500a',orca:'#0a4f8f',bear_train:'#b4500a',orca_train:'#0a4f8f'};
+let HLINES=[],HI=0,HTIMER=null,HSIG='';
+const andList=a=>a.length===1?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+// alert slides go first: new GOATs (until opened), then new bests from the last 7 days (one per event, newest first)
+function heroAlerts(st,rows){const A=[];
+  if(NEWGOATS.length){const n=NEWGOATS.length,o=NEWGOATS[0],open=()=>{const g=NEWGOATS.slice();goatsDone();showCel(g);renderHome()};
+    A.push(n===1?{alert:'goat',art:'goat',stk:'New GOAT!',pre:`${o.ev} · ${fmt(o.b.s)}`,big:'GOAT!',post:`You beat the shark by ${gapTxt(o.x.gap)}.`,btn:'See the GOAT ›',act:open}
+      :{alert:'goat',art:'goat',stk:`${n} new GOATs!`,pre:andList(NEWGOATS.map(o=>o.ev)),big:'Rare air.',post:`${n===2?'Two':n} sharks down.`,btn:'See the GOATs ›',act:open})}
+  const ng=new Set(NEWGOATS.map(o=>o.ev)),pbs=[];
+  st.forEach(o=>{const{ev,a,b,x}=o;if(ng.has(ev)||!b||b.d.t<T-7*DAY)return;const prev=bestOf(a.filter(r=>r.d.t<b.d.t));if(!prev||prev.s-b.s<.005)return;
+    const l=nerves(ev,x),bk=beastFor(ev);
+    pbs.push({t:b.d.t,alert:'pb',id:b.id,art:x.k==='beast'?(l===3?'nerv3_'+bk:'nerv'+Math.max(1,l)):x.k==='goat'?'goat':bk+'_train',stk:'New best!',pre:`${ev} · ${fmt(b.s)}`,big:`${gapTxt(prev.s-b.s)} faster`,
+      post:x.k==='goat'?'Still the GOAT.':x.k==='beast'?`${gapTxt(x.gap)} from the shark.${l>1?' It\'s sweating.':''}`:x.k==='shark'?`${gapTxt(toBeast(ev,x))} more for ${BNAME(ev)} mode.`:'',
+      btn:'See your swim ›',act:()=>{location.hash=evHash(ev)}})});
+  return A.concat(pbs.sort((a,b)=>b.t-a.t))}
+// the first alert this phone hasn't seen yet turns the minimized bar gold (GOATs until opened, new bests until shown)
+function pendingAlert(){return HLINES.findIndex(h=>h.alert==='goat'||(h.alert==='pb'&&!(DEV.pbSeen||[]).includes(h.id)))}
+function lastMeetDrop(rows){const a=rows.filter(r=>!r.relay&&r.s!=null&&r.d);if(!a.length)return null;
+  const last=a.reduce((m,r)=>r.d.t>m.d.t?r:m),meet=last.meet,day=last.d.t,at=a.filter(r=>r.meet===meet&&Math.abs(r.d.t-day)<=3*DAY);
+  let best=null;at.forEach(r=>{const prev=bestOf(a.filter(x=>x.event===r.event&&x.d.t<r.d.t-.5*DAY&&!(x.meet===meet&&Math.abs(x.d.t-day)<=3*DAY)));
+    if(prev&&prev.s-r.s>.004&&(!best||prev.s-r.s>best.d))best={ev:r.event,d:prev.s-r.s}});return best}
+function heroLines(st,rows){const p=P(),L=heroAlerts(st,rows),goats=st.filter(o=>o.x.k==='goat').map(o=>o.ev),beasts=st.filter(o=>o.x.k==='beast').length;
+  const ng=new Set(NEWGOATS.map(o=>o.ev)),pbEv=new Set(L.filter(h=>h.alert==='pb').map(h=>h.pre.split(' · ')[0]));
+  if(goats.some(e=>!ng.has(e)))L.push({art:'goat',pre:'You\'re the',big:'GOAT',post:goats.length<=3?`in the ${andList(goats)}.`:`in ${goats.length} events.`});
+  if(beasts)L.push({art:'nerv2',pre:`Beast mode in ${beasts} event${beasts>1?'s':''}.`,big:'It\'s sweating.',post:'The shark knows you\'re coming.'});
+  const ld=lastMeetDrop(rows);if(ld&&!pbEv.has(ld.ev))L.push({art:beastFor(ld.ev)+'_train',pre:'Last meet you cut',big:gapTxt(ld.d),post:`off your ${ld.ev}.`});
+  const dr=seasonDrops(rows);if(dr.n&&dr.tot>.004)L.push({art:'orca',pre:'This season:',big:gapTxt(dr.tot),post:'dropped. Keep it up.'});
+  const m=upcomingMeets()[0];if(m){const d=Math.round((m.t-T)/DAY);L.push({art:'shark',pre:d<=0?`${m.meet} is`:`${m.meet} in`,big:d<=0?'Today':d===1?'1 day':`${d} days`,post:d<=0?'Go catch a shark.':'The shark will be there.'})}
+  L.push({art:'bear',pre:'Keep it up,',big:p.name,post:'Every swim gets you closer.'});return L}
+function paintHero(){const h=HLINES[HI%HLINES.length];if(!h)return;const bg=HCOL[h.art]||'#0a4f8f',hero=$('home-hero');
+  $('hero-art').src=ART[h.art]||ART.shark;hero.style.setProperty('--hbg',bg);hero.classList.toggle('alert',!!h.alert);
+  $('hero-stk').hidden=!h.stk;$('hero-stk').textContent=h.stk||'';$('hero-act').hidden=!h.btn;$('hero-act').textContent=h.btn||'';
+  $('hero-pre').textContent=h.pre;$('hero-big').textContent=h.big;$('hero-post').textContent=h.post;
+  $('hero-big').classList.toggle('long',h.big.length>9);
+  $('hero-dots').innerHTML=HLINES.map((x,k)=>`<i class="${x.alert?'st':''}${k===HI%HLINES.length?' on':''}"></i>`).join('');
+  if(h.alert==='pb'&&!hero.hidden&&!(DEV.pbSeen||[]).includes(h.id)){DEV.pbSeen=[...(DEV.pbSeen||[]).filter(id=>HLINES.some(x=>x.id===id)),h.id];saveDev()}
+  const pa=pendingAlert(),b=pa>=0?HLINES[pa]:h,bar=$('hero-bar');bar.classList.toggle('alert',pa>=0);$('hero-bsee').hidden=pa<0;
+  $('hero-bimg').src=ART[b.art]||ART.shark;bar.style.setProperty('--hbg',HCOL[b.art]||'#0a4f8f');
+  $('hero-btxt').innerHTML=pa>=0?`<b>${esc(b.stk)}</b> ${esc(b.pre)}`:`${esc(b.pre)} <b>${esc(b.big)}</b> ${esc(b.post)}`}
+function renderHero(st,rows){const on=!!st.length&&!MEETQ,min=!!DEV.heroMin;HLINES=on?heroLines(st,rows):[];
+  const sig=HLINES.map(h=>h.alert?h.alert+(h.id||h.pre):'').join('|');if(sig!==HSIG){HSIG=sig;HI=0}
+  $('home-hero').classList.toggle('tall',HLINES.some(h=>h.alert));
+  $('home-hero').hidden=!on||min;$('hero-bar').hidden=!on||!min;if(on)paintHero();
+  clearInterval(HTIMER);if(on&&!matchMedia('(prefers-reduced-motion: reduce)').matches)HTIMER=setInterval(()=>{if($('v-home').hidden||document.hidden)return;HI=(HI+1)%HLINES.length;paintHero()},5000)}
+$('hero-act').addEventListener('click',()=>{const h=HLINES[HI%HLINES.length];h&&h.act&&h.act()});
+function heroNext(){HI=(HI+1)%HLINES.length;paintHero()}
+$('hero-go').addEventListener('click',heroNext);
+// a tap anywhere else on the panel (not a button) shows the next message too
+$('home-hero').addEventListener('click',e=>{if(!e.target.closest('button'))heroNext()});
+$('hero-min').addEventListener('click',()=>{DEV.heroMin=true;saveDev();$('home-hero').hidden=true;$('hero-bar').hidden=false;$('hero-bar').focus()});
+$('hero-bar').addEventListener('click',()=>{const pa=pendingAlert();if(pa>=0)HI=pa;DEV.heroMin=false;saveDev();$('hero-bar').hidden=true;$('home-hero').hidden=false;paintHero();$('hero-min').focus()});
+
+// ----- Your next catches: a swipeable card per shark not caught yet (closest first). Favorites (profile.favs, synced)
+// filter these, the shark chase lanes and Cards when this phone shows favorites only (DEV.favOnly). -----
+const favs=()=>P().favs||[];
+const isFav=ev=>favs().includes(ev);
+const favOn=()=>!!DEV.favOnly;
+function toggleFav(ev){const f=favs(),on=!f.includes(ev);S.profile.favs=on?[...f,ev]:f.filter(e=>e!==ev);S.profile.u=Date.now();persist();renderAll();
+  toast(on?`${ev} is a favorite.`:`${ev} is no longer a favorite.`)}
+function setFavOnly(v){DEV.favOnly=v;saveDev();renderAll()}
+$('fav-all').addEventListener('click',()=>setFavOnly(false));
+$('fav-only').addEventListener('click',()=>setFavOnly(true));
+const STAR=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="${on?'#ffd166':'none'}"/></svg>`;
+const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
+function renderCatch(st,cutoff){const fv=favOn(),can=DEV.access!=='view';
+  const all=st.filter(o=>(o.x.k==='beast'||o.x.k==='shark')&&o.l.d.t>=cutoff).sort((a,b)=>a.x.pct-b.x.pct),list=all.filter(o=>!fv||isFav(o.ev));
+  $('home-catch').hidden=!st.length;if(!st.length)return;
+  $('fav-all').setAttribute('aria-pressed',!fv);$('fav-only').setAttribute('aria-pressed',fv);
+  const none=fv&&!list.length;$('catch-none').hidden=!none;
+  if(none)$('catch-none').textContent=favs().length?'None of your favorites has a shark left to catch. Nice.':'No favorites yet. Tap the ☆ on any event to add it. Favorites show here, in the shark chase and on Cards.';
+  if(!fv&&!all.length){$('catch-none').hidden=false;$('catch-none').textContent='Every shark is caught. Open an event to pick a faster one.'}
+  const m=upcomingMeets()[0],md=m?Math.round((m.t-T)/DAY):0,nx=m?`<p class="ct-next">Next shot: ${esc(m.meet)} · ${esc(shortDate(m.t))} · ${md<=0?'today':md===1?'tomorrow':md+' days'}</p>`:'';
+  $('catch-row').innerHTML=list.map((o,k)=>{const{ev,x}=o,g=goalFor(ev),f=isFav(ev),b=o.b;let body;
+    if(g){const q=goalProgress(g,b);body=`<div class="ct-goal"><p><span>Your goal: <b>${esc(g.target)}</b></span><span>by ${esc(normDate(g.by).replace(/, \d{4}$/,''))}</span></p><div class="gbar"><i style="width:${Math.round(q.prog*100)}%"></i></div></div>`}
+    else body=can?`<button type="button" class="ct-plan" data-plan="${esc(ev)}">Plan my ${esc(ev)}</button>`:'';
+    return`<article class="ct" data-ev="${esc(ev)}"><div class="ct-top"><span class="ct-tag">${k+1} of ${list.length} · ${x.k==='beast'?'Beast mode':'Chasing'}</span><span class="ct-btns">
+      ${can?`<button type="button" class="ct-star" data-fav="${esc(ev)}" aria-pressed="${f}" aria-label="${f?'Remove':'Add'} ${esc(ev)} ${f?'from':'to'} favorites">${STAR(f)}</button>`:''}
+      ${g&&can?`<a class="ct-gear" href="${esc(evHash(ev))}" data-gear="${esc(ev)}" aria-label="Edit your ${esc(ev)} goal">${GEAR}</a>`:''}</span></div>
+      <p class="ct-gap"><b>${gapTxt(x.gap)}</b><span>to catch the<br>${esc(ev)} shark</span></p>${nx}${body}</article>`}).join('');
+  $('catch-dots').innerHTML=list.length>1?list.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join(''):''}
+$('catch-row').addEventListener('click',e=>{const s=e.target.closest('[data-fav]'),pl=e.target.closest('[data-plan]'),gr=e.target.closest('[data-gear]');
+  if(s)toggleFav(s.dataset.fav);else if(pl)chase(pl.dataset.plan);
+  else if(gr){e.preventDefault();location.hash=evHash(gr.dataset.gear);setTimeout(()=>{const b=$('e-goalbox');b&&!b.hidden&&b.scrollIntoView({block:'start'})},60)}
+  else{const c=e.target.closest('.ct');if(c&&!e.target.closest('a,button'))location.hash=evHash(c.dataset.ev)}});
+$('catch-row').addEventListener('scroll',()=>{const r=$('catch-row'),c=r.querySelector('.ct');if(!c)return;const i=Math.round(r.scrollLeft/(c.offsetWidth+10));
+  $('catch-dots').querySelectorAll('i').forEach((d,k)=>d.classList.toggle('on',k===i))},{passive:true});
+function favNote(lanesOrCards){const fv=favOn()&&favs().length;$('fav-note').hidden=!fv||$('home-seg').hidden||!lanesOrCards;
+  if(!$('fav-note').hidden)$('fav-note').innerHTML=`Showing your ${favs().length} favorite${favs().length>1?'s':''}. <button type="button" class="linkbtn" id="fav-showall">Show all events</button>`}
+$('fav-note').addEventListener('click',e=>{if(e.target.id==='fav-showall')setFavOnly(false)});
 
 // ----- computer layout (1024px and wider): the app bar becomes a sidebar with the tabs, next meet and sample bar -----
 const WIDE=matchMedia('(min-width:1024px)');
@@ -389,6 +478,7 @@ function renderAll(){if(!S||$('main').hidden)return;meetsList();sideNext();
   ({home:renderHome,add:renderAdd,goals:renderGoals,races:renderRaces,meets:renderMeets,more:renderMore,event:renderEvent,sync:applyAccess,news:renderNews})[TAB]();syncDot()}
 function route(){let v=location.hash.slice(1);if(!v.startsWith('event/'))NEXT=null;if(v.startsWith('event/')){EV=decodeURIComponent(v.slice(6));v='event'}else if(v==='event')v='home';if(!VIEWS.includes(v))return;if(v==='add'&&DEV.access!=='full'){location.replace('#home');return}if(v!=='event'&&v!=='home')stopPool();
   if($('main').hidden){if(!S)S=load();if(!S)return;showMain(location.hash.slice(1));return}
+  if(v==='home'&&TAB!=='home')HI=0;   // Home opens on the first hero slide, alerts first (HOME-16)
   TAB=v;VIEWS.forEach(x=>{$('v-'+x).hidden=x!==v});const tv=v==='event'||v==='goals'?'home':v==='news'?'more':v;$('ab-sync').toggleAttribute('aria-current',v==='sync');document.querySelectorAll('.tabbar a').forEach(a=>a.dataset.v===tv?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
   renderAll();window.scrollTo(0,0)}
 function showMain(v){S=load();if(!S)return;sampleUI();$('launch').hidden=true;document.body.style.overflow='';$('app').hidden=true;$('main').hidden=false;$('m-who').textContent=`${P().name} · ${agNow()}`;

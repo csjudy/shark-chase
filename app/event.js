@@ -38,6 +38,7 @@ function renderPool(box,list){stopPool();
 // ----- event detail -----
 function renderEvent(){const ev=EV,rows=D(),a=good(rows,ev),b=bestOf(a);
   $('h-event').textContent=ev;
+  {const f=isFav(ev),el=$('e-fav');el.hidden=DEV.access==='view';el.setAttribute('aria-pressed',f);el.innerHTML=STAR(f)+`<span>${f?'Favorite':'Add to favorites'}</span>`}
   if(!b){$('e-best').textContent='No times yet in this event.';$('e-status').textContent='';$('e-pool').innerHTML='';$('e-list').innerHTML='<p class="hint">Add a race in this event and it will show up here.</p>';$('e-goalbox').hidden=true;return}
   $('e-goalbox').hidden=false;
   const x=statusOf(ev,b),lv=levelOf(ev,b.s);
@@ -229,3 +230,5 @@ $('e-gbp').addEventListener('change',beastHint);
 
 // every lane gets its own gradient ids, so a lane never borrows colors from a copy in a hidden view
 function uniqIds(html,p){return html.replace(/id="([^"]+)"/g,`id="${p}-$1"`).replace(/url\(#([^)]+)\)/g,`url(#${p}-$1)`)}
+
+$('e-fav').addEventListener('click',()=>toggleFav(EV));

@@ -19,12 +19,12 @@ with sync_playwright() as p:
     pg.click('#onb-next');pg.wait_for_timeout(300)
 
     pg.click('#f-sample');pg.wait_for_timeout(800)
-    check('New GOAT banner on Home',pg.is_visible('#home-goat'))
-    t=pg.inner_text('#ng-t');check('banner names both GOATs',t=='You beat the shark in the 50 Free and 50 Back.',t)
+    check('New GOATs open the Home hero',pg.is_visible('#home-hero') and pg.text_content('#hero-stk')=='2 new GOATs!')
+    t=pg.text_content('#hero-pre');check('hero slide names both GOATs',t=='50 Free and 50 Back' and pg.text_content('#hero-big')=='Rare air.',t)
     pg.wait_for_timeout(3200);pg.screenshot(path=OUT+'/goat_banner.png')
 
     # two new GOATs: the celebration shows a card for each (C)
-    pg.click('#ng-see');pg.wait_for_timeout(500)
+    pg.click('#hero-act');pg.wait_for_timeout(500)
     check('celebration open',pg.is_visible('#gcel') and pg.text_content('#gc-h')=='Rare air, Nitro.',pg.text_content('#gc-h'))
     check('stamp says 2 new GOATs',pg.is_visible('#gc-stamp') and pg.inner_text('#gc-stamp').replace('\n',' ').upper()=='2 NEW GOATS!',pg.inner_text('#gc-stamp'))
     check('caught two',pg.text_content('#gc-say')=='Most swimmers never catch their shark. You caught two.',pg.text_content('#gc-say'))
@@ -37,15 +37,15 @@ with sync_playwright() as p:
     pg.locator('#gc-cards').evaluate('c=>c.scrollLeft=400');pg.wait_for_timeout(300)
     check('dots follow the cards',pg.locator('#gc-dots i').nth(1).get_attribute('class')=='on')
     pg.click('#gc-x');pg.wait_for_timeout(300)
-    check('closed, banner gone',pg.is_hidden('#gcel') and pg.is_hidden('#home-goat'))
+    check('closed, GOAT slide gone',pg.is_hidden('#gcel') and pg.text_content('#hero-stk')!='2 new GOATs!')
     pg.reload();pg.wait_for_timeout(800)
-    check('banner stays gone after reload',pg.is_hidden('#home-goat'))
+    check('GOAT slide stays gone after reload','GOAT' not in (pg.text_content('#hero-stk') or ''))
 
     # one new GOAT (A): forget the 50 Back's shark so only the 50 Free is new
     pg.evaluate("localStorage.setItem('sharkchase.goats',JSON.stringify({'50 Back':JSON.parse(localStorage.getItem('sharkchase.goats'))['50 Back']}))")
     pg.goto(URL+'#home');pg.reload();pg.wait_for_timeout(800)
-    check('banner for one GOAT',pg.inner_text('#ng-t')=='You beat the shark in the 50 Free at v. Riverside.',pg.inner_text('#ng-t'))
-    pg.click('#ng-see');pg.wait_for_timeout(500)
+    check('hero slide for one GOAT',pg.text_content('#hero-stk')=='New GOAT!' and pg.text_content('#hero-pre')=='50 Free · 27.40' and pg.text_content('#hero-post')=='You beat the shark by 0.29s.',pg.inner_text('#home-hero'))
+    pg.click('#hero-act');pg.wait_for_timeout(500)
     check('one GOAT: big moment',pg.text_content('#gc-h')=="You're the GOAT!" and pg.is_hidden('#gc-stamp') and pg.is_hidden('#gc-cards'))
     check('eyebrow and time',pg.text_content('#gc-eye')=='50 Free · v. Riverside' and pg.text_content('#gc-time')=='27.40 0.29s faster than your shark (USA BB 27.69).',(pg.text_content('#gc-eye'),pg.text_content('#gc-time')))
     check('next shark card',pg.inner_text('#gc-next').replace('\n',' ').split()==['NEXT','SHARK','27.00','Club','champs','cuts','·','0.40s','to','go'],pg.inner_text('#gc-next'))
@@ -65,7 +65,7 @@ with sync_playwright() as p:
     pg.click('#av-back')
 
     # put Nitro back for the lane checks
-    pg.goto(URL+'#home');pg.wait_for_timeout(300);pg.click('#sb-reset');pg.wait_for_timeout(600);pg.click('#ng-x')
+    pg.goto(URL+'#home');pg.wait_for_timeout(300);pg.click('#sb-reset');pg.wait_for_timeout(600)
 
     # shark chase lanes
     pg.goto(URL+'#home');pg.wait_for_timeout(400);pg.click('#h-vchase');pg.wait_for_timeout(600)
@@ -83,12 +83,11 @@ with sync_playwright() as p:
 
     # reset sample: the banner comes back
     pg.goto(URL+'#home');pg.wait_for_timeout(300);pg.click('#sb-reset');pg.wait_for_timeout(600)
-    check('banner back after Reset sample',pg.is_visible('#home-goat'))
-    pg.click('#ng-x');pg.wait_for_timeout(200);check('dismiss hides it',pg.is_hidden('#home-goat'))
+    check('GOAT slide back after Reset sample',pg.text_content('#hero-stk')=='2 new GOATs!')
 
     # a view-only phone celebrates but has no goal buttons
     pg.goto(URL+'#sync');pg.wait_for_timeout(200);pg.check('input[name=acc][value=view]');pg.wait_for_timeout(200)
-    pg.evaluate("localStorage.removeItem('sharkchase.goats')");pg.goto(URL+'#home');pg.reload();pg.wait_for_timeout(800);pg.click('#ng-see');pg.wait_for_timeout(400)
+    pg.evaluate("localStorage.removeItem('sharkchase.goats')");pg.goto(URL+'#home');pg.reload();pg.wait_for_timeout(800);pg.click('#hero-act');pg.wait_for_timeout(400)
     check('view-only: no goal buttons',pg.is_visible('#gcel') and all(not pg.locator('#gcel .gc-go').nth(i).is_visible() for i in range(pg.locator('#gcel .gc-go').count())))
     pg.click('#gc-x');pg.goto(URL+'#sync');pg.wait_for_timeout(200);pg.check('input[name=acc][value=full]')
 

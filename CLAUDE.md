@@ -130,7 +130,7 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 
 `sharkchase.v1` = `{v, profile, rows, goals, schedule, dismissed, tomb, lastBackup, dirty, backupSnooze, sample?}`
 (`sample: true` only while the sample swimmer is loaded; sample row ids start with `smp-`)
-`sharkchase.device` = `{id, name, access: full|goals|view, peers, sentAt, syncSnooze}` (per phone, never synced;
+`sharkchase.device` = `{id, name, access: full|goals|view, peers, sentAt, syncSnooze, heroMin, favOnly, pbSeen}` (per phone, never synced;
 `sentAt` = last time this phone sent its changes, for the "N new swims aren't on Mom's phone yet" reminder)
 `sharkchase.goats` = `{event: shark seconds}`: GOATs this phone already celebrated (per phone, never synced)
 `sharkchase.news` = `{seen, first?, firstFor?}`: the version this phone has caught up to, and when the What's new card
@@ -141,7 +141,7 @@ Sync files and backups carry `v` (data format, `FORMAT` = 2 in news.js; a file w
 - **profile**: `name, birth (YYYY-MM), sex (boys|girls), state (ny|custom|none), customCuts {label,cuts}`
   (custom HS state cut), `course: 'SCY'`, `target` = **default shark** for events with no goal
   (`B..AAAA | sect | state | c:<id>`), `sharks: [{id,label,cuts:{event:time}}]` (your own cuts),
-  `beastPct` (default 3), `avatar` (legacy, unused).
+  `beastPct` (default 3), `favs` (favorite events), `u` (last change: the whole profile syncs newest-wins), `avatar` (legacy, unused).
 - **rows** (races): `{id, date, event, meet, type, time, note, relay?...}`; times are text like `1:05.20`.
 - **goals**, one per event: `{id, event, shark, sharkLabel, target, by (YYYY-MM-DD goal date), start,
   focus, beast: bear|orca, beastPct, created}`. `shark` is a standard key or `'time'` (own time);
@@ -187,6 +187,7 @@ Sync files and backups carry `v` (data format, `FORMAT` = 2 in news.js; a file w
   app bar and setup bar keep their blue but add ~20px above the title (test: `ios_app_header`).
 - iPhone: data in Safari and in the home-screen app are separate stores. Downloads (backup/CSV) don't work inside
   the claude.ai artifact viewer, only on the real site.
+- Layout audit (`tests/layout_audit.py`) skips controls scrolled out of view inside a sideways scroller (the catch cards).
 - Only network use: Google Fonts (Barlow, Barlow Condensed). Everything else is inline.
 
 ## Look, voice and product decisions

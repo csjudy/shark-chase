@@ -118,16 +118,23 @@ replaced IDs.
 
 | ID | Decision | Why | Where | Test | Status | Since |
 |---|---|---|---|---|---|---|
-| HOME-02 | "How did <meet> go?" shows for a scheduled meet in the last week with no times yet. Hiding it ("Not this one") is remembered per meet. | Prompts adding times right after a meet. | `meetNotice()`, `dismissed` (`meet:<id>`) | `workflow.py` | live | 2026-12-04 · #11 |
 | HOME-03 | A card per event: best time, a small lane, the gap to the shark, the shark's time, the latest swim, and the goal bar if there's a goal. | — | `renderHome()` | `sample_swimmer.py` | live | 2026-12-03 · #1 |
 | HOME-04 | Shark cards with a new best this season get an "In training" badge and "Xs more for <beast> mode"; beast cards add "It's sweating." or "You're on its tail." | Matches CHASE-07/08. | `renderHome()`, `seasonPBs()` | `beast_training.py` | live | 2026-12-04 · #12 |
-| HOME-05 | Home switches between Cards, Shark chase (all lanes) and Strengths. | — | `#home-seg` | `strengths_backup.py`, `lane_colors.py` | live | 2026-12-03 · #1 |
 | HOME-06 | A Goals line links to the Goals view: "N set · N events without one", or "Set your season goals" when there are none. | — | `#home-goals` | `workflow.py` | live | 2026-12-04 · #11 |
 | HOME-07 | A notice warns before a birthday that moves the swimmer up an age group: the shark gets faster then. | Avoids a surprise when cuts change (CHASE-06). | `#home-bday` | — | live | 2026-12-03 · #1 |
 | HOME-08 | Events not swum in the last 365 days fold under "Older events". | Covers a full season plus summer. | `renderHome()` cutoff | — | live | 2026-12-05 (recorded) |
 | HOME-09 | The birthday notice (HOME-07) shows within 120 days of moving up an age group. | Enough time to chase the old cuts. | `renderHome()`, `#home-bday` | — | live | 2026-12-05 (recorded) |
 | HOME-10 | "How did <meet> go?" only shows on phones with Everything access. | Only those phones can add times. | `meetDue()` | `workflow.py` | live | 2026-12-05 (recorded) |
-| HOME-11 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", What's new (REL-07), unsent swims, backup, things to check, birthday. | One thing to do, not a wall of alerts. | `NOTICES`, `oneNotice()` | `workflow.py`, `release_notes.py` | live | 2026-12-05 · #27 |
+| HOME-12 | Home opens on the Shark chase view (all lanes). It is the first of three view buttons: Shark chase, Cards, Strengths. The choice isn't saved. | The chase is the heart of the app. | `#home-seg` | `beast_training.py`, `strengths_backup.py`, `lane_colors.py` | live | 2026-12-05 · #22 |
+| HOME-13 | No greeting line or stat pills ("11 events", "62 swims", …) at the top of Home; the hero (HOME-14) does that job. | CJ: the pills didn't add much. | `renderHome()` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-14 | Home starts with a hero: a full-width band (a rounded card on a computer) with the beast, shark or GOAT art and one motivating message at a time, changing every 5 seconds; a tap shows the next. Messages: GOAT events, beast mode count ("It's sweating."), last meet's biggest drop, the season's drop, days to the next meet, "Keep it up, <name>". Home opens on the first slide. With reduced motion it doesn't change on its own (decided while building). | Motivating and the first thing the swimmer sees. Mockups: "Shark Chase Home header options" canvas. | `heroLines()`, `renderHero()`, `#home-hero` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-15 | For 2 days after a scheduled meet with no times yet, a "How did <meet> go?" panel with "Add my <meet> times" takes the hero's place, then the hero comes back. It goes as soon as times from that meet are in. "Not this one" is remembered per meet. | Prompts adding times while the meet is fresh, without nagging for a week. | `meetDue()`, `meetNotice()`, `#home-meet`, `dismissed` (`meet:<id>`) | `workflow.py` | live | 2026-12-05 · #22 |
+| HOME-16 | New GOATs and new bests are slides in the hero, first, in the same 5-second cadence: one slide for new GOATs ("New GOAT!", or "Rare air." for two or more; "See the GOAT ›" opens the celebration, then the slide goes), then one per event with a new best in the last 7 days, newest first ("See your swim ›"). Gold edge, rays, a tilted sticker, star dots. The regular GOAT and "last meet" messages skip what an alert already says (decided while building). | Celebrations belong in the hero, not stacked below it as a separate banner. | `heroAlerts()`, `#hero-act` | `home_hero.py`, `goat_celebration.py` | live | 2026-12-05 · #22 |
+| HOME-17 | The hero minimizes (˄) to a one-line bar that keeps showing the message and opens it again; remembered per phone. While a new GOAT is unopened or a new best hasn't been shown, the bar turns gold with "See it ›" and opens the hero on that slide. | The hero takes a lot of room; alerts still get seen. | `#hero-min`, `#hero-bar`, `DEV.heroMin`, `DEV.pbSeen` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-18 | "Your next catches": a swipeable card per shark not caught yet (swum in the last year), closest by % first: time to catch it, the next meet, then the goal with a progress bar and a gear to edit it, or "Plan my <event>" (opens the goal planner) when there is no goal. GOAT events get no card. Stars and buttons hide on view-only phones. | Actionable: what to chase next and a one-tap plan. | `renderCatch()`, `#catch-row` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-19 | Favorite events: a star on each catch card and on the event page. Favorites sync with the swimmer's profile (the whole profile syncs newest-wins). | Both phones see the same favorites. | `profile.favs`, `toggleFav()`, `#e-fav` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-20 | An All / ★ Favorites switch above the catches, per phone, starting on All, filters the catches, the shark chase lanes and Cards, with "Showing your N favorites. Show all events". Strengths always shows every event. | Focus on the events that matter this season. | `DEV.favOnly`, `favNote()` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-21 | Home shows one notice at a time, most important first: What's new (REL-07), unsent swims, backup, things to check, birthday. New GOATs and the meet prompt live in the hero (HOME-15, HOME-16). | One thing to do, not a wall of alerts. | `NOTICES`, `oneNotice()` | `workflow.py`, `release_notes.py` | live | 2026-12-05 · #22 |
 
 ## ADD · Adding times
 
@@ -156,12 +163,12 @@ replaced IDs.
 |---|---|---|---|---|---|---|
 | GOAT-01 | The GOAT is "Sea Stack": proud on a rock pillar in the sea under a purple sunburst and fireworks, with goggles and a gold medal, the beaten shark's fin below, and its own falling confetti. | — | `avatars/gen_goat.py`, `.gcf`/`.gfw` (animations in avatars.css) | `goat_celebration.py` | live | 2026-12-04 · #7 |
 | GOAT-02 | GOAT lanes in the shark chase are purple with a gold edge, a "GOAT!" sticker, a gold halo, speed lines and a confetti burst in the same six colors. | — | `renderPool()` | `goat_celebration.py`, `lane_colors.py` | live | 2026-12-04 · #7 |
-| GOAT-03 | Home shows a "New GOAT!" banner once per beaten shark on each phone; beating a faster shark later counts again. | — | `goatNotice()`, `sharkchase.goats` | `goat_celebration.py` | live | 2026-12-04 · #9 |
 | GOAT-04 | "See the GOAT" opens a celebration page (not the stats page) where the GOAT leaps over its rock. | — | `showCel()`, `#gcel`, `avatars/goat_cel.svg` (from `gen_goat.py`, inlined via `__GOATCEL__` in main.html) | `goat_celebration.py` | live | 2026-12-04 · #9 |
 | GOAT-05 | One new GOAT: "You're the GOAT!", the time, a motivating line, and the next shark (closest faster cut) with "Chase the next shark", which opens that event's goal planner with it picked. | Turns a win into the next goal. | `nextShark()`, `chase()`, `NEXT` | `goat_celebration.py` | live | 2026-12-04 · #9 |
 | GOAT-06 | Two or more: "Rare air", an "N new GOATs!" sticker and a swipeable card per GOAT. On a computer it goes full screen: art on the left, every card side by side on the right, no swiping. | — | `#gcel.multi` | `goat_celebration.py` | live | 2026-12-04 · #15 |
 | GOAT-07 | Goal buttons hide on view-only phones. All the motion stops for reduced motion. | — | `.edit-only`, `prefers-reduced-motion` | `goat_celebration.py` | live | 2026-12-04 · #9 |
 
+| GOAT-08 | A new GOAT shows as a hero slide on Home (HOME-16) once per beaten shark on each phone, until opened; beating a faster shark later counts again. | Celebrations live in the hero. | `goatNotice()`, `heroAlerts()`, `sharkchase.goats` | `goat_celebration.py`, `home_hero.py` | live | 2026-12-05 · #22 |
 ## SYNC · Sync
 
 | ID | Decision | Why | Where | Test | Status | Since |
@@ -227,7 +234,6 @@ replaced IDs.
 | REL-05 | The changelog starts fresh with the PR that built it (#27); earlier PRs are not backfilled (LATER-09). | — | `CHANGELOG.md` | — | live | 2026-12-05 · #27 |
 | REL-06 | Every merge gets an entry at one of three levels: silent (repo only, e.g. visual fixes), normal (Home card, REL-07) or big (full-screen page, REL-11). | About half of PRs are fixes nobody needs to read about; big ones deserve a moment. | `tools/changelog.py` (levels) | `release_notes.py` | live | 2026-12-05 · #27 |
 | REL-07 | The What's new card on Home: a small beast face, "New in Version N", 1–3 short lines, "See all ›" (opens the list in More) and × to close. | Readable without a tap; the beast face makes it part of the app, not a system message. | `#home-news`, `newsNotice()`, `ART.bear_face` | `release_notes.py` | live | 2026-12-05 · #27 |
-| REL-08 | The What's new card comes after "New GOAT!" and "How did <meet> go?" and before unsent swims, backup, things to check and birthday (HOME-11). | GOATs and the meet prompt are time-sensitive; the reminders below keep coming back. | `NOTICES` | `release_notes.py` | live | 2026-12-05 · #27 |
 | REL-09 | The card stays until closed, or 7 days after this phone first showed it, whichever comes first. | Doesn't block the reminders under it for long. | `newsShown()`, `sharkchase.news` | `release_notes.py` | live | 2026-12-05 · #27 |
 | REL-10 | A phone that skipped versions gets one combined card, "What's new since you last looked", with up to 4 lines, then See all. | One card, nothing lost. | `newsNotice()` | `release_notes.py` | live | 2026-12-05 · #27 |
 | REL-11 | A big update opens one comic page over Home, once, on the first open after the update: sunburst background, a beast holding a "NEW!" sticker, a title with flair, 2–4 lines, an optional picture. It replaces the Home card for that version. The same art every time. | Feels like an event without new art per release. | `#nbig`, `showBig()` | `release_notes.py` | live | 2026-12-05 · #27 |
@@ -240,6 +246,7 @@ replaced IDs.
 | REL-18 | Sync files carry the sender's version. An older phone still merges, then says "Mom's phone has a newer Shark Chase (Version 25). Open the app online to update." The Sync screen shows both versions. If the file's data format number is newer than the phone understands, it refuses the file and asks to update. | Keeps syncing working across versions without mangling data from a newer format. | `payload()`, `mergeIn()`, `describe()`, `restoreFrom()`, `FORMAT` | `release_notes.py` | live | 2026-12-05 · #27 |
 | REL-19 | When the app comes back to the screen and a newer version is out, a small yellow bar shows "New version ready · Update"; tapping it reloads, then What's new shows as usual. No automatic reload. | iPhones keep Home Screen apps alive for days; an automatic reload could wipe a half-typed time. | `checkUpdate()`, `#updbar`, `sw_src.js` (`APPVER`) | `release_notes.py` | live | 2026-12-05 · #27 |
 
+| REL-20 | The What's new card is the first Home notice, before unsent swims, backup, things to check and birthday (HOME-21). New GOATs and the meet prompt no longer compete with it: they're in the hero. | GOATs and the meet prompt moved to the hero (HOME-15, HOME-16). | `NOTICES` | `release_notes.py` | live | 2026-12-05 · #22 |
 ## Later
 
 | ID | Idea | Call | Why / what would bring it back | Since |
@@ -266,9 +273,22 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 
 | ID | Old decision | Replaced by | When |
 |---|---|---|---|
-| HOME-01 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", unsent swims, backup, things to check, birthday. | HOME-11 | 2026-12-05 |
+| HOME-01 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", unsent swims, backup, things to check, birthday. | HOME-21 | 2026-12-05 |
+| HOME-02 | "How did <meet> go?" shows for a scheduled meet in the last week with no times yet. Hiding it ("Not this one") is remembered per meet. | HOME-15 | 2026-12-05 |
+| HOME-05 | Home switches between Cards, Shark chase (all lanes) and Strengths. | HOME-12 | 2026-12-05 |
+| HOME-11 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", What's new (REL-07), unsent swims, backup, things to check, birthday. | HOME-21 | 2026-12-05 |
+| GOAT-03 | Home shows a "New GOAT!" banner once per beaten shark on each phone; beating a faster shark later counts again. | GOAT-08 | 2026-12-05 |
+| REL-08 | The What's new card comes after "New GOAT!" and "How did <meet> go?" and before unsent swims, backup, things to check and birthday (HOME-11). | REL-20 | 2026-12-05 |
 
 ## Log
+
+### 2026-12-05 · Home rework: hero, next catches, favorites
+- PR: https://github.com/csjudy/shark-chase/pull/22 (mockups on the "Shark Chase Home header options" design canvas)
+- Added: HOME-12–21, GOAT-08, REL-20
+- Changed: HOME-05 → HOME-12 (Shark chase first and default), HOME-02 → HOME-15 (2 days, in the hero's place),
+  HOME-11 → HOME-21 and REL-08 → REL-20 (GOATs and the meet prompt left the notice list), GOAT-03 → GOAT-08 (banner → hero slide)
+- Decided while building, for CJ to confirm: reduced motion stops the hero changing on its own (HOME-14); the regular GOAT
+  and "last meet" messages skip what an alert says (HOME-16); a star on the event page too (HOME-19)
 
 ### 2026-12-05 · Versions and release notes
 - PR: https://github.com/csjudy/shark-chase/pull/26

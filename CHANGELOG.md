@@ -21,6 +21,14 @@ Picture: <big updates only, optional: a repo path, e.g. docs/screens/goal_planne
 The PR check fails without an entry for the PR's number (REL-15). Put the entry on top; when merging, keep it
 on top of anything that merged meanwhile and set the date to the merge day.
 
+## 22 · 2026-12-05 · big
+Title: A whole new Home!
+- App: Home opens on the shark chase, with a big message to cheer you on.
+- App: New GOATs and new bests show up first, right at the top.
+- App: Swipe your next catches to see how close each shark is, and plan the next one.
+- App: Star your favorite events to see just those.
+- Home rework (HOME-12–21, GOAT-08, REL-20): Shark chase is the first and default view; a hero band with art and rotating messages (minimize to a bar, per phone); new GOATs and new bests are its first slides (the New GOAT! banner is gone); the meet prompt takes the hero's place for 2 days after a meet; "Your next catches" swipe cards with Plan my <event> or the goal and a gear; favorites (synced) with an All / Favorites switch filtering catches, lanes and Cards. Greeting line and stat pills removed.
+
 ## 27 · 2026-12-05 · normal
 - App: After an update, see what's new here.
 - App: Your version is at the bottom of More.

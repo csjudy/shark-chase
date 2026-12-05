@@ -1,6 +1,6 @@
 """Versions and release notes (REL-01–19): the version in More and on Sync, the What's new list, the Home card
 (new phones start caught up, existing phones see it, one combined card after skipped versions, 7 days, ×),
-its place in the one-notice order (HOME-11), the big-update page with Try it / Later / Let's go, sync files
+its place in the one-notice order (HOME-21), the big-update page with Try it / Later / Let's go, sync files
 carrying the version and refusing a newer format, and the "New version ready" bar."""
 import os,sys,json,re,threading,functools,http.server;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _common import *
 from playwright.sync_api import sync_playwright
@@ -21,14 +21,13 @@ def fake(notes,name):
 seed=json.loads(open(SEED).read());seed['schedule']=[]   # no "How did the meet go?" in front of the card
 NK="sharkchase.news"
 news=lambda pg:pg.evaluate(f"JSON.parse(localStorage.getItem('{NK}'))")
-NOTES_IDS=['home-goat','home-meet','home-news','home-sync','home-bk','home-chk','home-bday']
+NOTES_IDS=['home-news','home-sync','home-bk','home-chk','home-bday']
 shown=lambda pg:pg.evaluate("ids=>ids.filter(i=>!document.getElementById(i).hidden)",NOTES_IDS)
 def existing(pg,url,newsval=None):  # a phone that already has a swimmer
     pg.goto(url);pg.evaluate("s=>localStorage.setItem('sharkchase.v1',s)",json.dumps(seed))
     pg.evaluate(f"v=>v===null?localStorage.removeItem('{NK}'):localStorage.setItem('{NK}',JSON.stringify(v))",newsval)
     pg.evaluate("localStorage.setItem('sharkchase.goats',JSON.stringify({}))")
     pg.goto(url+'#home');pg.reload();pg.wait_for_timeout(700)
-    if pg.is_visible('#home-goat'):pg.evaluate('goatsDone();renderHome()');pg.wait_for_timeout(300)
 
 with sync_playwright() as p:
     b=p.chromium.launch(**CHROME);errs=[]
@@ -50,9 +49,15 @@ with sync_playwright() as p:
     check('Sync shows this phone\'s version',pg.text_content('#d-ver')==f'This phone: Version {TOP}.',pg.text_content('#d-ver'))
 
     # REL-16: a phone that already had a swimmer before What's new existed sees the current notes
-    existing(pg,URL)
+    if REAL[0]['level']=='big':   # the real top entry is a big update: its page opens instead of the card (REL-11)
+        existing(pg,URL)
+        check('existing phone: big page for the real top entry',pg.is_visible('#nbig') and pg.text_content('#nb-h')==REAL[0]['title'],pg.text_content('#nb-h'))
+        pg.click('#nb-later' if pg.is_visible('#nb-later') else '#nb-go');pg.wait_for_timeout(300)
+    # the card itself, with the real version number but a normal entry (the real top entry may be big or silent)
+    NORM=[{'v':TOP,'date':REAL[0]['date'],'level':'normal','go':'','title':'','pic':'','app':['Card line 1.','Card line 2.']}]
+    existing(pg,fake(NORM,'news_fake_top'))
     check('existing phone: card shows',pg.is_visible('#home-news') and pg.text_content('#nw-h')==f'New in Version {TOP}',pg.text_content('#nw-h'))
-    check('card lines from the changelog',pg.locator('#nw-l li').count()==len(REAL[0]['app']))
+    check('card lines from the changelog',pg.locator('#nw-l li').count()==len(NORM[0]['app']))
     check('one notice at a time',len(shown(pg))==1,shown(pg))
     pg.screenshot(path=OUT+'/news_card.png')
     pg.click('#nw-x');pg.wait_for_timeout(300)
@@ -77,13 +82,12 @@ with sync_playwright() as p:
     pg.click('#home-news .nw-all');pg.wait_for_timeout(400)
     check('See all opens the list and marks it read',pg.evaluate('location.hash')=='#news' and news(pg)['seen']==39)
 
-    # HOME-11: a new GOAT goes first; the card waits, and its 7 days don't start
+    # HOME-21 / REL-20: a new GOAT is a hero slide (HOME-16), so the What's new card no longer waits for it
     pg.goto(u);pg.evaluate("s=>localStorage.setItem('sharkchase.v1',s)",json.dumps(seed));pg.evaluate(f"localStorage.setItem('{NK}',JSON.stringify({{seen:36}}))")
     pg.evaluate("localStorage.removeItem('sharkchase.goats')");pg.goto(u+'#home');pg.reload();pg.wait_for_timeout(700)
-    if pg.is_visible('#home-goat'):
-        check('GOAT before What\'s new',shown(pg)==['home-goat'],shown(pg))
-        check('7 days not started while hidden','firstFor' not in news(pg),news(pg))
-    else:print('(no new GOAT in this data: order check skipped)')
+    if 'GOAT' in (pg.text_content('#hero-stk') or ''):
+        check('GOAT in the hero, What\'s new card shows too',shown(pg)==['home-news'],shown(pg))
+    else:print('(no new GOAT in this data: check skipped)')
 
     # REL-11/12: big update page, once, Try it opens the named screen
     u=fake(FAKE,'news_fake_big')
