@@ -213,6 +213,8 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   meet/date heading per meet and flags "New best" and "Beats the shark".
 - New bests that don't catch the shark still celebrate with the same beast, no new avatars: the beast trains
   (Grizzly curls a dumbbell, Orca jumps a hurdle) until beast mode, then the shark gets nervous (the hunt).
+- Home opens on the **Shark chase** view (lanes), the first of its three view buttons: Shark chase, Cards, Strengths
+  (`#home-seg`). The choice isn't saved; Home always opens on the chase.
 - Home shows **one notice at a time** (`NOTICES` order: new GOAT, "How did <meet> go?" for a scheduled meet in the last
   week with no times, unsent swims, backup, things to check, birthday). Hiding a meet card stores `meet:<id>` in `dismissed`.
 - Goals view (`#goals`, linked from Home): every goal with time left to cut and days left, plus "Set season goals": every
