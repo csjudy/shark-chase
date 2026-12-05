@@ -8,11 +8,11 @@ const evHash=ev=>'#event/'+encodeURIComponent(ev);
 function stopPool(){CHANIMS.forEach(a=>a.cancel());CHANIMS=[];clearInterval(IMTIMER)}
 function renderPool(box,list){stopPool();
   if(!list.length){box.innerHTML='<p style="color:#fff;padding:16px;margin:0">No shark time for this event in this age group yet.</p>';return}
-  box.innerHTML=list.map(x=>{const gap=x.p.s-x.t.s,done=gap<=0,beast=!done&&gap/x.t.s<=pctFor(x.e)/100;
+  box.innerHTML=list.map(x=>{const gap=x.p.s-x.t.s,done=gap<=0,beast=!done&&gap/x.t.s<=(x.pct||pctFor(x.e))/100;
     return`<div class="plane${done?' goat':''}" data-ev="${esc(x.e)}"><div class="plab">${done?'<span class="gstk" aria-hidden="true">GOAT!</span>':''}<b>${esc(x.e)}</b>${esc(fmt(x.p.s))} · shark ${fmt(x.t.s)}<br>${done?`<span class="ok">GOAT mode: ahead by ${gapTxt(gap)}</span>`:beast?`<span class="bst">BEAST MODE: ${gapTxt(gap)} to catch it</span>`:`<span class="gap">${gapTxt(gap)} to catch it</span>`}</div><div class="water${beast?' fast':''}"></div></div>`}).join('');
   const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches;
   [...box.querySelectorAll('.plane')].forEach((ln,i)=>{const x=list[i],water=ln.querySelector('.water'),W=water.clientWidth;if(!W)return;
-    const pct=Math.max(0,(x.p.s-x.t.s)/x.t.s),done=pct<=0,beast=!done&&pct<=pctFor(x.e)/100,SWL=67,SKL=82,gapPx=done?34:Math.round(8+Math.min(1,pct/.15)*Math.max(40,W*.42));
+    const pct=Math.max(0,(x.p.s-x.t.s)/x.t.s),done=pct<=0,beast=!done&&pct<=(x.pct||pctFor(x.e))/100,SWL=67,SKL=82,gapPx=done?34:Math.round(8+Math.min(1,pct/.15)*Math.max(40,W*.42));
     const swX=done?SKL+gapPx:0,skX=done?0:SWL+gapPx,packW=SWL+gapPx+SKL;
     const pack=document.createElement('div');pack.className='ppack';
     const stk=STROKE(x.e),cls=stk==='IM'?'st-fly':'st-'+stk.toLowerCase();

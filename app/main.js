@@ -152,7 +152,7 @@ function showCel(list){if(!list.length)return;const one=list.length===1,o=list[0
       <button type="button" class="gc-go edit-only" data-ev="${esc(g.ev)}">Set my next goal ›</button></div>`}).join('');
     $('gc-dots').innerHTML=list.map((_,i)=>`<i${i?'':' class="on"'}></i>`).join('');
     $('gc-cards').querySelectorAll('.gc-go').forEach(b=>b.onclick=()=>chase(b.dataset.ev))}
-  const c=$('gcel');c.hidden=false;c.scrollTop=0;$('gc-cards').scrollLeft=0;document.body.style.overflow='hidden';$('gc-h').focus({preventScroll:true})}
+  const c=$('gcel');c.classList.toggle('multi',!one);c.hidden=false;c.scrollTop=0;$('gc-cards').scrollLeft=0;document.body.style.overflow='hidden';$('gc-h').focus({preventScroll:true})}
 function closeCel(){$('gcel').hidden=true;document.body.style.overflow=''}
 $('gc-x').addEventListener('click',closeCel);$('gc-home').addEventListener('click',()=>{closeCel();location.hash='home'});
 $('gc-cards').addEventListener('scroll',()=>{const c=$('gc-cards'),w=c.firstElementChild?c.firstElementChild.offsetWidth+12:1,i=Math.round(c.scrollLeft/w);
@@ -169,6 +169,7 @@ function snapBests(rows=D()){const m={};evsWith(rows).forEach(ev=>{const b=bestO
 // ----- what a new best means, by how far the shark is: in training (more than the beast % behind), beast mode unlocked,
 // the hunt (already in beast mode: the shark gets nervous in 3 steps, at the beast %, a third of it and a sixth of it), GOAT -----
 const ART=__TRAINART__;   // data: URIs (built from app/avatars/gen_train.py output), so copies never share SVG ids
+document.querySelectorAll('.su-faces img[data-face]').forEach(i=>{i.src=ART[i.dataset.face]});
 const BNAME=ev=>beastFor(ev)==='orca'?'Orca':'Grizzly';
 function nerves(ev,x){if(!x||x.k!=='beast')return 0;const p=pctFor(ev);return x.pct<=p/6?3:x.pct<=p/3?2:1}
 const toBeast=(ev,x)=>x&&x.k==='shark'?x.gap-x.t.s*pctFor(ev)/100:0;   // seconds still to cut for beast mode

@@ -14,7 +14,7 @@ with sync_playwright() as p:
     # walkthrough: last slide is the GOAT, with confetti and fireworks
     slide=pg.locator('.onb-slide[data-k=goat]')
     check('walkthrough GOAT art has confetti and fireworks',slide.locator('.gcf').count()>=40 and slide.locator('.gfw').count()==4,slide.locator('.gcf').count())
-    for _ in range(4):pg.click('#onb-next');pg.wait_for_timeout(450)
+    for _ in range(5):pg.click('#onb-next');pg.wait_for_timeout(450)
     pg.wait_for_timeout(600);pg.screenshot(path=OUT+'/goat_walkthrough.png')
     pg.click('#onb-next');pg.wait_for_timeout(300)
 
