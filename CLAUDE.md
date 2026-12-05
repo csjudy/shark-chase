@@ -198,6 +198,12 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 - Goals view (`#goals`, linked from Home): every goal with time left to cut and days left, plus "Set season goals": every
   event on one screen with the closest faster cut, one date (a championship meet from the schedule by default), Save all.
   The goal planner also starts at the closest faster cut (`nextShark`); focus and beast are under "More options".
+- Goal planner "Pick your shark" shows **one** shark card (the closest faster cut by default) and a "Change shark" dropdown
+  (`#e-shsel`) grouped USA Swimming / High school / Your cuts / Custom ("My own time…"). Beaten cuts are ticked
+  ("✓ USA B · 1:04.99 · beaten"), never greyed out.
+- Tabs: Home, Add, **Results** (route stays `#races`), Meets, More. Add stays its own tab: it's the most-used action after every meet.
+- Setup birth month and year are two dropdowns (`#f-bmon`, `#f-byear`) writing a hidden `#f-birth` (YYYY-MM).
+- Phone header (app bar, setup bar) is flat: no drop shadow.
 - Setup: solid blue header (`.setbar`, no pool texture or rope). On a computer (1024px+) the form is a card with
   "1 · The swimmer" (two-column fields) and "2 · The shark", and a side column (`aside.su-side`): How it works card,
   Just looking? sample box, "Already use Shark Chase?" (join from another phone, restore backup), privacy note. On a phone

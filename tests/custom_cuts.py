@@ -17,7 +17,7 @@ with sync_playwright() as p:
     b=p.chromium.launch(**CHROME);errs=[]
     pg=b.new_page(viewport={'width':390,'height':844},device_scale_factor=2);pg.on('pageerror',lambda e:errs.append(str(e)))
     pg.goto(URL);pg.wait_for_timeout(1700);pg.click('#l-go');pg.wait_for_timeout(1700);pg.click('#onb-skip');pg.wait_for_timeout(200)
-    pg.fill('#f-name','Sam');pg.fill('#f-birth','2012-04');pg.check('input[value=boys]')
+    pg.fill('#f-name','Sam');pg.select_option('#f-bmon','04');pg.select_option('#f-byear','2012');pg.check('input[value=boys]')
     pg.click('#cs-add');pg.fill('#cs-name','Indiana HS Sectionals');pg.fill('#cs-paste',PASTE);pg.wait_for_timeout(500)
     print('msg:',pg.inner_text('#cs-msg'))
     got={e:pg.input_value(f'#cs-{e.replace(" ","-")}') for e in ['50 Free','100 Free','200 Free','500 Free','100 Back','100 Breast','100 Fly','200 IM']}

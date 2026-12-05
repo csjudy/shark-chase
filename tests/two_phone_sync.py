@@ -5,7 +5,7 @@ def setup(pg,restore=None):
     pg.goto(URL);pg.click('#l-go');pg.wait_for_timeout(1700);pg.click('#onb-skip');pg.wait_for_timeout(200)
     if restore: pg.set_input_files('#f-restore',restore);pg.wait_for_timeout(400)
     else:
-        pg.fill('#f-name','Sam');pg.fill('#f-birth','2012-04');pg.check('input[value=boys]');pg.click('button[type=submit]');pg.wait_for_timeout(300)
+        pg.fill('#f-name','Sam');pg.select_option('#f-bmon','04');pg.select_option('#f-byear','2012');pg.check('input[value=boys]');pg.click('button[type=submit]');pg.wait_for_timeout(300)
 def rows(pg):return pg.evaluate("JSON.parse(localStorage.getItem('sharkchase.v1')).rows")
 def goals(pg):return pg.evaluate("JSON.parse(localStorage.getItem('sharkchase.v1')).goals")
 def send_file(pg,path):
@@ -42,7 +42,7 @@ with sync_playwright() as p:
     print('B dialog:',B.inner_text('#ed-h'),'| time disabled:',B.is_disabled('#ed-time'),'| note enabled:',B.is_enabled('#ed-note'),'| delete visible:',B.is_visible('#ed-del'))
     B.fill('#ed-note','felt strong, fast turns');B.click('#ed-save');B.wait_for_timeout(250)
     edit(B,W['id'],note="Sam's note")
-    B.goto(URL+'#event/200%20IM');B.wait_for_timeout(400);B.click('.sopt.own');B.wait_for_timeout(150);B.locator('.pick').nth(1).click();B.click('#e-gsave');B.wait_for_timeout(250);print('B goals:',[(g['event'],g['target']) for g in goals(B)])
+    B.goto(URL+'#event/200%20IM');B.wait_for_timeout(400);B.select_option('#e-shsel','time');B.wait_for_timeout(150);B.locator('.pick').nth(1).click();B.click('#e-gsave');B.wait_for_timeout(250);print('B goals:',[(g['event'],g['target']) for g in goals(B)])
     # meanwhile Mom: fix X's time, delete Y, add Z, also edit W's note (a real conflict, but later than Sam)
     edit(A,X['id'],time='1:09.20')
     A.goto(URL+'#races');A.wait_for_timeout(300);A.click(f'.race[data-id="{Y["id"]}"]');A.click('#ed-del');A.wait_for_timeout(200)

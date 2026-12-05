@@ -53,7 +53,7 @@ with sync_playwright() as p:
     # chase: goal planner with Club champs picked, then save replaces the hit goal
     pg.click('#gc-go');pg.wait_for_timeout(700)
     check('on the 50 Free planner',pg.evaluate('location.hash')=='#event/50%20Free' and pg.is_visible('#e-planner') and pg.is_hidden('#gcel'))
-    check('next shark picked',pg.locator('#e-sharks .sopt[aria-pressed=true]').get_attribute('data-k')=='c:club' and pg.input_value('#e-gtime')=='27.00',(pg.locator('#e-sharks .sopt[aria-pressed=true]').get_attribute('data-k'),pg.input_value('#e-gtime')))
+    check('next shark picked',pg.input_value('#e-shsel')=='c:club' and pg.input_value('#e-gtime')=='27.00',(pg.input_value('#e-shsel'),pg.input_value('#e-gtime')))
     pg.click('#e-gsave');pg.wait_for_timeout(500)
     g=[x for x in pg.evaluate("JSON.parse(localStorage.getItem('sharkchase.v1')).goals") if x['event']=='50 Free']
     check('new goal saved',len(g)==1 and g[0]['shark']=='c:club' and g[0]['target']=='27.00',g)

@@ -117,8 +117,14 @@ function planner(a=good(D(),EV)){const byT=Date.parse($('e-by').value),pl=byT>T?
   $('e-gnow').innerHTML=`Best now: <b>${fmt(pl.p.s)}</b>. That's about <b>${wk} week${wk===1?'':'s'}</b> away.`;
   const opts=sharkOpts(EV);
   if(GSHARK==null){const nx=nextShark(EV,pl.p.s);GSHARK=nx?nx.key:'time';$('e-gtime').value=nx?nx.t:''}  // the closest faster cut
-  $('e-sharks').innerHTML=opts.map(o=>{const beat=pl.p.s<=o.s;return`<button type="button" class="sopt${beat?' beat':''}" data-k="${esc(o.key)}" aria-pressed="${GSHARK===o.key}"><span>${esc(o.label)}</span><b>${esc(o.t)}</b><span>${beat?'already beaten':'cut '+gapTxt(pl.p.s-o.s)}</span></button>`}).join('')+`<button type="button" class="sopt own" data-k="time" aria-pressed="${GSHARK==='time'}"><span>My own time</span><b>✎</b><span>pick or type one</span></button>`;
-  $('e-sharks').querySelectorAll('.sopt').forEach(b=>b.onclick=()=>{GSHARK=b.dataset.k;const o=opts.find(x=>x.key===GSHARK);if(o){$('e-gtime').value=o.t;GSEL=o.s}else{$('e-gtime').value='';GSEL=null}planner(a);if(GSHARK==='time')$('e-gtime').focus()});
+  // one shark on show; every other one (beaten ones ticked) and your own time are in the dropdown
+  const cur=opts.find(o=>o.key===GSHARK),beat=o=>pl.p.s<=o.s,grp=k=>LEVELS.includes(k)?'USA Swimming':k.startsWith('c:')?'Your cuts':'High school';
+  const optHtml=o=>`<option value="${esc(o.key)}"${GSHARK===o.key?' selected':''}>${beat(o)?'✓ ':''}${esc(o.label)} · ${esc(o.t)} · ${beat(o)?'beaten':'cut '+gapTxt(pl.p.s-o.s)}</option>`;
+  const groups=[...new Set(opts.map(o=>grp(o.key)))];
+  $('e-sharks').innerHTML=(cur?`<div class="shcard${beat(cur)?' beat':''}"><span class="sh-l">${esc(cur.label)}</span><b>${esc(cur.t)}</b><span class="sh-g">${beat(cur)?'<i aria-hidden="true">✓</i> Already beaten':'cut '+gapTxt(pl.p.s-cur.s)}</span></div>`
+      :`<div class="shcard own"><span class="sh-l">Your own time</span><b>${GSEL?esc(fmt(GSEL)):'✎'}</b><span class="sh-g">${GSEL&&GSEL<pl.p.s?'cut '+gapTxt(pl.p.s-GSEL):'pick or type one below'}</span></div>`)
+    +`<label class="shchange"><span>Change shark</span><select id="e-shsel">${groups.map(g=>`<optgroup label="${g}">${opts.filter(o=>grp(o.key)===g).map(optHtml).join('')}</optgroup>`).join('')}<optgroup label="Custom"><option value="time"${GSHARK==='time'?' selected':''}>My own time…</option></optgroup></select></label>`;
+  $('e-shsel').onchange=()=>{GSHARK=$('e-shsel').value;const o=opts.find(x=>x.key===GSHARK);if(o){$('e-gtime').value=o.t;GSEL=o.s}else{$('e-gtime').value='';GSEL=null}planner(a);if(GSHARK==='time')$('e-gtime').focus()};
   $('e-own').hidden=GSHARK!=='time';
   const picks=pl.times.map((s,i)=>({label:RN[i],s}));
   $('e-picks').innerHTML=picks.map((q,i)=>`<button type="button" class="pick" data-i="${i}" aria-pressed="${GSHARK==='time'&&GSEL!=null&&Math.abs(GSEL-q.s)<.006}"><span>${esc(q.label)}</span><b>${fmt(q.s)}</b><span>cut ${gapTxt(pl.p.s-q.s)}</span></button>`).join('');
