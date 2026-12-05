@@ -20,8 +20,10 @@ GBEAST=rd('avatars','avatars.html').replace('__BEARART__',prefix(bear,'pb')).rep
 import json
 from urllib.parse import quote
 duri=lambda svg:'data:image/svg+xml,'+quote(re.sub(r'>\s+<','><',svg.strip()),safe=" /:=;,.-()'!")
-TRAINART=json.dumps({k:duri(rd('avatars',f+'.svg')) for k,f in (('bear','bear'),('orca','orca'),('shark','shark'),('goat','goat'),('bear_train','bear_train'),('orca_train','orca_train'),
-  ('nerv1','shark_nerv1'),('nerv2','shark_nerv2'),('nerv3_bear','shark_nerv3_bear'),('nerv3_orca','shark_nerv3_orca'))})
+TRAINART=json.dumps(dict({k:duri(rd('avatars',f+'.svg')) for k,f in (('bear','bear'),('orca','orca'),('shark','shark'),('goat','goat'),('bear_train','bear_train'),('orca_train','orca_train'),
+  ('nerv1','shark_nerv1'),('nerv2','shark_nerv2'),('nerv3_bear','shark_nerv3_bear'),('nerv3_orca','shark_nerv3_orca'))},
+  # round face crops: the Orca's head sits top right of a tall drawing, so crop its viewBox to the head
+  orca_face=duri(rd('avatars','orca.svg').replace('viewBox="0 0 400 560"','viewBox="180 125 220 220"',1))))
 
 # 3. assemble the page from its pieces
 src=rd('index_src.html')

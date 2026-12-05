@@ -5,7 +5,10 @@
    it. There, make the page at least the full screen tall (lvh = the whole screen). Safari tabs and Android keep svh. */
 @media (display-mode: standalone){html,body,#main{min-height:100vh;min-height:100lvh}}
 html.ios-app,html.ios-app body,html.ios-app #main{min-height:100vh;min-height:100lvh}
-.appbar{position:sticky;top:0;z-index:5;background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(5vw,16px) 10px}
+/* fixed, not sticky: Safari on iOS 26 ignores theme-color and tints the status bar from a fixed element at the top;
+   with a sticky header it blended the white page into the blue, a washed-out fade. --abh is set from main.js */
+#main{padding-top:var(--abh,64px)}html{scroll-padding-top:var(--abh,64px)}
+.appbar{position:fixed;top:0;left:0;right:0;z-index:5;background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(5vw,16px) 10px}
 .ab-in{max-width:760px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .ab-name{font:700 italic 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}.ab-name span{color:#ffd166}
 .ab-sync{position:relative;display:inline-flex;align-items:center;gap:5px;align-self:center;margin-left:auto;padding:5px 12px 5px 9px;min-height:32px;box-sizing:border-box;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
@@ -223,7 +226,8 @@ details.moreopt{margin:0 0 16px;border-top:1px solid var(--line);padding-top:10p
 details.moreopt>summary{cursor:pointer;font-weight:700;color:var(--deep);padding:6px 0 10px}
 @media(min-width:1024px){
   #main{padding:0 0 0 248px}
-  .appbar{position:fixed;left:0;top:0;bottom:0;width:248px;box-sizing:border-box;padding:24px 22px;box-shadow:none;z-index:6}
+  #main{padding-top:0}html{scroll-padding-top:0}
+  .appbar{position:fixed;left:0;right:auto;top:0;bottom:0;width:248px;box-sizing:border-box;padding:24px 22px;box-shadow:none;z-index:6}
   .ab-in{display:block;max-width:none}
   .ab-name{display:block;font-size:30px}
   .ab-who{display:block;margin-top:8px;white-space:normal;padding-right:86px}
