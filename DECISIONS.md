@@ -269,7 +269,7 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 ## Log
 
 ### 2026-12-05 · Versions and release notes
-- PR: (link once opened)
+- PR: https://github.com/csjudy/shark-chase/pull/26
 - Added: REL-01–REL-19 (new area REL), HOME-11
 - Changed: HOME-01 → HOME-11 (What's new joins the notice order after the meet prompt)
 - Parked: LATER-07 (push/email, ruled out), LATER-08 (App Store notes, deferred), LATER-09 (backfill, ruled out)
