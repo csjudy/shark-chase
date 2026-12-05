@@ -197,6 +197,7 @@ replaced IDs.
 | MEETS-03 | The Meets tab goes, top to bottom: a short intro, a big yellow "+ Add meet", the meet sheet card, then "Upcoming meets" heading the list. Add meet opens the form in place (no pop-up) with One meet / Team calendar tabs and Close; adding a meet or importing a calendar closes it. No Add meet on "Goals and notes" or "View only" phones. | Adding meets is the main job here; the heading belongs with the list it names. Replaces the form that sat open at the bottom. | `#mt-open`, `#mt-form`, `mtForm()` | `meets_tab.py` | live | 2026-12-05 · #29 |
 | MEETS-04 | The meet sheet is a blue card with a page drawing and a yellow "Print meet sheet". With no meets, or meets but no races yet, it shows as a dashed placeholder without Print that says what the sheet is and that it'll be ready once a meet (or races) are added. | Families learn the sheet exists before they can print it. | `#mt-sheet` (`.wait`), `renderMeets()` | `meets_tab.py` | live | 2026-12-05 · #29 |
 | MEETS-05 | The intro explains why meets matter (goal dates, one-tap picks when adding times, the Home reminder, the meet sheet) while there are no meets; once there are, it shrinks to one line: "Your meets set goal dates and fill your meet sheet." | New families need the why; returning ones need the list. | `MT_INTRO`, `MT_LINE` | `meets_tab.py` | live | 2026-12-05 · #29 |
+| MEETS-06 | With only past meets, the list says "No upcoming meets. Turn on Show past meets to see earlier ones." With Show past meets on, the heading reads "All meets". | The list never looks empty when meets exist. | `renderMeets()` (`.mt-none`, `#mt-lh`) | `meets_tab.py` | live | 2026-12-05 · #29 |
 
 ## MORE · More
 
@@ -289,8 +290,9 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 ### 2026-12-05 · Meets tab: Add meet up top, meet sheet card
 - PR: https://github.com/csjudy/shark-chase/pull/29 (mockups on the "Meets tab: Add meet + meet sheet options" design canvas)
 - Added: MEETS-03–05
-- Decided while building, for CJ to confirm: with meets but no races the sheet card waits too ("Add some races…");
+- Decided while building: with meets but no races the sheet card waits too ("Add some races…", MEETS-04);
   only past meets shows "No upcoming meets" with the Show past meets switch, and the heading reads "All meets" when it's on
+  (MEETS-06). CJ kept both as built; MEETS-06 recorded in #32.
 
 ### 2026-12-05 · Hero names the sweating events
 - PR: https://github.com/csjudy/shark-chase/pull/28
