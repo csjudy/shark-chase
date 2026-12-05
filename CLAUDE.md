@@ -17,6 +17,7 @@ picked per event). Beat the shark and they're the **GOAT**.
 python3 build.py                      # app/ -> dist/ (one self-contained index.html + sw.js, manifest, icons)
 python3 tests/run_all.py              # all browser tests against dist/ (Playwright + Chromium)
 python3 tests/run_all.py shark_goal   # one test
+python3 tests/ledger.py               # DECISIONS.md check only (no browser): duplicate IDs, bad rows, stale citations
 python3 -m http.server -d dist 8000   # preview at http://localhost:8000 (service worker needs http, not file://)
 python3 tools/make_test_copy.py       # private/test_index.html: the app with the swimmer's real data preloaded (never publish)
 ```
@@ -59,6 +60,11 @@ This repo is public: never commit real swimmer data, names, schools or meet sche
   - Every PR description has a **Decisions** section, even if it says "none": rows added, changed (old → new) and
     replaced, by ID. Say the same in a line when you report the PR.
   - Bigger or fuzzier questions (a new feature, a rework) go through `/think-tank` first.
+- **Before merging, bring the branch up to date with `main`.** With several PRs open, main moves under you. Merge main
+  into the branch, fix any conflicts, and rerun the full suite: two PRs can each pass alone and still break together.
+  Ledger IDs collide when two PRs both took the "next free" ID from the same main: renumber the newer PR's rows (and any
+  commits, tests or comments citing them) and note it in the PR ("renumbered HOME-xx → HOME-yy after #NN merged").
+  `tests/ledger.py` (part of the suite) fails on duplicate IDs, malformed rows, and citations of missing or replaced IDs.
 - Keep CLAUDE.md current with how-to knowledge (commands, build, files, gotchas) in the same PR as the change.
 - On hold, don't start without asking: siblings / more than one swimmer per phone (LATER-01).
 - Plain, short replies; say what changed, what was checked, and what CJ needs to do (e.g. reinstall the Home Screen app).
