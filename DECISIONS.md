@@ -194,9 +194,9 @@ replaced IDs.
 |---|---|---|---|---|---|---|
 | MEETS-01 | The Meets tab keeps the schedule: date, start time, meet, type, where, home or away, link. | — | `S.schedule` | `edit_meet.py` | live | 2026-12-03 · #1 |
 | MEETS-02 | Meets can be edited after they're added; text that wasn't touched (date ranges, odd start times) is kept as typed. No editing on "Goals and notes" or "View only" phones. | — | Meets tab | `edit_meet.py` | live | 2026-12-03 · #3 |
-| MEETS-03 | The Meets tab goes, top to bottom: a short intro, a big yellow "+ Add meet", the meet sheet card, then "Upcoming meets" heading the list. Add meet opens the form in place (no pop-up) with One meet / Team calendar tabs and Close; adding a meet or importing a calendar closes it. No Add meet on "Goals and notes" or "View only" phones. | Adding meets is the main job here; the heading belongs with the list it names. Replaces the form that sat open at the bottom. | `#mt-open`, `#mt-form`, `mtForm()` | `meets_tab.py` | live | 2026-12-05 · #PR |
-| MEETS-04 | The meet sheet is a blue card with a page drawing and a yellow "Print meet sheet". With no meets, or meets but no races yet, it shows as a dashed placeholder without Print that says what the sheet is and that it'll be ready once a meet (or races) are added. | Families learn the sheet exists before they can print it. | `#mt-sheet` (`.wait`), `renderMeets()` | `meets_tab.py` | live | 2026-12-05 · #PR |
-| MEETS-05 | The intro explains why meets matter (goal dates, one-tap picks when adding times, the Home reminder, the meet sheet) while there are no meets; once there are, it shrinks to one line: "Your meets set goal dates and fill your meet sheet." | New families need the why; returning ones need the list. | `MT_INTRO`, `MT_LINE` | `meets_tab.py` | live | 2026-12-05 · #PR |
+| MEETS-03 | The Meets tab goes, top to bottom: a short intro, a big yellow "+ Add meet", the meet sheet card, then "Upcoming meets" heading the list. Add meet opens the form in place (no pop-up) with One meet / Team calendar tabs and Close; adding a meet or importing a calendar closes it. No Add meet on "Goals and notes" or "View only" phones. | Adding meets is the main job here; the heading belongs with the list it names. Replaces the form that sat open at the bottom. | `#mt-open`, `#mt-form`, `mtForm()` | `meets_tab.py` | live | 2026-12-05 · #29 |
+| MEETS-04 | The meet sheet is a blue card with a page drawing and a yellow "Print meet sheet". With no meets, or meets but no races yet, it shows as a dashed placeholder without Print that says what the sheet is and that it'll be ready once a meet (or races) are added. | Families learn the sheet exists before they can print it. | `#mt-sheet` (`.wait`), `renderMeets()` | `meets_tab.py` | live | 2026-12-05 · #29 |
+| MEETS-05 | The intro explains why meets matter (goal dates, one-tap picks when adding times, the Home reminder, the meet sheet) while there are no meets; once there are, it shrinks to one line: "Your meets set goal dates and fill your meet sheet." | New families need the why; returning ones need the list. | `MT_INTRO`, `MT_LINE` | `meets_tab.py` | live | 2026-12-05 · #29 |
 
 ## MORE · More
 
@@ -284,6 +284,12 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 | REL-08 | The What's new card comes after "New GOAT!" and "How did <meet> go?" and before unsent swims, backup, things to check and birthday (HOME-11). | REL-20 | 2026-12-05 |
 
 ## Log
+
+### 2026-12-05 · Meets tab: Add meet up top, meet sheet card
+- PR: https://github.com/csjudy/shark-chase/pull/29 (mockups on the "Meets tab: Add meet + meet sheet options" design canvas)
+- Added: MEETS-03–05
+- Decided while building, for CJ to confirm: with meets but no races the sheet card waits too ("Add some races…");
+  only past meets shows "No upcoming meets" with the Show past meets switch, and the heading reads "All meets" when it's on
 
 ### 2026-12-05 · Home rework: hero, next catches, favorites
 - PR: https://github.com/csjudy/shark-chase/pull/22 (mockups on the "Shark Chase Home header options" design canvas)
