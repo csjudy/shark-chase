@@ -45,7 +45,7 @@ with sync_playwright() as p:
     ab=box(pg,'.appbar');check('phone: app bar across the top',ab['y']==0 and ab['width']==390 and ab['height']<120,ab)
     pg.set_viewport_size({'width':1280,'height':800});pg.goto(URL+'#home');pg.wait_for_timeout(800)
     pg.screenshot(path=OUT+'/desktop_home.png')
-    pg.click('#ng-see');pg.wait_for_timeout(500);cel=box(pg,'.gc-art')
+    pg.click('#hero-act');pg.wait_for_timeout(500);cel=box(pg,'.gc-art')
     cards=[box(pg,f'.gcard:nth-child({i})') for i in(1,2)]
     check('two GOATs: full screen, art on the left',cel['x']==0 and cel['height']==800 and cel['width']<640,cel)
     check('two GOATs: every card side by side, no swiping',cards[0]['y']==cards[1]['y'] and cards[1]['x']>cards[0]['x']+cards[0]['width'] and cards[1]['x']+cards[1]['width']<=1280 and pg.is_hidden('#gc-dots'),cards)

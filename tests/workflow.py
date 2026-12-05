@@ -8,7 +8,7 @@ bad=[]
 def check(label,ok,got=''):
     print(('ok  ' if ok else 'FAIL'),label,'' if ok else got)
     if not ok:bad.append(label)
-NOTES=['home-goat','home-sync','home-bk','home-chk','home-bday']
+NOTES=['home-sync','home-bk','home-chk','home-bday']
 shown=lambda pg:pg.evaluate("ids=>ids.filter(i=>!document.getElementById(i).hidden)",NOTES)
 def edit(pg,js):  # change the saved state, then reload so the app reads it
     pg.evaluate("js=>{const s=JSON.parse(localStorage.getItem('sharkchase.v1'));(new Function('s',js))(s);localStorage.setItem('sharkchase.v1',JSON.stringify(s))}",js);pg.reload();pg.wait_for_timeout(900)
@@ -27,7 +27,6 @@ with sync_playwright() as p:
     check('meet 3 days ago: no meet panel, hero shows',pg.is_hidden('#home-meet') and pg.is_visible('#home-hero'))
     # meet panel: a scheduled meet yesterday with no times
     edit(pg,"const d=new Date(Date.now()-864e5);s.schedule.push({id:'t-meet',date:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(),meet:'Test Pentathlon',start:''})")
-    if pg.is_visible('#home-goat'):pg.click('#ng-x');pg.wait_for_timeout(300)
     check('"How did the meet go?" card',pg.is_visible('#home-meet') and 'Test Pentathlon' in pg.text_content('#home-meet'),shown(pg))
     check('meet panel takes the hero\'s place',pg.is_hidden('#home-hero') and pg.is_hidden('#hero-bar'))
     check('meet panel button names the meet',pg.text_content('#home-meet-go')=='Add my Test Pentathlon times',pg.text_content('#home-meet-go'))
@@ -97,7 +96,6 @@ with sync_playwright() as p:
     pg.click('#a-done');pg.wait_for_timeout(400)
     check('results remind to send to the other phone',pg.is_visible('#res-sync') and "Mom's phone" in pg.text_content('#res-sync'),pg.text_content('#res-sync'))
     pg.click('#res-ok');pg.goto(URL+'#home');pg.wait_for_timeout(500)
-    if pg.is_visible('#home-goat'):pg.click('#ng-x');pg.wait_for_timeout(300)
     check('Home reminder to send',pg.is_visible('#home-sync') and "isn't on Mom's phone" in pg.text_content('#home-sync'),shown(pg))
     check('header Sync button shows a dot for unsent swims',pg.is_visible('#ab-sync') and pg.is_visible('#ab-dot') and "Mom's phone" in pg.get_attribute('#ab-sync','aria-label'))
     pg.screenshot(path=OUT+'/workflow_syncbtn.png',clip={'x':0,'y':0,'width':390,'height':120})

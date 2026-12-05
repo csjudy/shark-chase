@@ -27,10 +27,12 @@
   <section class="view" id="v-home" aria-labelledby="h-home">
     <h2 id="h-home" class="vh sr"></h2>
     <div class="hero" id="home-hero" hidden>
-      <img class="hero-art" id="hero-art" alt=""><button type="button" class="hero-go" id="hero-go" aria-label="Show the next message"><span class="hero-txt"><span class="hero-pre" id="hero-pre"></span><b class="hero-big" id="hero-big"></b><span class="hero-post" id="hero-post"></span></span><span class="hero-dots" id="hero-dots" aria-hidden="true"></span></button>
+      <img class="hero-art" id="hero-art" alt=""><button type="button" class="hero-go" id="hero-go" aria-label="Show the next message"></button>
+      <div class="hero-txt"><span class="hero-stk" id="hero-stk" hidden></span><span class="hero-pre" id="hero-pre"></span><b class="hero-big" id="hero-big"></b><span class="hero-post" id="hero-post"></span><button type="button" class="hero-act" id="hero-act" hidden></button></div>
+      <span class="hero-dots" id="hero-dots" aria-hidden="true"></span>
       <button type="button" class="hero-min" id="hero-min" aria-label="Minimize" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
     </div>
-    <button type="button" class="hero-bar" id="hero-bar" aria-label="Open your message" aria-expanded="false" hidden><img id="hero-bimg" alt=""><span id="hero-btxt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    <button type="button" class="hero-bar" id="hero-bar" aria-label="Open your message" aria-expanded="false" hidden><img id="hero-bimg" alt=""><span id="hero-btxt"></span><em id="hero-bsee" hidden>See it ›</em><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
     <div class="hero hero-meet" id="home-meet" hidden><img class="hero-art" id="meet-art" alt=""><div class="hm-in"><p class="hm-k" id="home-meet-k"></p><h3 class="hm-h" id="home-meet-h"></h3><p class="hm-t" id="home-meet-t"></p>
       <button type="button" class="btn pri" id="home-meet-go"></button><button type="button" class="hm-x" id="home-meet-x">Not this one</button></div></div>
     <div class="catch" id="home-catch" hidden>
@@ -39,8 +41,6 @@
       <div class="catch-row" id="catch-row"></div>
       <div class="catch-dots" id="catch-dots" aria-hidden="true"></div>
     </div>
-    <div class="ngoat" id="home-goat" role="status" hidden><p class="ng-h">New GOAT!</p><p class="ng-t" id="ng-t"></p>
-      <button type="button" class="ng-see" id="ng-see">See the GOAT</button><button type="button" class="ng-x" id="ng-x" aria-label="Dismiss">×</button></div>
     <div class="notice" id="home-sync" hidden><p id="home-sync-t"></p><div class="bkbtns"><button type="button" class="btn pri" id="home-sync-go">Send them</button><button type="button" class="btn" id="home-sync-x">Later</button></div></div>
     <div class="notice bk" id="home-bk" hidden><p id="home-bk-t"></p><div class="bkbtns"><button type="button" class="btn pri" id="home-bk-save">Save a backup now</button><button type="button" class="btn" id="home-bk-later">Remind me next week</button></div></div>
     <div class="notice" id="home-bday" hidden></div>

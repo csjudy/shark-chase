@@ -96,7 +96,7 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 
 `sharkchase.v1` = `{v, profile, rows, goals, schedule, dismissed, tomb, lastBackup, dirty, backupSnooze, sample?}`
 (`sample: true` only while the sample swimmer is loaded; sample row ids start with `smp-`)
-`sharkchase.device` = `{id, name, access: full|goals|view, peers, sentAt, syncSnooze, heroMin, favOnly}` (per phone, never synced;
+`sharkchase.device` = `{id, name, access: full|goals|view, peers, sentAt, syncSnooze, heroMin, favOnly, pbSeen}` (per phone, never synced;
 `sentAt` = last time this phone sent its changes, for the "N new swims aren't on Mom's phone yet" reminder)
 `sharkchase.goats` = `{event: shark seconds}`: GOATs this phone already celebrated (per phone, never synced)
 
@@ -190,9 +190,9 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   Erase sample (back to setup). Both need a second tap if the person added races. The setup box only shows when no swimmer is saved.
 - GOAT celebration: the GOAT art carries its own falling confetti and twinkling fireworks (classes `gcf`/`gfw`,
   animations in avatars.css). GOAT lanes in the shark chase are purple with a gold edge, a "GOAT!" sticker, a gold
-  halo, speed lines and a confetti burst in the same six colors. Home shows a "New GOAT!" banner once per beaten
+  halo, speed lines and a confetti burst in the same six colors. Home shows a "New GOAT!" hero slide once per beaten
   shark on each phone (`sharkchase.goats` = {event: shark seconds}; a faster shark beaten later counts again);
-  "See the GOAT" opens a celebration page (`#gcel`, `showCel` in main.js), not the stats page: the GOAT leaps over
+  "See the GOAT ›" opens a celebration page (`#gcel`, `showCel` in main.js), not the stats page: the GOAT leaps over
   its rock (art `avatars/goat_cel.svg` from gen_goat.py, inlined via `__GOATCEL__` in main.html). One new GOAT:
   "You're the GOAT!", the time, a motivating line and the next shark (`nextShark`: closest faster cut) with
   "Chase the next shark", which opens that event's goal planner with it picked (`NEXT`). Two or more: "Rare air",
@@ -222,7 +222,13 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
     beast/shark/GOAT art (`ART`) and one message at a time, changing every 5s (not with reduced motion; tap for the next):
     GOAT events, beast mode count ("It's sweating."), last meet's biggest drop (`lastMeetDrop`, beast in training art),
     season drop, days to the next meet, "Keep it up, <name>". The ˄ button minimizes it to a one-line bar (`#hero-bar`) that
-    reopens it; kept per phone (`DEV.heroMin`).
+    reopens it; kept per phone (`DEV.heroMin`). Home opens on the first slide.
+  - **Alert slides** (`heroAlerts`) come first in the same carousel and cadence: new GOATs (one slide; two or more share a
+    "Rare air." slide; "See the GOAT(s) ›" opens the celebration and marks them seen in `sharkchase.goats`, so the slide
+    goes), then new bests from the last 7 days (one per event, newest first, "See your swim ›"). Gold edge, rays, a tilted
+    sticker and star dots. The regular GOAT and "last meet you cut" lines skip what an alert already says. Minimized, the
+    bar turns gold with "See it ›" while a GOAT is unopened or a new best hasn't been shown yet (`DEV.pbSeen`); tapping it
+    opens the hero on that slide. There is **no separate New GOAT! banner** any more.
   - **After a meet** (`#home-meet`, `meetDue`/`meetNotice`): for **2 days** after a scheduled meet with no times (full-access
     phones), a "How did <meet> go?" panel with "Add my <meet> times" replaces the hero, then the hero comes back. It goes
     away as soon as times from that meet are in. "Not this one" stores `meet:<id>` in `dismissed`.
