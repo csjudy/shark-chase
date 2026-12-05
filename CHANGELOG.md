@@ -26,6 +26,10 @@ on top of anything that merged meanwhile and set the date to the merge day.
 - App: Print your meet sheet from its new card, right under it.
 - Meets tab rework (MEETS-03–05): short intro (one line once there are meets), "+ Add meet" opens the form in place with One meet / Team calendar tabs, meet sheet card (dashed placeholder until there's a meet and a race), then "Upcoming meets" heading the list.
 
+## 28 · 2026-12-05 · normal
+- App: The big message on Home now tells you which events the shark is sweating in.
+- Hero names the sweating events, else the beast-mode events (HOME-22, replaces HOME-14).
+
 ## 22 · 2026-12-05 · big
 Title: A whole new Home!
 - App: Home opens on the shark chase, with a big message to cheer you on.
