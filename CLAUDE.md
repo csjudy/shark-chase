@@ -238,7 +238,7 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   - **Favorites**: `profile.favs` (list of events; synced with the profile, so toggling bumps `profile.u`). Star on each
     card and on the event page (`#e-fav`). The **All / ★ Favorites** switch (per phone, `DEV.favOnly`, default All) filters
     the catches, the shark chase lanes and Cards, with a "Showing your N favorites. Show all events" note. Strengths shows all.
-- Home shows **one notice at a time** (`NOTICES` order: new GOAT, unsent swims, backup, things to check, birthday).
+- Home shows **one notice at a time** (`NOTICES` order: unsent swims, backup, things to check, birthday).
 - Goals view (`#goals`, linked from Home): every goal with time left to cut and days left, plus "Set season goals": every
   event on one screen with the closest faster cut, one date (a championship meet from the schedule by default), Save all.
   The goal planner also starts at the closest faster cut (`nextShark`); focus and beast are under "More options".
