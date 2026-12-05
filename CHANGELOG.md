@@ -21,6 +21,11 @@ Picture: <big updates only, optional: a repo path, e.g. docs/screens/goal_planne
 The PR check fails without an entry for the PR's number (REL-15). Put the entry on top; when merging, keep it
 on top of anything that merged meanwhile and set the date to the merge day.
 
+## 31 · 2026-12-05 · normal
+- App: New in More: About Shark Chase. Who made it, and what it is (and isn't).
+- App: Goal tips and Big goal timelines now remind you that your coach knows your swimming best.
+- Disclaimer: setup card with Read more, About panel in More, coach line under focus chips, Big goal note, cut-sheet line (LOOK-08–10, SETUP-06, GOAL-07/08, MORE-04/05).
+
 ## 28 · 2026-12-05 · normal
 - App: The big message on Home now tells you which events the shark is sweating in.
 - Hero names the sweating events, else the beast-mode events (HOME-22, replaces HOME-14).
