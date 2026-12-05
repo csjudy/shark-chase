@@ -9,6 +9,9 @@ html.ios-app,html.ios-app body,html.ios-app #main{min-height:100vh;min-height:10
    with a sticky header it blended the white page into the blue, a washed-out fade. --abh is set from main.js */
 #main{padding-top:var(--abh,64px)}html{scroll-padding-top:var(--abh,64px)}
 .appbar{position:fixed;top:0;left:0;right:0;z-index:5;background:var(--deep);color:#fff;padding:calc(env(safe-area-inset-top) + 10px) max(5vw,16px) 10px}
+/* iPhone Home Screen app on iOS 26: iOS blurs a strip just under the status bar (its "scroll edge" effect), even over a
+   solid fixed bar, which made the top of the title fuzzy. There, the bar keeps its blue but the title sits lower, clear of it. */
+@media(max-width:1023px){html.ios-app .appbar{padding-top:calc(env(safe-area-inset-top) + 30px)}}
 .ab-in{max-width:760px;margin:0 auto;display:flex;align-items:baseline;justify-content:space-between;gap:12px}
 .ab-name{font:700 italic 26px/1 "Barlow Condensed",sans-serif;text-transform:uppercase;letter-spacing:.02em}.ab-name span{color:#ffd166}
 .ab-sync{position:relative;display:inline-flex;align-items:center;gap:5px;align-self:center;margin-left:auto;padding:5px 12px 5px 9px;min-height:32px;box-sizing:border-box;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:700;font-size:15px;text-decoration:none}
