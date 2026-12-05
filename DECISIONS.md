@@ -126,8 +126,7 @@ replaced IDs.
 | HOME-09 | The birthday notice (HOME-07) shows within 120 days of moving up an age group. | Enough time to chase the old cuts. | `renderHome()`, `#home-bday` | — | live | 2026-12-05 (recorded) |
 | HOME-10 | "How did <meet> go?" only shows on phones with Everything access. | Only those phones can add times. | `meetDue()` | `workflow.py` | live | 2026-12-05 (recorded) |
 | HOME-12 | Home opens on the Shark chase view (all lanes). It is the first of three view buttons: Shark chase, Cards, Strengths. The choice isn't saved. | The chase is the heart of the app. | `#home-seg` | `beast_training.py`, `strengths_backup.py`, `lane_colors.py` | live | 2026-12-05 · #22 |
-| HOME-13 | No greeting line or stat pills ("11 events", "62 swims", …) at the top of Home; the hero (HOME-14) does that job. | CJ: the pills didn't add much. | `renderHome()` | `home_hero.py` | live | 2026-12-05 · #22 |
-| HOME-14 | Home starts with a hero: a full-width band (a rounded card on a computer) with the beast, shark or GOAT art and one motivating message at a time, changing every 5 seconds; a tap shows the next. Messages: GOAT events, beast mode count ("It's sweating."), last meet's biggest drop, the season's drop, days to the next meet, "Keep it up, <name>". Home opens on the first slide. With reduced motion it doesn't change on its own (decided while building). | Motivating and the first thing the swimmer sees. Mockups: "Shark Chase Home header options" canvas. | `heroLines()`, `renderHero()`, `#home-hero` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-13 | No greeting line or stat pills ("11 events", "62 swims", …) at the top of Home; the hero (HOME-22) does that job. | CJ: the pills didn't add much. | `renderHome()` | `home_hero.py` | live | 2026-12-05 · #22 |
 | HOME-15 | For 2 days after a scheduled meet with no times yet, a "How did <meet> go?" panel with "Add my <meet> times" takes the hero's place, then the hero comes back. It goes as soon as times from that meet are in. "Not this one" is remembered per meet. | Prompts adding times while the meet is fresh, without nagging for a week. | `meetDue()`, `meetNotice()`, `#home-meet`, `dismissed` (`meet:<id>`) | `workflow.py` | live | 2026-12-05 · #22 |
 | HOME-16 | New GOATs and new bests are slides in the hero, first, in the same 5-second cadence: one slide for new GOATs ("New GOAT!", or "Rare air." for two or more; "See the GOAT ›" opens the celebration, then the slide goes), then one per event with a new best in the last 7 days, newest first ("See your swim ›"). Gold edge, rays, a tilted sticker, star dots. The regular GOAT and "last meet" messages skip what an alert already says (decided while building). | Celebrations belong in the hero, not stacked below it as a separate banner. | `heroAlerts()`, `#hero-act` | `home_hero.py`, `goat_celebration.py` | live | 2026-12-05 · #22 |
 | HOME-17 | The hero minimizes (˄) to a one-line bar that keeps showing the message and opens it again; remembered per phone. While a new GOAT is unopened or a new best hasn't been shown, the bar turns gold with "See it ›" and opens the hero on that slide. | The hero takes a lot of room; alerts still get seen. | `#hero-min`, `#hero-bar`, `DEV.heroMin`, `DEV.pbSeen` | `home_hero.py` | live | 2026-12-05 · #22 |
@@ -135,6 +134,7 @@ replaced IDs.
 | HOME-19 | Favorite events: a star on each catch card and on the event page. Favorites sync with the swimmer's profile (the whole profile syncs newest-wins). | Both phones see the same favorites. | `profile.favs`, `toggleFav()`, `#e-fav` | `home_hero.py` | live | 2026-12-05 · #22 |
 | HOME-20 | An All / ★ Favorites switch above the catches, per phone, starting on All, filters the catches, the shark chase lanes and Cards, with "Showing your N favorites. Show all events". Strengths always shows every event. | Focus on the events that matter this season. | `DEV.favOnly`, `favNote()` | `home_hero.py` | live | 2026-12-05 · #22 |
 | HOME-21 | Home shows one notice at a time, most important first: What's new (REL-07), unsent swims, backup, things to check, birthday. New GOATs and the meet prompt live in the hero (HOME-15, HOME-16). | One thing to do, not a wall of alerts. | `NOTICES`, `oneNotice()` | `workflow.py`, `release_notes.py` | live | 2026-12-05 · #22 |
+| HOME-22 | Home starts with a hero: a full-width band (a rounded card on a computer) with the beast, shark or GOAT art and one motivating message at a time, changing every 5 seconds; a tap shows the next. Messages: GOAT events, the events where the shark is sweating, by name ("The shark is sweating in your 100 Free"; CHASE nerves level 2+, closest first; 3 or more show a count and list them), else the beast-mode events by name, last meet's biggest drop, the season's drop, days to the next meet, "Keep it up, <name>". Home opens on the first slide. With reduced motion it doesn't change on its own (decided while building). | Motivating and the first thing the swimmer sees. Mockups: "Shark Chase Home header options" canvas. | `heroLines()`, `renderHero()`, `#home-hero` | `home_hero.py` | live | 2026-12-05 · #PRNUM |
 
 ## ADD · Adding times
 
@@ -276,18 +276,24 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 | HOME-01 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", unsent swims, backup, things to check, birthday. | HOME-21 | 2026-12-05 |
 | HOME-02 | "How did <meet> go?" shows for a scheduled meet in the last week with no times yet. Hiding it ("Not this one") is remembered per meet. | HOME-15 | 2026-12-05 |
 | HOME-05 | Home switches between Cards, Shark chase (all lanes) and Strengths. | HOME-12 | 2026-12-05 |
+| HOME-14 | Home starts with a hero (art and one rotating message); messages included the beast mode count ("Beast mode in N events. It's sweating."). | HOME-22 | 2026-12-05 |
 | HOME-11 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", What's new (REL-07), unsent swims, backup, things to check, birthday. | HOME-21 | 2026-12-05 |
 | GOAT-03 | Home shows a "New GOAT!" banner once per beaten shark on each phone; beating a faster shark later counts again. | GOAT-08 | 2026-12-05 |
 | REL-08 | The What's new card comes after "New GOAT!" and "How did <meet> go?" and before unsent swims, backup, things to check and birthday (HOME-11). | REL-20 | 2026-12-05 |
 
 ## Log
 
+### 2026-12-05 · Hero names the sweating events
+- PR: https://github.com/csjudy/shark-chase/pull/PRNUM
+- Changed: HOME-14 → HOME-22 (CJ: say which events the shark is sweating you on)
+- Decided while building, for CJ to confirm: with none sweating, the beast-mode events are named instead; 3 or more show "N events" with the list underneath
+
 ### 2026-12-05 · Home rework: hero, next catches, favorites
 - PR: https://github.com/csjudy/shark-chase/pull/22 (mockups on the "Shark Chase Home header options" design canvas)
 - Added: HOME-12–21, GOAT-08, REL-20
 - Changed: HOME-05 → HOME-12 (Shark chase first and default), HOME-02 → HOME-15 (2 days, in the hero's place),
   HOME-11 → HOME-21 and REL-08 → REL-20 (GOATs and the meet prompt left the notice list), GOAT-03 → GOAT-08 (banner → hero slide)
-- Decided while building, for CJ to confirm: reduced motion stops the hero changing on its own (HOME-14); the regular GOAT
+- Decided while building, for CJ to confirm: reduced motion stops the hero changing on its own (HOME-22); the regular GOAT
   and "last meet" messages skip what an alert says (HOME-16); a star on the event page too (HOME-19)
 
 ### 2026-12-05 · Versions and release notes

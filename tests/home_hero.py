@@ -58,6 +58,9 @@ with sync_playwright() as p:
     j=' | '.join(seen)
     check('tap cycles through several messages',len(seen)>=4,seen)
     check('messages: GOAT alert, new best, season drop, keep it up','GOAT' in j and 'This season:' in j and 'NEW BEST!' in j and 'Keep it up' in j and 'Last meet you cut' not in j,seen)
+    # HOME-22: the hero names the events where the shark is sweating
+    sw=[t for t in seen if t.startswith('The shark is sweating in your ')]
+    check('names the sweating event',len(sw)==1 and 'Free' in sw[0] and 'Beast mode in' not in j,seen)
     check('dots match the messages',pg.locator('#hero-dots i').count()==len(seen))
     pg.screenshot(path=OUT+'/hero_phone.png')
     # minimize, kept after reload, reopen

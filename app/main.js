@@ -308,7 +308,11 @@ function lastMeetDrop(rows){const a=rows.filter(r=>!r.relay&&r.s!=null&&r.d);if(
 function heroLines(st,rows){const p=P(),L=heroAlerts(st,rows),goats=st.filter(o=>o.x.k==='goat').map(o=>o.ev),beasts=st.filter(o=>o.x.k==='beast').length;
   const ng=new Set(NEWGOATS.map(o=>o.ev)),pbEv=new Set(L.filter(h=>h.alert==='pb').map(h=>h.pre.split(' · ')[0]));
   if(goats.some(e=>!ng.has(e)))L.push({art:'goat',pre:'You\'re the',big:'GOAT',post:goats.length<=3?`in the ${andList(goats)}.`:`in ${goats.length} events.`});
-  if(beasts)L.push({art:'nerv2',pre:`Beast mode in ${beasts} event${beasts>1?'s':''}.`,big:'It\'s sweating.',post:'The shark knows you\'re coming.'});
+  // HOME-22: name the events where the shark is sweating (the hunt, CHASE nerves level 2+), else the beast-mode events
+  const bev=st.filter(o=>o.x.k==='beast').sort((a,b)=>a.x.pct-b.x.pct),sw=bev.filter(o=>nerves(o.ev,o.x)>=2).map(o=>o.ev),bm=bev.map(o=>o.ev);
+  const few=a=>a.length<=2,bigOf=a=>few(a)?andList(a):`${a.length} events`;
+  if(sw.length)L.push({art:sw.length===1&&nerves(bev.find(o=>o.ev===sw[0]).ev,bev.find(o=>o.ev===sw[0]).x)===3?'nerv3_'+beastFor(sw[0]):'nerv2',pre:'The shark is sweating in your',big:bigOf(sw),post:few(sw)?'Keep hunting. It knows you\'re coming.':andList(sw)+'.'});
+  else if(beasts)L.push({art:'nerv1',pre:'Beast mode in your',big:bigOf(bm),post:few(bm)?'The shark knows you\'re coming.':andList(bm)+'.'});
   const ld=lastMeetDrop(rows);if(ld&&!pbEv.has(ld.ev))L.push({art:beastFor(ld.ev)+'_train',pre:'Last meet you cut',big:gapTxt(ld.d),post:`off your ${ld.ev}.`});
   const dr=seasonDrops(rows);if(dr.n&&dr.tot>.004)L.push({art:'orca',pre:'This season:',big:gapTxt(dr.tot),post:'dropped. Keep it up.'});
   const m=upcomingMeets()[0];if(m){const d=Math.round((m.t-T)/DAY);L.push({art:'shark',pre:d<=0?`${m.meet} is`:`${m.meet} in`,big:d<=0?'Today':d===1?'1 day':`${d} days`,post:d<=0?'Go catch a shark.':'The shark will be there.'})}
