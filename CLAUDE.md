@@ -34,6 +34,20 @@ opens online.
 This repo is public: never commit real swimmer data, names, schools or meet schedules. Tests, fixtures and
 `docs/screens/` use made-up swimmers (Sam, Alex) and sample meets.
 
+## How we work (CJ's standing instructions)
+
+- **Branch and PR for every change.** Work on a `claude/<topic>` branch, open a PR into `main`, and **don't merge until CJ
+  says so** ("merge it"). Merging to `main` deploys to the live site. After merging, wait for the Pages run and say it's live.
+- **Mock up first for big visual changes** (new screens, layout reworks); for small fixes, build it and show screenshots.
+  Look at the screenshots yourself before saying something works (phone 390px wide and computer 1280px).
+- **Run the full suite before opening a PR**, with `private/` moved out of the repo while it runs, then put it back:
+  `mv private /tmp/private_hold && python3 tests/run_all.py; mv /tmp/private_hold private` (check `private/` is back,
+  even if the run is interrupted). A test passes when its last line is `[]`. Add or update tests for what you change.
+- `private/` holds the real swimmer's data: gitignored, never committed, published, uploaded or quoted.
+- Keep CLAUDE.md current: add new product decisions and gotchas in the same PR as the change.
+- On hold, don't start without asking: siblings / more than one swimmer per phone.
+- Plain, short replies; say what changed, what was checked, and what CJ needs to do (e.g. reinstall the Home Screen app).
+
 ## How the build works
 
 `build.py` assembles `dist/index.html` from `app/index_src.html` by replacing placeholders:
