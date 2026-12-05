@@ -7,7 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Shark Chase">
 <meta name="mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<!-- no apple-mobile-web-app-status-bar-style: since iOS 26.1 "black-translucent" puts a system blur over the top of a
+     Home Screen app. Without it iOS draws a solid status bar (from theme-color / the blue page) and the app starts below it.
+     Existing installs keep the old style until the app is removed and added to the Home Screen again. -->
 <meta name="description" content="Track swim times, set goals and chase down the shark. No account; everything stays on your device.">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icons/icon.svg" type="image/svg+xml">

@@ -127,6 +127,9 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   lands on Home.
 - Launch → walkthrough: the walkthrough opens *underneath* the fading launch screen (z-index 19), so setup never
   flashes through.
+- iPhone status bar (iOS 26): Safari ignores theme-color and tints the top from the html/body background (both are the
+  header blue; #app/#main carry the white page), and a Home Screen app with status-bar-style black-translucent gets a
+  system blur over the top since iOS 26.1, so that meta tag is gone. Installs keep the old style until re-added.
 - iPhone: data in Safari and in the home-screen app are separate stores. Downloads (backup/CSV) don't work inside
   the claude.ai artifact viewer, only on the real site.
 - Only network use: Google Fonts (Barlow, Barlow Condensed). Everything else is inline.
