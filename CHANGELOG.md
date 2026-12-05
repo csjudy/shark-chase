@@ -26,6 +26,11 @@ on top of anything that merged meanwhile and set the date to the merge day.
 - App: Goal tips and Big goal timelines now remind you that your coach knows your swimming best.
 - Disclaimer: setup card with Read more, About panel in More, coach line under focus chips, Big goal note, cut-sheet line (LOOK-08–10, SETUP-06, GOAL-07/08, MORE-04/05).
 
+## 29 · 2026-12-05 · normal
+- App: Add a meet or your team calendar from the big yellow button at the top of Meets.
+- App: Print your meet sheet from its new card, right under it.
+- Meets tab rework (MEETS-03–05): short intro (one line once there are meets), "+ Add meet" opens the form in place with One meet / Team calendar tabs, meet sheet card (dashed placeholder until there's a meet and a race), then "Upcoming meets" heading the list.
+
 ## 28 · 2026-12-05 · normal
 - App: The big message on Home now tells you which events the shark is sweating in.
 - Hero names the sweating events, else the beast-mode events (HOME-22, replaces HOME-14).
