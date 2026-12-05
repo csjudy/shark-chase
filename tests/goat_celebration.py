@@ -44,20 +44,21 @@ with sync_playwright() as p:
     # one new GOAT (A): forget the 50 Back's shark so only the 50 Free is new
     pg.evaluate("localStorage.setItem('sharkchase.goats',JSON.stringify({'50 Back':JSON.parse(localStorage.getItem('sharkchase.goats'))['50 Back']}))")
     pg.goto(URL+'#home');pg.reload();pg.wait_for_timeout(800)
-    check('hero slide for one GOAT',pg.text_content('#hero-stk')=='New GOAT!' and pg.text_content('#hero-pre')=='50 Free · 27.40' and pg.text_content('#hero-post')=='You beat the shark by 0.29s.',pg.inner_text('#home-hero'))
+    check('hero slide for one GOAT',pg.text_content('#hero-stk')=='New GOAT!' and pg.text_content('#hero-pre')=='50 Free · 27.40' and pg.text_content('#hero-post')=='You beat the 50 Free shark by 0.29s.',pg.inner_text('#home-hero'))
     pg.click('#hero-act');pg.wait_for_timeout(500)
     check('one GOAT: big moment',pg.text_content('#gc-h')=="You're the GOAT!" and pg.is_hidden('#gc-stamp') and pg.is_hidden('#gc-cards'))
-    check('eyebrow and time',pg.text_content('#gc-eye')=='50 Free · v. Riverside' and pg.text_content('#gc-time')=='27.40 0.29s faster than your shark (USA BB 27.69).',(pg.text_content('#gc-eye'),pg.text_content('#gc-time')))
-    check('next shark card',pg.inner_text('#gc-next').replace('\n',' ').split()==['NEXT','SHARK','27.00','Club','champs','cuts','·','0.40s','to','go'],pg.inner_text('#gc-next'))
+    check('eyebrow and time',pg.text_content('#gc-eye')=='50 Free · v. Riverside' and pg.text_content('#gc-time')=='27.40 0.29s faster than your 50 Free shark (USA BB 27.69).',(pg.text_content('#gc-eye'),pg.text_content('#gc-time')))
+    check('next shark card',pg.inner_text('#gc-next').replace('\n',' ').split()==['NEXT','50','FREE','SHARK','27.00','Club','champs','cuts','·','0.40s','to','go'],pg.inner_text('#gc-next'))
     pg.wait_for_timeout(700);pg.screenshot(path=OUT+'/goat_cel_one.png')
-    # chase: goal planner with Club champs picked, then save replaces the hit goal
+    # chase: the "Make … your goal?" sheet with Club champs picked (GOAL-10), then save replaces the caught goal
+    check('button names the event (LOOK-09)',pg.text_content('#gc-go')=='Chase the next 50 Free shark ›',pg.text_content('#gc-go'))
     pg.click('#gc-go');pg.wait_for_timeout(700)
-    check('on the 50 Free planner',pg.evaluate('location.hash')=='#event/50%20Free' and pg.is_visible('#e-planner') and pg.is_hidden('#gcel'))
-    check('next shark picked',pg.input_value('#e-shsel')=='c:club' and pg.input_value('#e-gtime')=='27.00',(pg.input_value('#e-shsel'),pg.input_value('#e-gtime')))
+    check('on the 50 Free page with the sheet open',pg.evaluate('location.hash')=='#event/50%20Free' and pg.is_visible('#gs') and pg.is_hidden('#gcel'))
+    check('next shark picked',pg.inner_text('#gs-h')=='Make Club champs cuts (27.00) your 50 Free goal?',pg.inner_text('#gs-h'))
     pg.click('#e-gsave');pg.wait_for_timeout(500)
     g=[x for x in pg.evaluate("JSON.parse(localStorage.getItem('sharkchase.v1')).goals") if x['event']=='50 Free']
     check('new goal saved',len(g)==1 and g[0]['shark']=='c:club' and g[0]['target']=='27.00',g)
-    check('goal card back, not the planner',pg.is_hidden('#e-planner') and 'club champs cuts' in pg.inner_text('#e-goal').lower(),(pg.is_hidden('#e-planner'),pg.inner_text('#e-goal')[:120]))
+    check('sheet closed, Club champs is the shark on the ladder',pg.is_hidden('#gs') and 'club champs cuts' in pg.inner_text('#e-ladder .rung.sh').lower(),(pg.is_hidden('#gs'),pg.inner_text('#e-ladder')[:160]))
 
     # the bear and orca pages still offer their buttons
     pg.evaluate("showAv('bear')");pg.wait_for_timeout(200)

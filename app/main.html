@@ -136,7 +136,6 @@
     <div class="ev-title"><h2 id="h-event" class="vh"></h2><button type="button" class="e-fav" id="e-fav" aria-pressed="false"></button></div>
     <p class="e-best" id="e-best"></p>
     <p class="e-status" id="e-status"></p>
-    <p class="e-hs" id="e-hs" hidden></p>
     <div class="seg2" role="group" aria-label="View">
       <button type="button" id="e-vchase" aria-pressed="true">Shark chase</button>
       <button type="button" id="e-vchart" aria-pressed="false">Times chart</button>
@@ -146,32 +145,18 @@
     </div>
     <div class="ev-side">
     <div class="panel" id="e-goalbox">
-      <h3 class="sh">Goal: your shark</h3>
-      <div id="e-goal"></div>
-      <div id="e-planner" class="edit-only">
-        <p class="hint" id="e-gnow"></p>
-        <div class="field"><span class="legend">By when?</span><div class="chips" id="e-dates"></div><input id="e-by" type="date" aria-label="Goal date"></div>
-        <div class="field"><span class="legend">Pick your shark</span>
-          <p class="hint" style="margin:0 0 8px">The shark is your goal for this event. Catch it and you're the GOAT.</p>
-          <div class="sharkopts" id="e-sharks"></div></div>
-        <div id="e-own" hidden>
-          <div class="field"><span class="legend">Suggested times</span><div class="picks" id="e-picks"></div></div>
-          <div class="field"><label for="e-gtime">Your own time</label><input id="e-gtime" inputmode="decimal" autocomplete="off" placeholder="e.g. 1:02.50"></div>
-        </div>
-        <div class="field"><span class="legend">How hard?</span><p id="e-grate" class="grate"></p></div>
-        <details class="moreopt" id="e-more"><summary>More options: focus and beast</summary>
-        <div class="field"><span class="legend">One thing to focus on <span class="opt">(optional)</span></span><div class="chips" id="e-focus"></div></div>
-__GBEAST__
-        </details>
-        <button class="btn pri" type="button" id="e-gsave">Save goal</button>
+      <h3 class="sh" id="e-gh">Your goal</h3>
+      <p class="bridge" id="e-bridge"></p>
+      <div id="e-gmeta"></div>
+      <div class="ladder" id="e-ladder"></div>
+      <button type="button" class="linkbtn e-dlink" id="e-dlink" aria-expanded="false">Dream bigger ›</button>
+      <div id="e-dbox" hidden>
+        <p class="hint">Dreaming bigger, like a state cut or a time a few seasons away? Type it in to see roughly when it could happen and the steps along the way. A dream sits at the top of your ladder; it's never your shark.</p>
+        <div class="row2"><div class="field"><label for="e-dream">Dream time</label><input id="e-dream" inputmode="decimal" autocomplete="off" placeholder="e.g. 25.00"></div><div class="field" style="align-self:end"><button class="btn" type="button" id="e-dgo">Map it</button></div></div>
+        <div id="e-dout" hidden><p id="e-dsum"></p><table class="cuts steps"><tbody id="e-dtab"></tbody></table>
+          <div class="bkbtns edit-only" id="e-dbtns"><button class="btn pri" type="button" id="e-dsave">Save as my dream</button><button class="btn" type="button" id="e-dgoal">Make the next step my goal</button></div></div>
+        <button type="button" class="linkbtn edit-only" id="e-ddel" hidden>Remove my dream</button>
       </div>
-    </div>
-
-    <div class="panel">
-      <h3 class="sh">Big goal</h3>
-      <p class="hint">Dreaming bigger, like a state cut or a time a few seasons away? Type it in to see roughly when it could happen and the steps along the way.</p>
-      <div class="row2"><div class="field"><label for="e-dream">Dream time</label><input id="e-dream" inputmode="decimal" autocomplete="off" placeholder="e.g. 25.00"></div><div class="field" style="align-self:end"><button class="btn" type="button" id="e-dgo">Map it</button></div></div>
-      <div id="e-dout" hidden><p id="e-dsum"></p><table class="cuts steps"><tbody id="e-dtab"></tbody></table><button class="btn edit-only" type="button" id="e-dgoal" style="margin-top:12px">Make the first step my goal</button></div>
     </div>
 
     </div>
@@ -183,13 +168,15 @@ __GBEAST__
 
   <!-- GOALS -->
   <section class="view" id="v-goals" aria-labelledby="h-goals" hidden>
-    <h2 id="h-goals" class="vh">Goals</h2>
+    <h2 id="h-goals" class="vh">Your goals</h2>
+    <p class="bridge">Your goal is the shark. Catch it and you're the GOAT.</p>
     <div id="g-list"></div>
     <button class="btn pri edit-only" type="button" id="g-open">Set season goals</button>
     <div class="panel edit-only" id="g-season" hidden>
       <h3 class="sh" id="g-season-h" tabindex="-1">Set your season goals</h3>
+      <p class="bridge">Your goal is the shark. Catch it and you're the GOAT.</p>
       <p class="hint">Each event starts with the closest cut faster than your best. Change any of them, untick the ones to skip, then save them all at once.</p>
-      <div class="field"><span class="legend">By when?</span><div class="chips" id="g-dates"></div><input id="g-by" type="date" aria-label="Goal date"></div>
+      <div class="field"><span class="legend">Goal date</span><div class="chips" id="g-dates"></div><input id="g-by" type="date" aria-label="Goal date"></div>
       <div id="g-rows"></div>
       <div class="bkbtns"><button class="btn pri" type="button" id="g-save">Save all</button><button class="btn" type="button" id="g-cancel">Cancel</button></div>
     </div>
@@ -349,6 +336,38 @@ __GBEAST__
       <button class="btn bad" type="button" id="ed-del" style="margin-top:14px">Delete this race</button>
     </form>
   </dialog>
+  <!-- pick a shark: "Make USA A (51.99) your 100 Free goal?" (GOAL-10) -->
+  <dialog id="gs" aria-labelledby="gs-h">
+    <form id="gs-f" method="dialog" novalidate>
+      <h3 id="gs-h" class="gs-h" tabindex="-1"></h3>
+      <p class="hint" id="gs-sub"></p>
+      <div id="e-own" hidden>
+        <div class="field"><label for="e-gtime">Your own time</label><input id="e-gtime" inputmode="decimal" autocomplete="off" placeholder="e.g. 1:02.50"></div>
+        <div class="field"><span class="legend">Suggested times</span><div class="picks" id="e-picks"></div></div>
+      </div>
+      <div class="field"><span class="legend">Goal date <span class="opt">(optional)</span></span><div class="chips" id="e-dates"></div><input id="e-by" type="date" aria-label="Goal date"></div>
+      <div class="field" id="gs-rate"><span class="legend">How hard?</span><p id="e-grate" class="grate"></p></div>
+      <details class="moreopt" id="e-more"><summary>More options: focus and beast</summary>
+        <div class="field"><span class="legend">One thing to focus on <span class="opt">(optional)</span></span><div class="chips" id="e-focus"></div></div>
+__GBEAST__
+      </details>
+      <p class="err" id="e-gs" role="alert"></p>
+      <div class="edbtns"><button class="btn pri" type="button" id="e-gsave">Chase it</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+    </form>
+  </dialog>
+
+  <!-- add cuts from a club or state, from the ladder (GOAL-16); same reader as setup (csParse) -->
+  <dialog id="acut" aria-labelledby="acut-h">
+    <form id="acut-f" method="dialog" novalidate>
+      <h3 id="acut-h" class="sh" tabindex="-1" style="outline:none">Cuts from a club or state</h3>
+      <p class="hint">Paste a cut list from a website, PDF or spreadsheet. The set shows on every event's ladder. Change or delete it in More → Edit setup.</p>
+      <div class="field"><label for="ac-name">Name</label><input id="ac-name" maxlength="40" autocomplete="off" placeholder="e.g. Club champs cuts"></div>
+      <div class="field"><label for="ac-paste">Paste the times</label><textarea id="ac-paste" rows="6" spellcheck="false" placeholder="One event per line works best:&#10;50 Free 23.19&#10;100 Back 58.49"></textarea></div>
+      <p class="cs-msg" id="ac-msg" aria-live="polite"></p><p class="err" id="e-ac" role="alert"></p>
+      <div class="edbtns"><button class="btn pri" type="button" id="ac-save">Save cuts</button><button class="btn" value="cancel" formnovalidate>Cancel</button></div>
+    </form>
+  </dialog>
+
   <dialog id="mted" aria-labelledby="mted-h">
     <form id="mted-f" method="dialog" novalidate>
       <h3 id="mted-h" class="sh" tabindex="-1" style="outline:none">Edit meet</h3>
