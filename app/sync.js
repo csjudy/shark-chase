@@ -15,12 +15,13 @@ function stamp(before){const now=Date.now();S.tomb=S.tomb||{};
       x.fu=x.fu||{};if(!old)x.c=x.c||now;if(old){const o=JSON.parse(old),n=body(x);new Set([...Object.keys(o),...Object.keys(n)]).forEach(k=>{if(JSON.stringify(o[k])!==JSON.stringify(n[k]))x.fu[k]=now})}
       x.u=now;x.dev=DEV.id;delete S.tomb[x.id]});
     b.forEach((_,id)=>{if(!seen.has(id))S.tomb[id]=now})})}
-function payload(){return{kind:'sharkchase',v:2,from:{id:DEV.id,name:DEV.name||'the other phone'},sent:Date.now(),profile:S.profile,rows:S.rows,goals:S.goals||[],schedule:S.schedule||[],dismissed:S.dismissed||[],tomb:S.tomb||{}}}
+function payload(){return{kind:'sharkchase',v:FORMAT,ver:VER,from:{id:DEV.id,name:DEV.name||'the other phone'},sent:Date.now(),profile:S.profile,rows:S.rows,goals:S.goals||[],schedule:S.schedule||[],dismissed:S.dismissed||[],tomb:S.tomb||{}}}
 const label=(c,x)=>c==='rows'?`${x.event} at ${x.meet}`:c==='goals'?`${x.event} goal`:`${x.meet} meet`;
 
 function mergeIn(inc){
   if(Array.isArray(inc))inc={rows:inc};
   if(!inc||typeof inc!=='object'||![...COLS].some(c=>Array.isArray(inc[c])))throw new Error('not a sync file');
+  if(Number(inc.v)>FORMAT)throw new Error('newer');   // REL-18: saved by a newer Shark Chase in a format this copy can't read
   const from=inc.from||{},peer=(from.id&&DEV.peers[from.id])||{},since=peer.got||0,mergedAt=peer.mergedAt||0;
   const res={rows:{add:0,upd:0,del:0},goals:{add:0,upd:0,del:0},schedule:{add:0,upd:0,del:0},skip:0,conf:[],profile:false},itomb=inc.tomb||{};
   S.tomb=S.tomb||{};const before=D();
@@ -43,13 +44,15 @@ function mergeIn(inc){
   (S.goals||[]).forEach(g=>{if(byEv.get(g.event)!==g)S.tomb[g.id]=Date.now()});S.goals=[...byEv.values()];
   S.dismissed=[...new Set([...(S.dismissed||[]),...(Array.isArray(inc.dismissed)?inc.dismissed:[])])];
   if(inc.profile&&inc.profile.name&&(inc.profile.u||0)>(S.profile.u||0)){S.profile=inc.profile;res.profile=true}
-  if(from.id&&from.id!==DEV.id){DEV.peers[from.id]={name:from.name||'Another phone',got:inc.sent||Date.now(),mergedAt:Date.now()};saveDev()}
+  if(from.id&&from.id!==DEV.id){DEV.peers[from.id]={name:from.name||'Another phone',got:inc.sent||Date.now(),mergedAt:Date.now(),ver:inc.ver||0};saveDev()}
+  if(isNewer(inc.ver))res.newer=inc.ver;
   persist();if($('m-who'))$('m-who').textContent=`${P().name} · ${agNow()}`;renderAll();return res}
 
 function describe(res,from){const p=[],n=(k,w)=>k?`${k} ${w}${k>1?'s':''}`:'',bits=c=>[n(res[c].add,'new '+({rows:'race',goals:'goal',schedule:'meet'})[c]),n(res[c].upd,({rows:'race',goals:'goal',schedule:'meet'})[c]+' update'),n(res[c].del,({rows:'race',goals:'goal',schedule:'meet'})[c]+' removal')].filter(Boolean);
   COLS.forEach(c=>p.push(...bits(c)));if(res.profile)p.push('updated swimmer settings');
   let s=p.length?`From ${from}: ${p.join(', ')}.`:from==='the file'?'Nothing new in that file. Everything in it is already here.':`Nothing new from ${from}. Both phones match.`;
   if(res.skip)s+=` Skipped ${res.skip} already here.`;
+  if(res.newer)s+=` ${from} has a newer Shark Chase (Version ${res.newer}). Open the app online to update.`;   // REL-18
   const conf=[...new Map(res.conf.map(q=>[q.x.id,q])).values()];
   if(conf.length)s+=` Changed on both phones, so the newer change was kept: `+conf.slice(0,4).map(q=>`${label(q.c,q.x)} (kept ${q.k==='time'?q.x.time:q.k==='note'?'the note':q.k} from ${q.from})`).join('; ')+(conf.length>4?`; and ${conf.length-4} more`:'')+'.';
   return s}
@@ -74,12 +77,12 @@ $('s-copy').addEventListener('click',async()=>{$('e-sync').textContent='';const 
   markSent();renderAll();try{await navigator.clipboard.writeText(code);$('s-codeout').hidden=true;toast('Copied. Paste it in a message to the other phone.')}
   catch(e){$('s-codeout').hidden=false;$('s-codeout').value=code;$('s-codeout').focus();$('s-codeout').select();toast('Copy the highlighted text and send it to the other phone.')}});
 $('s-file').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';$('e-sync').textContent='';if(!f)return;
-  try{handleIncoming(JSON.parse(await f.text()))}catch(x){$('e-sync').textContent='That file isn\'t a Shark Chase changes file or backup.'}});
+  try{handleIncoming(JSON.parse(await f.text()))}catch(x){$('e-sync').textContent=x&&x.message==='newer'?NEWER_MSG:'That file isn\'t a Shark Chase changes file or backup.'}});
 $('s-merge').addEventListener('click',async()=>{$('e-sync').textContent='';const t=$('s-paste').value;if(!t.trim()){$('e-sync').textContent='Paste the text from the other phone first.';return}
-  try{handleIncoming(await fromCode(t));$('s-paste').value=''}catch(x){$('e-sync').textContent=x&&x.message==='old browser'?'This phone\'s browser is too old to read that text. Send the file instead.':'That text isn\'t a Shark Chase code. Copy the whole thing, starting with SHARKCHASE.'}});
+  try{handleIncoming(await fromCode(t));$('s-paste').value=''}catch(x){$('e-sync').textContent=x&&x.message==='newer'?NEWER_MSG:x&&x.message==='old browser'?'This phone\'s browser is too old to read that text. Send the file instead.':'That text isn\'t a Shark Chase code. Copy the whole thing, starting with SHARKCHASE.'}});
 // the old "Load races from a backup" now merges the same way
 $('m-import').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';$('e-import').textContent='';if(!f)return;
-  try{const r=handleIncoming(JSON.parse(await f.text()));$('e-import').textContent=''}catch(x){$('e-import').textContent='That file isn\'t a Shark Chase backup or race list.'}},true);
+  try{const r=handleIncoming(JSON.parse(await f.text()));$('e-import').textContent=''}catch(x){$('e-import').textContent=x&&x.message==='newer'?NEWER_MSG:'That file isn\'t a Shark Chase backup or race list.'}},true);
 
 // ----- "N new swims aren't on the other phone yet" -----
 function markSent(){DEV.sentAt=Date.now();DEV.syncSnooze=0;saveDev();syncDot()}
@@ -96,7 +99,8 @@ function applyAccess(){document.body.dataset.access=DEV.access;
   document.querySelectorAll('input[name=acc]').forEach(r=>r.checked=r.value===DEV.access);
   if($('d-name')&&document.activeElement!==$('d-name'))$('d-name').value=DEV.name||'';
   const ps=Object.values(DEV.peers).sort((a,b)=>b.mergedAt-a.mergedAt);
-  if($('d-peers'))$('d-peers').textContent=ps.length?ps.slice(0,3).map(p=>{const d=new Date(p.mergedAt);return`Last loaded from ${p.name}: ${MN[d.getMonth()]} ${d.getDate()}, ${d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`}).join(' · '):'Not synced with another phone yet.'}
+  if($('d-peers'))$('d-peers').textContent=ps.length?ps.slice(0,3).map(p=>{const d=new Date(p.mergedAt);return`Last loaded from ${p.name}: ${MN[d.getMonth()]} ${d.getDate()}, ${d.toLocaleTimeString([],{hour:'numeric',minute:'2-digit'})}`}).join(' · '):'Not synced with another phone yet.';
+  syncVer()}
 document.addEventListener('change',e=>{if(e.target.name!=='acc')return;const v=e.target.value;if(v===DEV.access)return;
   DEV.access=v;DEV.pin='';saveDev();applyAccess();renderAll();toast(v==='full'?'This phone can change everything.':`This phone is now set to ${ACC[v].toLowerCase()}.`)});
 $('d-name').addEventListener('change',()=>{DEV.name=$('d-name').value.trim().slice(0,24);saveDev();applyAccess()});
