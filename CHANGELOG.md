@@ -22,7 +22,15 @@ The PR check fails without an entry for the PR's number (REL-15). Put the entry 
 on top of anything that merged meanwhile and set the date to the merge day.
 
 ## 30 · 2026-12-05 · silent
-- Decisions only (no app change): the shark is the goal. Shark ladder on the event page, optional goal date, saved dreams, "goal" for planning and "shark" for the chase, sharks named by event (GOAL-07–18, LOOK-08–09, HOME-22–23, SETUP-06). Built in a follow-up PR.
+- Decisions only (no app change): the shark is the goal. Shark ladder on the event page, optional goal date, saved dreams, "goal" for planning and "shark" for the chase, sharks named by event (GOAL-07–18, LOOK-08–09, HOME-23–24, SETUP-06). Built in a follow-up PR.
+## 29 · 2026-12-05 · normal
+- App: Add a meet or your team calendar from the big yellow button at the top of Meets.
+- App: Print your meet sheet from its new card, right under it.
+- Meets tab rework (MEETS-03–05): short intro (one line once there are meets), "+ Add meet" opens the form in place with One meet / Team calendar tabs, meet sheet card (dashed placeholder until there's a meet and a race), then "Upcoming meets" heading the list.
+
+## 28 · 2026-12-05 · normal
+- App: The big message on Home now tells you which events the shark is sweating in.
+- Hero names the sweating events, else the beast-mode events (HOME-22, replaces HOME-14).
 
 ## 22 · 2026-12-05 · big
 Title: A whole new Home!

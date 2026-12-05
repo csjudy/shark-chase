@@ -125,16 +125,16 @@ replaced IDs.
 | HOME-09 | The birthday notice (HOME-07) shows within 120 days of moving up an age group. | Enough time to chase the old cuts. | `renderHome()`, `#home-bday` | — | live | 2026-12-05 (recorded) |
 | HOME-10 | "How did <meet> go?" only shows on phones with Everything access. | Only those phones can add times. | `meetDue()` | `workflow.py` | live | 2026-12-05 (recorded) |
 | HOME-12 | Home opens on the Shark chase view (all lanes). It is the first of three view buttons: Shark chase, Cards, Strengths. The choice isn't saved. | The chase is the heart of the app. | `#home-seg` | `beast_training.py`, `strengths_backup.py`, `lane_colors.py` | live | 2026-12-05 · #22 |
-| HOME-13 | No greeting line or stat pills ("11 events", "62 swims", …) at the top of Home; the hero (HOME-14) does that job. | CJ: the pills didn't add much. | `renderHome()` | `home_hero.py` | live | 2026-12-05 · #22 |
-| HOME-14 | Home starts with a hero: a full-width band (a rounded card on a computer) with the beast, shark or GOAT art and one motivating message at a time, changing every 5 seconds; a tap shows the next. Messages: GOAT events, beast mode count ("It's sweating."), last meet's biggest drop, the season's drop, days to the next meet, "Keep it up, <name>". Home opens on the first slide. With reduced motion it doesn't change on its own (decided while building). | Motivating and the first thing the swimmer sees. Mockups: "Shark Chase Home header options" canvas. | `heroLines()`, `renderHero()`, `#home-hero` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-13 | No greeting line or stat pills ("11 events", "62 swims", …) at the top of Home; the hero (HOME-22) does that job. | CJ: the pills didn't add much. | `renderHome()` | `home_hero.py` | live | 2026-12-05 · #22 |
 | HOME-15 | For 2 days after a scheduled meet with no times yet, a "How did <meet> go?" panel with "Add my <meet> times" takes the hero's place, then the hero comes back. It goes as soon as times from that meet are in. "Not this one" is remembered per meet. | Prompts adding times while the meet is fresh, without nagging for a week. | `meetDue()`, `meetNotice()`, `#home-meet`, `dismissed` (`meet:<id>`) | `workflow.py` | live | 2026-12-05 · #22 |
 | HOME-16 | New GOATs and new bests are slides in the hero, first, in the same 5-second cadence: one slide for new GOATs ("New GOAT!", or "Rare air." for two or more; "See the GOAT ›" opens the celebration, then the slide goes), then one per event with a new best in the last 7 days, newest first ("See your swim ›"). Gold edge, rays, a tilted sticker, star dots. The regular GOAT and "last meet" messages skip what an alert already says (decided while building). | Celebrations belong in the hero, not stacked below it as a separate banner. | `heroAlerts()`, `#hero-act` | `home_hero.py`, `goat_celebration.py` | live | 2026-12-05 · #22 |
 | HOME-17 | The hero minimizes (˄) to a one-line bar that keeps showing the message and opens it again; remembered per phone. While a new GOAT is unopened or a new best hasn't been shown, the bar turns gold with "See it ›" and opens the hero on that slide. | The hero takes a lot of room; alerts still get seen. | `#hero-min`, `#hero-bar`, `DEV.heroMin`, `DEV.pbSeen` | `home_hero.py` | live | 2026-12-05 · #22 |
 | HOME-19 | Favorite events: a star on each catch card and on the event page. Favorites sync with the swimmer's profile (the whole profile syncs newest-wins). | Both phones see the same favorites. | `profile.favs`, `toggleFav()`, `#e-fav` | `home_hero.py` | live | 2026-12-05 · #22 |
 | HOME-20 | An All / ★ Favorites switch above the catches, per phone, starting on All, filters the catches, the shark chase lanes and Cards, with "Showing your N favorites. Show all events". Strengths always shows every event. | Focus on the events that matter this season. | `DEV.favOnly`, `favNote()` | `home_hero.py` | live | 2026-12-05 · #22 |
 | HOME-21 | Home shows one notice at a time, most important first: What's new (REL-07), unsent swims, backup, things to check, birthday. New GOATs and the meet prompt live in the hero (HOME-15, HOME-16). | One thing to do, not a wall of alerts. | `NOTICES`, `oneNotice()` | `workflow.py`, `release_notes.py` | live | 2026-12-05 · #22 |
-| HOME-22 | "Your next catches": a swipeable card per event swum in the last year whose shark isn't caught, closest by % first ("Chasing the 100 Free shark · USA BB 53.79", time to catch it, the next meet, then the goal date and progress bar with a gear, or "Pick your shark" for a default shark), plus a card for a GOAT event whose default shark is caught: "You caught the 50 Fly shark. Pick your next one." Stars and buttons hide on view-only phones. | A fast swimmer shouldn't sit at GOAT on the default with nothing to chase. | — | — | to build | 2026-12-05 |
-| HOME-23 | A Goals line links to the Goals view: "Goals · 4 set · 3 on the default", or "Set your season goals" when none are set. | LOOK-08 wording. | — | — | to build | 2026-12-05 |
+| HOME-22 | Home starts with a hero: a full-width band (a rounded card on a computer) with the beast, shark or GOAT art and one motivating message at a time, changing every 5 seconds; a tap shows the next. Messages: GOAT events, the events where the shark is sweating, by name ("The shark is sweating in your 100 Free"; CHASE nerves level 2+, closest first; 3 or more show a count and list them), else the beast-mode events by name, last meet's biggest drop, the season's drop, days to the next meet, "Keep it up, <name>". Home opens on the first slide. With reduced motion it doesn't change on its own (decided while building). | Motivating and the first thing the swimmer sees. Mockups: "Shark Chase Home header options" canvas. | `heroLines()`, `renderHero()`, `#home-hero` | `home_hero.py` | live | 2026-12-05 · #28 |
+| HOME-23 | "Your next catches": a swipeable card per event swum in the last year whose shark isn't caught, closest by % first ("Chasing the 100 Free shark · USA BB 53.79", time to catch it, the next meet, then the goal date and progress bar with a gear, or "Pick your shark" for a default shark), plus a card for a GOAT event whose default shark is caught: "You caught the 50 Fly shark. Pick your next one." Stars and buttons hide on view-only phones. | A fast swimmer shouldn't sit at GOAT on the default with nothing to chase. | — | — | to build | 2026-12-05 |
+| HOME-24 | A Goals line links to the Goals view: "Goals · 4 set · 3 on the default", or "Set your season goals" when none are set. | LOOK-08 wording. | — | — | to build | 2026-12-05 |
 
 ## ADD · Adding times
 
@@ -202,6 +202,9 @@ replaced IDs.
 |---|---|---|---|---|---|---|
 | MEETS-01 | The Meets tab keeps the schedule: date, start time, meet, type, where, home or away, link. | — | `S.schedule` | `edit_meet.py` | live | 2026-12-03 · #1 |
 | MEETS-02 | Meets can be edited after they're added; text that wasn't touched (date ranges, odd start times) is kept as typed. No editing on "Goals and notes" or "View only" phones. | — | Meets tab | `edit_meet.py` | live | 2026-12-03 · #3 |
+| MEETS-03 | The Meets tab goes, top to bottom: a short intro, a big yellow "+ Add meet", the meet sheet card, then "Upcoming meets" heading the list. Add meet opens the form in place (no pop-up) with One meet / Team calendar tabs and Close; adding a meet or importing a calendar closes it. No Add meet on "Goals and notes" or "View only" phones. | Adding meets is the main job here; the heading belongs with the list it names. Replaces the form that sat open at the bottom. | `#mt-open`, `#mt-form`, `mtForm()` | `meets_tab.py` | live | 2026-12-05 · #29 |
+| MEETS-04 | The meet sheet is a blue card with a page drawing and a yellow "Print meet sheet". With no meets, or meets but no races yet, it shows as a dashed placeholder without Print that says what the sheet is and that it'll be ready once a meet (or races) are added. | Families learn the sheet exists before they can print it. | `#mt-sheet` (`.wait`), `renderMeets()` | `meets_tab.py` | live | 2026-12-05 · #29 |
+| MEETS-05 | The intro explains why meets matter (goal dates, one-tap picks when adding times, the Home reminder, the meet sheet) while there are no meets; once there are, it shrinks to one line: "Your meets set goal dates and fill your meet sheet." | New families need the why; returning ones need the list. | `MT_INTRO`, `MT_LINE` | `meets_tab.py` | live | 2026-12-05 · #29 |
 
 ## MORE · More
 
@@ -287,12 +290,13 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 | GOAL-03 | The goal planner starts at the closest faster cut. Focus and beast are under "More options". | GOAL-10 | 2026-12-05 |
 | GOAL-04 | "Pick your shark" shows one shark card and a "Change shark" dropdown grouped USA Swimming / High school / Your cuts / Custom ("My own time…"). | GOAL-09 | 2026-12-05 |
 | GOAL-06 | The Goals view lists every goal with time left to cut and days left. "Set season goals" puts every event on one screen with the closest faster cut, one date (a championship meet from the schedule by default), and Save all. | GOAL-18 | 2026-12-05 |
-| HOME-06 | A Goals line links to the Goals view: "N set · N events without one", or "Set your season goals" when there are none. | HOME-23 | 2026-12-05 |
-| HOME-18 | "Your next catches": a swipeable card per shark not caught yet (swum in the last year), closest by % first: time to catch it, the next meet, then the goal with a progress bar and a gear to edit it, or "Plan my <event>" (opens the goal planner) when there is no goal. GOAT events get no card. Stars and buttons hide on view-only phones. | HOME-22 | 2026-12-05 |
+| HOME-06 | A Goals line links to the Goals view: "N set · N events without one", or "Set your season goals" when there are none. | HOME-24 | 2026-12-05 |
+| HOME-18 | "Your next catches": a swipeable card per shark not caught yet (swum in the last year), closest by % first: time to catch it, the next meet, then the goal with a progress bar and a gear to edit it, or "Plan my <event>" (opens the goal planner) when there is no goal. GOAT events get no card. Stars and buttons hide on view-only phones. | HOME-23 | 2026-12-05 |
 | SETUP-03 | Setup has "Default shark" and "+ Add cuts from another state or club". | SETUP-06 | 2026-12-05 |
 | HOME-01 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", unsent swims, backup, things to check, birthday. | HOME-21 | 2026-12-05 |
 | HOME-02 | "How did <meet> go?" shows for a scheduled meet in the last week with no times yet. Hiding it ("Not this one") is remembered per meet. | HOME-15 | 2026-12-05 |
 | HOME-05 | Home switches between Cards, Shark chase (all lanes) and Strengths. | HOME-12 | 2026-12-05 |
+| HOME-14 | Home starts with a hero (art and one rotating message); messages included the beast mode count ("Beast mode in N events. It's sweating."). | HOME-22 | 2026-12-05 |
 | HOME-11 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", What's new (REL-07), unsent swims, backup, things to check, birthday. | HOME-21 | 2026-12-05 |
 | GOAT-03 | Home shows a "New GOAT!" banner once per beaten shark on each phone; beating a faster shark later counts again. | GOAT-08 | 2026-12-05 |
 | REL-08 | The What's new card comes after "New GOAT!" and "How did <meet> go?" and before unsent swims, backup, things to check and birthday (HOME-11). | REL-20 | 2026-12-05 |
@@ -301,21 +305,32 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 
 ### 2026-12-05 · Goals and sharks
 - PR: https://github.com/csjudy/shark-chase/pull/30
-- Added: GOAL-07–GOAL-18, LOOK-08, LOOK-09, HOME-22, HOME-23, SETUP-06 (all to build)
+- Added: GOAL-07–GOAL-18, LOOK-08, LOOK-09, HOME-23, HOME-24, SETUP-06 (all to build)
 - Changed: GOAL-01 → GOAL-11 (goal date optional, dream added), GOAL-03 → GOAL-10 (the sheet starts on the closest faster
   cut), GOAL-04 → GOAL-09 (shark ladder instead of one card and a dropdown), GOAL-06 → GOAL-18 (optional date, GOAT not
-  "Goal hit!"), HOME-06 → HOME-23, HOME-18 → HOME-22 (caught default sharks get a card), SETUP-03 → SETUP-06 ("Default goal")
+  "Goal hit!"), HOME-06 → HOME-24, HOME-18 → HOME-23 (caught default sharks get a card), SETUP-03 → SETUP-06 ("Default goal")
 - Kept: GOAL-02 (USA sharks follow the age group), GOAL-05 (beaten cuts ticked), CHASE-05 (default shark from setup)
-- Decided while building, for CJ to confirm (in the build PR): a caught picked shark also gets the HOME-22 card; the
+- Renumbered HOME-22, HOME-23 → HOME-23, HOME-24 after #28 merged (it took HOME-22).
+- Decided while building, for CJ to confirm (in the build PR): a caught picked shark also gets the HOME-23 card; the
   GOAL-15 age-group line shows for 30 days; the ladder shows on view-only phones but can't be tapped; older app copies
   handle a goal with no date
+### 2026-12-05 · Meets tab: Add meet up top, meet sheet card
+- PR: https://github.com/csjudy/shark-chase/pull/29 (mockups on the "Meets tab: Add meet + meet sheet options" design canvas)
+- Added: MEETS-03–05
+- Decided while building, for CJ to confirm: with meets but no races the sheet card waits too ("Add some races…");
+  only past meets shows "No upcoming meets" with the Show past meets switch, and the heading reads "All meets" when it's on
+
+### 2026-12-05 · Hero names the sweating events
+- PR: https://github.com/csjudy/shark-chase/pull/28
+- Changed: HOME-14 → HOME-22 (CJ: say which events the shark is sweating you on)
+- Decided while building, for CJ to confirm: with none sweating, the beast-mode events are named instead; 3 or more show "N events" with the list underneath
 
 ### 2026-12-05 · Home rework: hero, next catches, favorites
 - PR: https://github.com/csjudy/shark-chase/pull/22 (mockups on the "Shark Chase Home header options" design canvas)
 - Added: HOME-12–21, GOAT-08, REL-20
 - Changed: HOME-05 → HOME-12 (Shark chase first and default), HOME-02 → HOME-15 (2 days, in the hero's place),
   HOME-11 → HOME-21 and REL-08 → REL-20 (GOATs and the meet prompt left the notice list), GOAT-03 → GOAT-08 (banner → hero slide)
-- Decided while building, for CJ to confirm: reduced motion stops the hero changing on its own (HOME-14); the regular GOAT
+- Decided while building, for CJ to confirm: reduced motion stops the hero changing on its own (HOME-22); the regular GOAT
   and "last meet" messages skip what an alert says (HOME-16); a star on the event page too (HOME-19)
 
 ### 2026-12-05 · Versions and release notes
