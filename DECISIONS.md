@@ -59,6 +59,8 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 | CHASE-07 | New bests that don't catch the shark still celebrate, with the same beast and no new characters. Still more than the beast % behind → in training (Grizzly curls a dumbbell, Orca jumps a hurdle, a meter shows how far to beast mode). Crossing into the beast % → beast mode unlocked. | Every drop deserves a moment, not only cuts. | `resHero()`, `toBeast()` | `beast_training.py` | live | 2026-12-04 · #12 |
 | CHASE-08 | Already in beast mode → the hunt: within the beast % the shark glances back, within a third of it the shark sweats, within a sixth it panics with the beast's shadow behind it (GULP!). | — | `nerves()` | `beast_training.py` | live | 2026-12-04 · #12 |
 | CHASE-09 | Beating the shark shows the GOAT screen, not a beast hero. When a results screen has several stages, it shows the strongest: unlocked, then hunt, then training. | — | `showResults()` | `beast_training.py` | live | 2026-12-04 · #12 |
+| CHASE-10 | The beast % can be set from 2% to 5% per event. | — | beast % select in `avatars/avatars.html` | `per_event_beast.py` | live | 2026-12-05 (recorded) |
+| CHASE-11 | Swimmers 19 and older use the 17-18 USA times. | Oldest USA age group. | `agFor()` | — | live | 2026-12-05 (recorded) |
 
 ## CUTS · Time standards
 
@@ -107,6 +109,7 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 | NAV-01 | Tabs: Home, Add, Results, Meets, More. The Results tab keeps the route `#races`. | Add stays its own tab: it's the most-used action after every meet. | `.tabbar` in `main.html` | `layout_audit.py` | live | 2026-12-04 · #16 |
 | NAV-02 | The phone header (app bar, setup bar) is flat, with no drop shadow. | — | `main.css` | — | live | 2026-12-04 · #16 |
 | NAV-03 | On iPhone the status-bar area is the header blue, from the page background; the Home Screen app doesn't use the translucent status bar style. | iOS 26 tints from the page and blurs translucent bars. | `index_src.html`, `main.css` | — | live | 2026-12-05 · #19 |
+| NAV-04 | In the iPhone Home Screen app, the app bar and setup bar keep their blue but add about 20px above the title, so the title clears the strip iOS 26 blurs under the status bar. Safari is unchanged. | iOS 26 blurs that strip even over a solid bar. | `html.ios-app` in `main.css` (set from `navigator.standalone` in main.js) | `ios_app_header.py` | live | 2026-12-05 · #21 |
 
 ## HOME · Home
 
@@ -119,6 +122,9 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 | HOME-05 | Home switches between Cards, Shark chase (all lanes) and Strengths. | — | `#home-seg` | `strengths_backup.py`, `lane_colors.py` | live | 2026-12-03 · #1 |
 | HOME-06 | A Goals line links to the Goals view: "N set · N events without one", or "Set your season goals" when there are none. | — | `#home-goals` | `workflow.py` | live | 2026-12-04 · #11 |
 | HOME-07 | A notice warns before a birthday that moves the swimmer up an age group: the shark gets faster then. | Avoids a surprise when cuts change (CHASE-06). | `#home-bday` | — | live | 2026-12-03 · #1 |
+| HOME-08 | Events not swum in the last 365 days fold under "Older events". | Covers a full season plus summer. | `renderHome()` cutoff | — | live | 2026-12-05 (recorded) |
+| HOME-09 | The birthday notice (HOME-07) shows within 120 days of moving up an age group. | Enough time to chase the old cuts. | `renderHome()`, `#home-bday` | — | live | 2026-12-05 (recorded) |
+| HOME-10 | "How did <meet> go?" only shows on phones with Everything access. | Only those phones can add times. | `meetDue()` | `workflow.py` | live | 2026-12-05 (recorded) |
 
 ## ADD · Adding times
 
@@ -161,6 +167,7 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 | SYNC-02 | Each phone has an access level: Everything, Goals and notes, or View only. No PIN. | Simple; it's family phones. | `DEV.access` | `two_phone_sync.py`, `edit_meet.py` | live | 2026-12-03 · #1 |
 | SYNC-03 | Sync is a pill in the app bar on every screen (in the sidebar on a computer) that opens the Sync screen: send and receive changes, plus "This phone" (name, access level). More keeps a link to it. | Sync happens often enough to be one tap away. | `#ab-sync`, `#sync` | `workflow.py` | live | 2026-12-04 · #13 |
 | SYNC-04 | An orange dot shows while swims added on this phone haven't been sent, and Home reminds: "N new swims aren't on Mom's phone yet". | — | `syncDot()`, `syncNotice()`, `DEV.sentAt` | `workflow.py` | live | 2026-12-04 · #13 |
+| SYNC-05 | The unsent-swims reminder: "Later" hides it for a day, and it never shows on View only phones. | — | `syncNotice()` | `workflow.py` | live | 2026-12-05 (recorded) |
 
 ## SAMPLE · Sample swimmer
 
@@ -184,6 +191,7 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 |---|---|---|---|---|---|---|
 | MORE-01 | Home reminds the family to save a backup file, because everything lives only on the phone. | Data can't be recovered otherwise (TECH-01). | `backupNotice()` | `strengths_backup.py` | live | 2026-12-03 · #1 |
 | MORE-02 | More has install help for adding the app to the Home Screen. | — | `#m-install` | — | live | 2026-12-03 · #1 |
+| MORE-03 | The backup reminder starts at 5 races. It then asks when there's never been a backup, after 30 days with changes, or after 25 changes. "Remind me next week" snoozes it. | — | `backupNotice()` | `strengths_backup.py` | live | 2026-12-05 (recorded) |
 
 ## DESK · Computer layout
 
@@ -218,19 +226,11 @@ built it. Test: the browser test in `tests/` that covers the area (`—` if none
 
 ## Open questions
 
-Found in the code but never clearly decided. Each needs CJ to keep it, change it, or say "doesn't matter";
-kept ones become rows.
+Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as built on 2026-12-05.
 
 | ID | Question | Raised |
 |---|---|---|
-| Q-01 | Home folds events not swum in the last 365 days under "Older events". Keep one year? | 2026-12-05 |
 | Q-02 | Home event cards follow the standard event order (stroke and distance), not how close each is to the shark. Keep? (To be settled in the Home session.) | 2026-12-05 |
-| Q-03 | The birthday notice shows within 120 days of moving up an age group. Keep 120 days? | 2026-12-05 |
-| Q-04 | Backup reminder: starts at 5 races; then asks when there's never been a backup, after 30 days with changes, or after 25 changes; "Remind me next week" snoozes it. Keep? | 2026-12-05 |
-| Q-05 | Unsent-swims reminder: "Later" hides it for one day, and it never shows on View only phones. Keep? | 2026-12-05 |
-| Q-06 | "How did <meet> go?" only shows on phones with Everything access. Keep? | 2026-12-05 |
-| Q-07 | Beast % can be set from 2% to 5% per event. Keep that range? | 2026-12-05 |
-| Q-08 | Swimmers 19 and older use the 17-18 USA times. Keep? | 2026-12-05 |
 
 ## Replaced
 
@@ -247,4 +247,6 @@ kept ones become rows.
   HOME-01–07, ADD-01–05, GOAL-01–06, GOAT-01–07, SYNC-01–04, SAMPLE-01–04, MEETS-01–02, MORE-01–02,
   DESK-01–03, LOOK-01–07
 - Parked: LATER-01–06
-- Open: Q-01–08 (found in code, for CJ to confirm)
+- Open: Q-01–08 (found in code, for CJ to confirm). CJ kept Q-01 and Q-03–08 as built → HOME-08, HOME-09,
+  MORE-03, SYNC-05, HOME-10, CHASE-10, CHASE-11. Q-02 (Home card order) stays open for the Home session.
+- Added NAV-04 for the iOS 26 header fix that merged meanwhile (#21).
