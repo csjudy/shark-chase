@@ -28,7 +28,11 @@
 --gold:light-dark(#a87400,#f2c14e);--goldbg:light-dark(#fff3d1,#3a2f0a);--card:light-dark(#f2f7fb,#0b2236);--ok:light-dark(#1d7a46,#6fd39b);--err:light-dark(#b3261e,#ff8a80)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip}
+/* Safari on iOS 26 ignores theme-color and colors the status-bar area from the html/body background, so both are the
+   header blue (else the top fades to white over the header); the setup (#app) and app (#main) screens carry the white page */
+html{background:var(--deep)}
+#app,#main{background:var(--bg);min-height:100vh;min-height:100lvh}
+body{margin:0;background:var(--deep);color:var(--ink);font:16px/1.55 Barlow,system-ui,-apple-system,sans-serif;overflow-x:clip}
 /* ---------- pool scene ---------- */
 .scene{position:relative;height:clamp(300px,52vh,460px);overflow:hidden;color:#fff;
   background:radial-gradient(120% 90% at 30% 20%,#2f86c9 0,#1468ad 45%,#0a4f8f 100%);padding-top:env(safe-area-inset-top)}
