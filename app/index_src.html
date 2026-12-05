@@ -347,16 +347,17 @@ $('setup').addEventListener('submit',e=>{e.preventDefault();
   if(!save(s))err('e-restore','This browser is blocking storage, so the setup could not be saved. Try turning off private browsing.');
   afterSetup(s)});
 // a backup, or a sync file / text from the other phone: both carry the profile and everything else
-function restoreFrom(s){if(!s||!s.profile||!s.profile.name||!/^\d{4}-\d{2}$/.test(s.profile.birth||''))throw new Error();
+function restoreFrom(s){if(s&&Number(s.v)>FORMAT)throw new Error('newer');   // REL-18
+    if(!s||!s.profile||!s.profile.name||!/^\d{4}-\d{2}$/.test(s.profile.birth||''))throw new Error();
     s.rows=Array.isArray(s.rows)?s.rows:[];s.goals=Array.isArray(s.goals)?s.goals:[];s.schedule=Array.isArray(s.schedule)?s.schedule:[];s.tomb=s.tomb||{};
-    if(s.from&&s.from.id&&typeof DEV!=='undefined'&&s.from.id!==DEV.id){DEV.peers[s.from.id]={name:s.from.name||'Another phone',got:s.sent||Date.now(),mergedAt:Date.now()};saveDev()}
-    ['kind','from','sent','exported'].forEach(k=>delete s[k]);s.v=1;
+    if(s.from&&s.from.id&&typeof DEV!=='undefined'&&s.from.id!==DEV.id){DEV.peers[s.from.id]={name:s.from.name||'Another phone',got:s.sent||Date.now(),mergedAt:Date.now(),ver:s.ver||0};saveDev()}
+    ['kind','from','sent','exported','ver'].forEach(k=>delete s[k]);s.v=1;
     if(!save(s))throw new Error();fill(s.profile);afterSetup(s)}
 $('f-restore').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;err('e-restore');err('e-join');
   try{restoreFrom(JSON.parse(await f.text()))}
-  catch(x){err($('join-box').open?'e-join':'e-restore','That file isn’t a Shark Chase backup or changes file.')}e.target.value=''});
+  catch(x){err($('join-box').open?'e-join':'e-restore',x&&x.message==='newer'?NEWER_MSG:'That file isn’t a Shark Chase backup or changes file.')}e.target.value=''});
 $('f-joingo').addEventListener('click',async()=>{err('e-join');const t=$('f-joincode').value;if(!t.trim()){err('e-join','Paste the text from the other phone first.');return}
-  try{restoreFrom(await fromCode(t));$('f-joincode').value=''}catch(x){err('e-join','That text isn’t a Shark Chase code. Copy the whole thing, starting with SHARKCHASE.')}});
+  try{restoreFrom(await fromCode(t));$('f-joincode').value=''}catch(x){err('e-join',x&&x.message==='newer'?NEWER_MSG:'That text isn’t a Shark Chase code. Copy the whole thing, starting with SHARKCHASE.')}});
 $('r-edit').addEventListener('click',()=>{const s=load();if(s)fill(s.profile);$('ready').hidden=true;$('setup').hidden=false;$('f-name').focus()});
 __MAIN_JS__
 const s=load();if(s){fill(s.profile);afterSetup(s)}

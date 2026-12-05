@@ -1,0 +1,310 @@
+# Shark Chase decisions
+
+Decision ledger for Shark Chase. Each row is one decision with a permanent ID. Before building, read the
+rows for the area you're touching; cite IDs in plans, commits, tests and code comments ("per GOAL-03").
+Don't undo or change a decision without asking CJ. Any PR that changes behavior a row describes updates
+that row in the same PR. How to build (commands, gotchas, file map, working rules) lives in CLAUDE.md.
+
+IDs are permanent: never renumber or reuse one. A real change gets a new ID and the old row moves to
+Replaced. Status: `live` (built), `to build` (decided, not built), `partly`. Since: date and the PR that
+built it. Test: the browser test in `tests/` that covers the area (`—` if none yet).
+`tests/ledger.py` checks this file on every PR: no duplicate IDs, well-formed rows, and no citations of missing or
+replaced IDs.
+
+## Areas
+
+| Prefix | Area | Covers |
+|---|---|---|
+| TECH | How it's built | no server, data on the phone, single page, hosting, updates, public repo |
+| CHASE | The chase | the shark, beast mode, GOAT, beast %, new-best stages |
+| CUTS | Time standards | USA, NY state and Sectionals cuts, your own cuts |
+| LAUNCH | Launch | the comic launch screen |
+| ONB | Walkthrough | the six-page intro after Get started |
+| SETUP | Setup | first-run setup form |
+| NAV | Navigation | tabs, header, phone status bar |
+| HOME | Home | Home screen, notices, event cards |
+| ADD | Adding times | Add tab, paste, results screen |
+| GOAL | Goals | goal planner, Goals view, season goals |
+| GOAT | GOAT | GOAT art, banner, celebration page |
+| SYNC | Sync | two-phone sync, access levels |
+| SAMPLE | Sample swimmer | Nitro, the sample bar |
+| MEETS | Meets | the meet schedule |
+| MORE | More | backup, replay intro |
+| DESK | Computer layout | 1024px and wider |
+| LOOK | Look and voice | colors, type, art style, copy |
+| REL | Versions and release notes | version numbers, CHANGELOG.md, What's new in the app, updating old copies |
+
+## TECH · How it's built
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| TECH-01 | No server and no accounts. Each phone keeps its own data in localStorage. | Free, private, nothing to run or secure. | `sharkchase.v1` in main.js | `two_phone_sync.py` | live | 2026-12-03 · #1 |
+| TECH-02 | A web app installed from the browser to the Home Screen, hosted on GitHub Pages. An App Store version waits until later (LATER-06). | Free to host, updates instantly, no App Store review. | `.github/workflows/pages.yml` | — | live | 2026-12-03 · #1 |
+| TECH-03 | The app ships as one self-contained `index.html` built from `app/`, with no frameworks and no runtime libraries. `dist/` stays out of git. | Fast, works offline, nothing to update or break. | `build.py` | all (they run against `dist/`) | live | 2026-12-03 · #1 |
+| TECH-04 | The only network use is Google Fonts (Barlow, Barlow Condensed). Everything else is inline. | Works offline; no tracking. | `app/index_src.html` | — | live | 2026-12-03 · #1 |
+| TECH-05 | Merging to `main` deploys to the live site; pull requests run the build and tests without deploying. | Every change is reviewed and tested before kids see it. | `.github/workflows/pages.yml` | — | live | 2026-12-03 · #1 |
+| TECH-06 | `index.html` and `sw.js` always ship together; `sw.js` carries the version hash, so phones fetch the new page the next time the app opens online. | Installed apps otherwise keep an old copy. | `build.py`, `sw.js` | — | live | 2026-12-03 · #1 |
+| TECH-07 | Phones sync by sending a file to each other, never through a server. Items merge field by field using update stamps. | Keeps TECH-01: no server, no accounts. | `sync.js` | `two_phone_sync.py` | live | 2026-12-03 · #1 |
+| TECH-08 | Some state belongs to one phone and is never synced: its name, access level and peers (`sharkchase.device`), which GOATs it has celebrated (`sharkchase.goats`) and which release notes it has seen (`sharkchase.news`). | Each person sees their own celebrations and settings. | `sync.js`, `main.js` | `goat_celebration.py` | live | 2026-12-04 · #9 |
+| TECH-09 | The repo is public, so no real swimmer data, names, schools or meet schedules are ever committed. Tests, fixtures and screenshots use made-up swimmers (Sam, Alex, Nitro). | Privacy of a real kid. | `.gitignore` (`private/`), `tests/fixtures/` | — | live | 2026-12-03 · #1 |
+| TECH-10 | Works for any swimmer, any state, boys or girls, not just the swimmer it was built for. | Friends' families use it too. | — | `sample_swimmer.py` | live | 2026-12-03 · #1 |
+
+## CHASE · The chase
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| CHASE-01 | In every event the swimmer chases the shark, which is their goal for that event. The shark can be a USA Swimming standard (B to AAAA), a Sectionals or state cut, cuts the family pasted in, or the swimmer's own time. | One clear target per event. | `target()`, `sharkTime()` | `shark_goal.py` | live | 2026-12-03 · #1 |
+| CHASE-02 | Each event has one of three states: shark (behind), beast mode (within the beast % of the shark), GOAT (beat the shark). | — | `statusOf()` | `sample_swimmer.py`, `lane_colors.py` | live | 2026-12-03 · #1 |
+| CHASE-03 | The beast % is set per event in the goal planner, default 3%. | Close enough to feel within reach. | `pctFor()`, `avatars/avatars.html` | `per_event_beast.py` | live | 2026-12-03 · #1 |
+| CHASE-04 | The beast is per event: Grizzly for 50s and 100s, Orca for longer events, unless the goal picks one. | Sprint vs distance feel. | `beastFor()`, `defaultBeast()` | `per_event_beast.py` | live | 2026-12-03 · #1 |
+| CHASE-05 | An event with no goal uses the default shark from setup: your own cut set, or the state or Sectionals cut where one exists, else the USA level, else USA B. | — | `target()` | `shark_goal.py` | live | 2026-12-03 · #1 |
+| CHASE-06 | USA standards go by the swimmer's age on the meet day (10 & under, 11-12, 13-14, 15-16, 17-18), so the shark gets faster when they move up an age group. | That's how USA Swimming standards work. | `agFor()`, `ageAt()` | — | live | 2026-12-03 · #1 |
+| CHASE-07 | New bests that don't catch the shark still celebrate, with the same beast and no new characters. Still more than the beast % behind → in training (Grizzly curls a dumbbell, Orca jumps a hurdle, a meter shows how far to beast mode). Crossing into the beast % → beast mode unlocked. | Every drop deserves a moment, not only cuts. | `resHero()`, `toBeast()` | `beast_training.py` | live | 2026-12-04 · #12 |
+| CHASE-08 | Already in beast mode → the hunt: within the beast % the shark glances back, within a third of it the shark sweats, within a sixth it panics with the beast's shadow behind it (GULP!). | — | `nerves()` | `beast_training.py` | live | 2026-12-04 · #12 |
+| CHASE-09 | Beating the shark shows the GOAT screen, not a beast hero. When a results screen has several stages, it shows the strongest: unlocked, then hunt, then training. | — | `showResults()` | `beast_training.py` | live | 2026-12-04 · #12 |
+| CHASE-10 | The beast % can be set from 2% to 5% per event. | — | beast % select in `avatars/avatars.html` | `per_event_beast.py` | live | 2026-12-05 (recorded) |
+| CHASE-11 | Swimmers 19 and older use the 17-18 USA times. | Oldest USA age group. | `agFor()` | — | live | 2026-12-05 (recorded) |
+
+## CUTS · Time standards
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| CUTS-01 | Short course yards (SCY) only. Long course is listed as "coming later" (LATER-02). | Matches high school season. | `profile.course` | — | live | 2026-12-03 · #1 |
+| CUTS-02 | USA Swimming motivational times for boys and girls, B to AAAA. | — | data tables in `index_src.html` | `shark_goal.py` | live | 2026-12-03 · #1 |
+| CUTS-03 | NYSPHSAA state cuts for boys and girls. | — | data tables in `index_src.html` | — | live | 2026-12-03 · #1 |
+| CUTS-04 | NY Sectionals (Division 1) cuts are boys only for now, from CJ's photo of the Section 2 sheet. Girls and other sections are LATER-03. | Only sheet available. | data tables in `index_src.html` | — | live | 2026-12-03 · #1 |
+| CUTS-05 | Families can add their own cuts: named sets pasted from anywhere (another state, a club). The paste reader takes lines like "100 Yard Butterfly 54.19", skips relays, joins an event and time split across two lines, and uses the first time when a line has two. | Works for any state without us typing every table. | `csParse()` in `sharks/custom.js` | `custom_cuts.py` | live | 2026-12-03 · #1 |
+
+## LAUNCH · Launch
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| LAUNCH-01 | Comic pool scene: a fin approaches head-on down lane 4, then the shark's head rises. Tagline "Set your goal. Catch the shark." | — | `launch/gen_fincomic.py`, `launch/fin2.css` | `launch_to_walkthrough.py` | live | 2026-12-03 · #1 |
+| LAUNCH-02 | The title, Get started and "Free. No account." fade in together as the head rises (7.6s). | — | `launch/fin2_keys.css` | `launch_to_walkthrough.py` | live | 2026-12-04 · #14 |
+| LAUNCH-03 | Get started is a yellow pill with a shadow and no outline; the small text sits on a white pill. | — | `launch/fin2.css` | — | live | 2026-12-04 · #14 |
+| LAUNCH-04 | The walkthrough opens underneath the fading launch screen, so setup never flashes through. | — | `index_src.html` launch flow | `launch_to_walkthrough.py` | live | 2026-12-03 · #1 |
+
+## ONB · Walkthrough
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| ONB-01 | After Get started: a six-page swipeable walkthrough, then setup. | — | `avatars/onb.html`, `onb.js` | `walkthrough.py` | live | 2026-12-04 · #15 |
+| ONB-02 | Page 1 "What you do": a four-step cycle with arrows and nothing in the middle: Set a goal, Swim a meet, Add your times, Celebrate your drops. | — | `onb.html` | `walkthrough.py` | live | 2026-12-04 · #15 |
+| ONB-03 | Page 2 "The chase": "The shark swims at your goal time. Beat the shark." with three real chase lanes captioned Training, Beast mode, GOAT, a "Goal 28.19" tag over each shark, and the "Gross." pooping note. | Shows the whole idea in one look. | `onbLanes()` (lane items pass `pct`, so no swimmer is needed) | `walkthrough.py` | live | 2026-12-04 · #15 |
+| ONB-04 | Then a page each for the Shark, Grizzly, Orca and GOAT: stats (the shark has Unc 5, the GOAT has Aura), BEAST MODE / GOAT tags, a hand-off card to the next character, and a lane rope under the art (vertical on a computer). | — | `ONB_TAG`, `ONB_HAND` in `onb.js` | `walkthrough.py` | live | 2026-12-04 · #15 |
+| ONB-05 | Next names the next page ("Meet the shark ›" on a computer, "Shark ›" on a phone). Back shows on computers. | — | `ONB_NEXT` | `walkthrough.py` | live | 2026-12-04 · #15 |
+| ONB-06 | More → "Replay the intro" replays the launch and walkthrough without erasing anything. | — | `#m-replay` | `replay_intro.py` | live | 2026-12-03 · #1 |
+
+## SETUP · Setup
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| SETUP-01 | Setup asks for name, birth month and year (two dropdowns), boys or girls, high school state, and the default shark. It doesn't pick a beast or beast % (those are per event, CHASE-03/04). | Short first run. | `#f-bmon`, `#f-byear`, hidden `#f-birth` | `two_phone_sync.py` | live | 2026-12-04 · #16 |
+| SETUP-02 | High school state defaults to None. | Works outside NY (TECH-10). | `index_src.html` | — | live | 2026-12-05 (recorded) |
+| SETUP-03 | Setup has "Default shark" and "+ Add cuts from another state or club". | — | `sharks/custom.html` | `custom_cuts.py` | live | 2026-12-03 · #1 |
+| SETUP-04 | "Joining from another phone?" sets up from the other phone's sync file or pasted text. | — | `restoreFrom()` | `two_phone_sync.py`, `workflow.py` | live | 2026-12-04 · #11 |
+| SETUP-05 | Solid blue header (no pool texture or rope). On a computer the form is a card with "1 · The swimmer" (two-column fields) and "2 · The shark", plus a side column: How it works, Just looking? (sample), Already use Shark Chase?, privacy note. On a phone, sample and already-use sit above the form, How it works and privacy below. | — | `.setbar`, `aside.su-side` (`display:contents` plus flex `order` on a phone) | `desktop_layout.py` | live | 2026-12-04 · #15 |
+
+## NAV · Navigation
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| NAV-01 | Tabs: Home, Add, Results, Meets, More. The Results tab keeps the route `#races`. | Add stays its own tab: it's the most-used action after every meet. | `.tabbar` in `main.html` | `layout_audit.py` | live | 2026-12-04 · #16 |
+| NAV-02 | The phone header (app bar, setup bar) is flat, with no drop shadow. | — | `main.css` | — | live | 2026-12-04 · #16 |
+| NAV-03 | On iPhone the status-bar area is the header blue, from the page background; the Home Screen app doesn't use the translucent status bar style. | iOS 26 tints from the page and blurs translucent bars. | `index_src.html`, `main.css` | — | live | 2026-12-05 · #19 |
+| NAV-04 | In the iPhone Home Screen app, the app bar and setup bar keep their blue but add about 20px above the title, so the title clears the strip iOS 26 blurs under the status bar. Safari is unchanged. | iOS 26 blurs that strip even over a solid bar. | `html.ios-app` in `main.css` (set from `navigator.standalone` in main.js) | `ios_app_header.py` | live | 2026-12-05 · #21 |
+
+## HOME · Home
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| HOME-03 | A card per event: best time, a small lane, the gap to the shark, the shark's time, the latest swim, and the goal bar if there's a goal. | — | `renderHome()` | `sample_swimmer.py` | live | 2026-12-03 · #1 |
+| HOME-04 | Shark cards with a new best this season get an "In training" badge and "Xs more for <beast> mode"; beast cards add "It's sweating." or "You're on its tail." | Matches CHASE-07/08. | `renderHome()`, `seasonPBs()` | `beast_training.py` | live | 2026-12-04 · #12 |
+| HOME-06 | A Goals line links to the Goals view: "N set · N events without one", or "Set your season goals" when there are none. | — | `#home-goals` | `workflow.py` | live | 2026-12-04 · #11 |
+| HOME-07 | A notice warns before a birthday that moves the swimmer up an age group: the shark gets faster then. | Avoids a surprise when cuts change (CHASE-06). | `#home-bday` | — | live | 2026-12-03 · #1 |
+| HOME-08 | Events not swum in the last 365 days fold under "Older events". | Covers a full season plus summer. | `renderHome()` cutoff | — | live | 2026-12-05 (recorded) |
+| HOME-09 | The birthday notice (HOME-07) shows within 120 days of moving up an age group. | Enough time to chase the old cuts. | `renderHome()`, `#home-bday` | — | live | 2026-12-05 (recorded) |
+| HOME-10 | "How did <meet> go?" only shows on phones with Everything access. | Only those phones can add times. | `meetDue()` | `workflow.py` | live | 2026-12-05 (recorded) |
+| HOME-12 | Home opens on the Shark chase view (all lanes). It is the first of three view buttons: Shark chase, Cards, Strengths. The choice isn't saved. | The chase is the heart of the app. | `#home-seg` | `beast_training.py`, `strengths_backup.py`, `lane_colors.py` | live | 2026-12-05 · #22 |
+| HOME-13 | No greeting line or stat pills ("11 events", "62 swims", …) at the top of Home; the hero (HOME-14) does that job. | CJ: the pills didn't add much. | `renderHome()` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-14 | Home starts with a hero: a full-width band (a rounded card on a computer) with the beast, shark or GOAT art and one motivating message at a time, changing every 5 seconds; a tap shows the next. Messages: GOAT events, beast mode count ("It's sweating."), last meet's biggest drop, the season's drop, days to the next meet, "Keep it up, <name>". Home opens on the first slide. With reduced motion it doesn't change on its own (decided while building). | Motivating and the first thing the swimmer sees. Mockups: "Shark Chase Home header options" canvas. | `heroLines()`, `renderHero()`, `#home-hero` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-15 | For 2 days after a scheduled meet with no times yet, a "How did <meet> go?" panel with "Add my <meet> times" takes the hero's place, then the hero comes back. It goes as soon as times from that meet are in. "Not this one" is remembered per meet. | Prompts adding times while the meet is fresh, without nagging for a week. | `meetDue()`, `meetNotice()`, `#home-meet`, `dismissed` (`meet:<id>`) | `workflow.py` | live | 2026-12-05 · #22 |
+| HOME-16 | New GOATs and new bests are slides in the hero, first, in the same 5-second cadence: one slide for new GOATs ("New GOAT!", or "Rare air." for two or more; "See the GOAT ›" opens the celebration, then the slide goes), then one per event with a new best in the last 7 days, newest first ("See your swim ›"). Gold edge, rays, a tilted sticker, star dots. The regular GOAT and "last meet" messages skip what an alert already says (decided while building). | Celebrations belong in the hero, not stacked below it as a separate banner. | `heroAlerts()`, `#hero-act` | `home_hero.py`, `goat_celebration.py` | live | 2026-12-05 · #22 |
+| HOME-17 | The hero minimizes (˄) to a one-line bar that keeps showing the message and opens it again; remembered per phone. While a new GOAT is unopened or a new best hasn't been shown, the bar turns gold with "See it ›" and opens the hero on that slide. | The hero takes a lot of room; alerts still get seen. | `#hero-min`, `#hero-bar`, `DEV.heroMin`, `DEV.pbSeen` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-18 | "Your next catches": a swipeable card per shark not caught yet (swum in the last year), closest by % first: time to catch it, the next meet, then the goal with a progress bar and a gear to edit it, or "Plan my <event>" (opens the goal planner) when there is no goal. GOAT events get no card. Stars and buttons hide on view-only phones. | Actionable: what to chase next and a one-tap plan. | `renderCatch()`, `#catch-row` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-19 | Favorite events: a star on each catch card and on the event page. Favorites sync with the swimmer's profile (the whole profile syncs newest-wins). | Both phones see the same favorites. | `profile.favs`, `toggleFav()`, `#e-fav` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-20 | An All / ★ Favorites switch above the catches, per phone, starting on All, filters the catches, the shark chase lanes and Cards, with "Showing your N favorites. Show all events". Strengths always shows every event. | Focus on the events that matter this season. | `DEV.favOnly`, `favNote()` | `home_hero.py` | live | 2026-12-05 · #22 |
+| HOME-21 | Home shows one notice at a time, most important first: What's new (REL-07), unsent swims, backup, things to check, birthday. New GOATs and the meet prompt live in the hero (HOME-15, HOME-16). | One thing to do, not a wall of alerts. | `NOTICES`, `oneNotice()` | `workflow.py`, `release_notes.py` | live | 2026-12-05 · #22 |
+
+## ADD · Adding times
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| ADD-01 | Times can be typed as plain digits: "2835" → 28.35, "10235" → 1:02.35. | Faster on a phone keypad. | `normTime()` | `workflow.py` | live | 2026-12-04 · #11 |
+| ADD-02 | The Add form has one-tap chips for scheduled meets from the last 10 days and the next 2, and for the swimmer's 6 usual events. | — | `#a-meets`, `#a-evs` | `workflow.py` | live | 2026-12-04 · #11 |
+| ADD-03 | Two ways to add: One race, or Paste results. The paste review groups races under one editable meet/date heading per meet and flags "New best" and "Beats the shark". | Parents paste whole meet results. | `#p-one`, paste review | `workflow.py` | live | 2026-12-04 · #11 |
+| ADD-04 | Adding ends on a results screen: new bests, sharks caught (→ See the GOAT), beast mode, and the season's total drop. One-race mode batches everything added until "Done adding". Every new best gets a confetti burst. | Every meet ends with a moment. | `showResults()`, `#res`, `seasonDrops()`, `burst()` | `workflow.py`, `beast_training.py` | live | 2026-12-04 · #11 |
+| ADD-05 | Seasons start September 1 (for "this season" drops and badges). | High school season. | `seasonStart()` | `workflow.py` | live | 2026-12-04 · #11 |
+
+## GOAL · Goals
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| GOAL-01 | One goal per event: a shark (a standard or the swimmer's own time), a goal date, an optional focus, the beast and the beast %. | — | `S.goals` | `shark_goal.py` | live | 2026-12-03 · #1 |
+| GOAL-02 | A goal set to a standard follows it live, so USA times move with the age group; a goal set to an own time stays fixed. | — | `target()` | `shark_goal.py` | live | 2026-12-03 · #1 |
+| GOAL-03 | The goal planner starts at the closest faster cut. Focus and beast are under "More options". | The next step is the obvious goal. | `nextShark()` | `workflow.py` | live | 2026-12-04 · #11 |
+| GOAL-04 | "Pick your shark" shows one shark card and a "Change shark" dropdown grouped USA Swimming / High school / Your cuts / Custom ("My own time…"). | One clear choice instead of a wall of chips. | `#e-shsel` | `shark_goal.py` | live | 2026-12-04 · #16 |
+| GOAL-05 | Beaten cuts are ticked ("✓ USA B · 1:04.99 · beaten"), never greyed out. | They're wins, not disabled options. | `#e-shsel` | `shark_goal.py` | live | 2026-12-04 · #16 |
+| GOAL-06 | The Goals view lists every goal with time left to cut and days left. "Set season goals" puts every event on one screen with the closest faster cut, one date (a championship meet from the schedule by default), and Save all. | Set a season in one go. | `#goals` | `workflow.py` | live | 2026-12-04 · #11 |
+
+## GOAT · GOAT
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| GOAT-01 | The GOAT is "Sea Stack": proud on a rock pillar in the sea under a purple sunburst and fireworks, with goggles and a gold medal, the beaten shark's fin below, and its own falling confetti. | — | `avatars/gen_goat.py`, `.gcf`/`.gfw` (animations in avatars.css) | `goat_celebration.py` | live | 2026-12-04 · #7 |
+| GOAT-02 | GOAT lanes in the shark chase are purple with a gold edge, a "GOAT!" sticker, a gold halo, speed lines and a confetti burst in the same six colors. | — | `renderPool()` | `goat_celebration.py`, `lane_colors.py` | live | 2026-12-04 · #7 |
+| GOAT-04 | "See the GOAT" opens a celebration page (not the stats page) where the GOAT leaps over its rock. | — | `showCel()`, `#gcel`, `avatars/goat_cel.svg` (from `gen_goat.py`, inlined via `__GOATCEL__` in main.html) | `goat_celebration.py` | live | 2026-12-04 · #9 |
+| GOAT-05 | One new GOAT: "You're the GOAT!", the time, a motivating line, and the next shark (closest faster cut) with "Chase the next shark", which opens that event's goal planner with it picked. | Turns a win into the next goal. | `nextShark()`, `chase()`, `NEXT` | `goat_celebration.py` | live | 2026-12-04 · #9 |
+| GOAT-06 | Two or more: "Rare air", an "N new GOATs!" sticker and a swipeable card per GOAT. On a computer it goes full screen: art on the left, every card side by side on the right, no swiping. | — | `#gcel.multi` | `goat_celebration.py` | live | 2026-12-04 · #15 |
+| GOAT-07 | Goal buttons hide on view-only phones. All the motion stops for reduced motion. | — | `.edit-only`, `prefers-reduced-motion` | `goat_celebration.py` | live | 2026-12-04 · #9 |
+
+| GOAT-08 | A new GOAT shows as a hero slide on Home (HOME-16) once per beaten shark on each phone, until opened; beating a faster shark later counts again. | Celebrations live in the hero. | `goatNotice()`, `heroAlerts()`, `sharkchase.goats` | `goat_celebration.py`, `home_hero.py` | live | 2026-12-05 · #22 |
+## SYNC · Sync
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| SYNC-01 | Two phones (parent and swimmer) sync by sending a file (TECH-07). | — | `sync.js` | `two_phone_sync.py` | live | 2026-12-03 · #1 |
+| SYNC-02 | Each phone has an access level: Everything, Goals and notes, or View only. No PIN. | Simple; it's family phones. | `DEV.access` | `two_phone_sync.py`, `edit_meet.py` | live | 2026-12-03 · #1 |
+| SYNC-03 | Sync is a pill in the app bar on every screen (in the sidebar on a computer) that opens the Sync screen: send and receive changes, plus "This phone" (name, access level). More keeps a link to it. | Sync happens often enough to be one tap away. | `#ab-sync`, `#sync` | `workflow.py` | live | 2026-12-04 · #13 |
+| SYNC-04 | An orange dot shows while swims added on this phone haven't been sent, and Home reminds: "N new swims aren't on Mom's phone yet". | — | `syncDot()`, `syncNotice()`, `DEV.sentAt` | `workflow.py` | live | 2026-12-04 · #13 |
+| SYNC-05 | The unsent-swims reminder: "Later" hides it for a day, and it never shows on View only phones. | — | `syncNotice()` | `workflow.py` | live | 2026-12-05 (recorded) |
+
+## SAMPLE · Sample swimmer
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| SAMPLE-01 | Setup offers "Explore with a sample swimmer": Nitro, a made-up 13-year-old boy in NY, built relative to today so he stays 13 and his meets stay upcoming. | Try it before typing anything in. | `sample.js` | `sample_swimmer.py` | live | 2026-12-04 · #6 |
+| SAMPLE-02 | Nitro shows every state (GOAT, beast with bear and orca, a 5% range, shark) and every goal type. | — | `sample.js` | `sample_swimmer.py` | live | 2026-12-04 · #5 |
+| SAMPLE-03 | A yellow bar on every tab invites trying things and has Reset sample (back to the original Nitro) and Erase sample (back to setup). Both need a second tap if the person added races. | — | `sample.js` | `sample_swimmer.py` | live | 2026-12-04 · #5 |
+| SAMPLE-04 | The sample box only shows when no swimmer is saved. | — | `index_src.html` | `sample_swimmer.py` | live | 2026-12-04 · #5 |
+
+## MEETS · Meets
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| MEETS-01 | The Meets tab keeps the schedule: date, start time, meet, type, where, home or away, link. | — | `S.schedule` | `edit_meet.py` | live | 2026-12-03 · #1 |
+| MEETS-02 | Meets can be edited after they're added; text that wasn't touched (date ranges, odd start times) is kept as typed. No editing on "Goals and notes" or "View only" phones. | — | Meets tab | `edit_meet.py` | live | 2026-12-03 · #3 |
+
+## MORE · More
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| MORE-01 | Home reminds the family to save a backup file, because everything lives only on the phone. | Data can't be recovered otherwise (TECH-01). | `backupNotice()` | `strengths_backup.py` | live | 2026-12-03 · #1 |
+| MORE-02 | More has install help for adding the app to the Home Screen. | — | `#m-install` | — | live | 2026-12-03 · #1 |
+| MORE-03 | The backup reminder starts at 5 races. It then asks when there's never been a backup, after 30 days with changes, or after 25 changes. "Remind me next week" snoozes it. | — | `backupNotice()` | `strengths_backup.py` | live | 2026-12-05 (recorded) |
+
+## DESK · Computer layout
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| DESK-01 | At 1024px and wider the app bar becomes a blue sidebar on the left: Add (yellow pill), Home, Results, Meets, More, the next meet, and the sample bar at its foot. Phones and tablets keep the bottom tabs. Resizing switches live. | — | `@media(min-width:1024px)` in `main.css`, `sideNext()` | `desktop_layout.py` | live | 2026-12-04 · #10 |
+| DESK-02 | It's the same elements moved by CSS, so routing and handlers don't change. | One app, not two. | `main.css` | `desktop_layout.py` | live | 2026-12-04 · #10 |
+| DESK-03 | Home cards go 3+ across. The event page has two columns and shows the lane and the times chart together; All swims sits in the left column under the chart (on a phone it stays last). | — | `.ev-main`, `.ev-side`, `WIDE` | `desktop_layout.py` | live | 2026-12-04 · #15 |
+
+## LOOK · Look and voice
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| LOOK-01 | Colors: header blue `#0a4f8f`, yellow `#ffd166` ("CHASE", buttons), ink `#06090f` for comic outlines. | — | `main.css` | — | live | 2026-12-03 · #1 |
+| LOOK-02 | Title "SHARK" white + "CHASE" yellow in Barlow Condensed 700 italic uppercase. Body text in Barlow. | — | `main.css` | — | live | 2026-12-03 · #1 |
+| LOOK-03 | Art for the launch, beasts, shark and GOAT: cartoon but cool and intense. Thick dark outlines, flat colors with cel shading and hatching, halftone dots, sunburst rays. | Appeals to teens, not just little kids. | `app/avatars/`, `app/launch/` | — | live | 2026-12-03 · #1 |
+| LOOK-04 | The shark has black eyes with slanted brows, and the launch and the Shark page match. | — | `gen_shark.py`, `gen_fincomic.py` | — | live | 2026-12-03 · #1 |
+| LOOK-05 | Backgrounds: Grizzly orange, Orca blue, Shark teal underwater, GOAT the Sea Stack (GOAT-01). | — | `app/avatars/` | — | live | 2026-12-03 · #1 |
+| LOOK-06 | Copy is plain, short, kid-friendly and in the second person ("you"). It should appeal to all kids, girls included. | — | — | — | live | 2026-12-03 · #1 |
+| LOOK-07 | No jargon in the app: "cuts" and "time standard" are fine; never "PWA" or "localStorage". | — | — | — | live | 2026-12-03 · #1 |
+
+## REL · Versions and release notes
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| REL-01 | Release notes have two audiences: short kid-friendly lines in the app for families, and a plain changelog in the repo for CJ. Each PR writes both. | Families want "what's new for me"; CJ wants a record of what shipped. | `CHANGELOG.md`, `app/news.js` | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-02 | The version is the PR number, shown as "Version 23 · Dec 5, 2026". | Known before merging, matches GitHub, never bumped by hand, easy for a kid to say. | `tools/changelog.py`, `VER`, `verTxt()` | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-03 | The version shows at the bottom of More with "What's new ›" (the full list of in-app notes), and small on the Sync screen. | Sync is where two phones' versions matter (REL-18). | `#m-news`, `#news` (`renderNews()`), `#d-ver` (`syncVer()`) | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-04 | One `CHANGELOG.md` at the repo root, newest first, one entry per PR. `build.py` reads it to build the in-app notes and the version. | One source, so the app and the repo can't drift apart. | `CHANGELOG.md`, `tools/changelog.py`, `build.py` (`__NOTES__`) | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-05 | The changelog starts fresh with the PR that built it (#27); earlier PRs are not backfilled (LATER-09). | — | `CHANGELOG.md` | — | live | 2026-12-05 · #27 |
+| REL-06 | Every merge gets an entry at one of three levels: silent (repo only, e.g. visual fixes), normal (Home card, REL-07) or big (full-screen page, REL-11). | About half of PRs are fixes nobody needs to read about; big ones deserve a moment. | `tools/changelog.py` (levels) | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-07 | The What's new card on Home: a small beast face, "New in Version N", 1–3 short lines, "See all ›" (opens the list in More) and × to close. | Readable without a tap; the beast face makes it part of the app, not a system message. | `#home-news`, `newsNotice()`, `ART.bear_face` | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-09 | The card stays until closed, or 7 days after this phone first showed it, whichever comes first. | Doesn't block the reminders under it for long. | `newsShown()`, `sharkchase.news` | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-10 | A phone that skipped versions gets one combined card, "What's new since you last looked", with up to 4 lines, then See all. | One card, nothing lost. | `newsNotice()` | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-11 | A big update opens one comic page over Home, once, on the first open after the update: sunburst background, a beast holding a "NEW!" sticker, a title with flair, 2–4 lines, an optional picture. It replaces the Home card for that version. The same art every time. | Feels like an event without new art per release. | `#nbig`, `showBig()` | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-12 | On the big page, "Try it" opens the screen the notes name and a small "Later" closes. With no screen named, the button says "Let's go" and just closes. | The best way to explain a new feature is to drop the kid into it. | `#nb-go`, `#nb-later` | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-13 | Claude writes both lines and proposes the level (and the screen for a big one) in every PR, and shows them word for word in the Claude Code reply when opening the PR. CJ edits them in a reply before "merge it". | CJ never has to open the PR body on GitHub. | CLAUDE.md (How we work) | — | live | 2026-12-05 · #27 |
+| REL-14 | In-app lines: plain, second person, what you can do now, one line on a phone, no jargon (LOOK-06/07). Only the big page title gets comic flair ("New moves!"). | Matches the app's voice; the beasts don't talk anywhere else. | CLAUDE.md (How we work) | — | live | 2026-12-05 · #27 |
+| REL-15 | The PR check fails if `CHANGELOG.md` has no entry for that PR's number. A silent entry counts. | A rule gets forgotten; a failed check doesn't. Every version in the app has an entry. | `.github/workflows/pages.yml`, `tools/changelog.py` | — | live | 2026-12-05 · #27 |
+| REL-16 | A new phone starts caught up: first install, fresh setup, joining from another phone, restoring a backup. The list in More still shows the history. | Nothing to compare against; the walkthrough covers the basics. | `news.js` (first load) | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-17 | Neither the card nor the big page shows during the launch screen, the walkthrough or setup. With the sample swimmer they show as normal. | Someone exploring Nitro is still a real user who got an update. | `newsNotice()` runs only from `renderHome()` | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-18 | Sync files carry the sender's version. An older phone still merges, then says "Mom's phone has a newer Shark Chase (Version 25). Open the app online to update." The Sync screen shows both versions. If the file's data format number is newer than the phone understands, it refuses the file and asks to update. | Keeps syncing working across versions without mangling data from a newer format. | `payload()`, `mergeIn()`, `describe()`, `restoreFrom()`, `FORMAT` | `release_notes.py` | live | 2026-12-05 · #27 |
+| REL-19 | When the app comes back to the screen and a newer version is out, a small yellow bar shows "New version ready · Update"; tapping it reloads, then What's new shows as usual. No automatic reload. | iPhones keep Home Screen apps alive for days; an automatic reload could wipe a half-typed time. | `checkUpdate()`, `#updbar`, `sw_src.js` (`APPVER`) | `release_notes.py` | live | 2026-12-05 · #27 |
+
+| REL-20 | The What's new card is the first Home notice, before unsent swims, backup, things to check and birthday (HOME-21). New GOATs and the meet prompt no longer compete with it: they're in the hero. | GOATs and the meet prompt moved to the hero (HOME-15, HOME-16). | `NOTICES` | `release_notes.py` | live | 2026-12-05 · #22 |
+## Later
+
+| ID | Idea | Call | Why / what would bring it back | Since |
+|---|---|---|---|---|
+| LATER-01 | Siblings: more than one swimmer per phone | deferred | Planned, on hold. Don't start without asking CJ. Touches TECH-01/07 (data model and sync). | 2026-12-05 (recorded) |
+| LATER-02 | Long course meters (LCM) | deferred | Listed in the app as "coming later". | 2026-12-05 (recorded) |
+| LATER-03 | Sectionals cuts for girls and for other sections | deferred | Needs the sheets. | 2026-12-05 (recorded) |
+| LATER-04 | Editing a set of your own cuts from the goal planner | deferred | — | 2026-12-05 (recorded) |
+| LATER-05 | Appending new meet results as CJ sends them (paste from SwimCloud into Add → Paste) | deferred | — | 2026-12-05 (recorded) |
+| LATER-06 | App Store version | deferred | Needs a wrapper app, $99/yr, and risks Apple's guideline 4.2 (thin web wrappers); would build with Codemagic's cloud Macs since there's no Mac. | 2026-12-05 (recorded) |
+| LATER-07 | Push notifications or email about updates | ruled out | Needs a server (TECH-01). | 2026-12-05 |
+| LATER-08 | App Store release notes | deferred | Comes with the App Store version (LATER-06). | 2026-12-05 |
+| LATER-09 | Backfilling the changelog with earlier PRs | ruled out | CJ chose to start fresh (REL-05). | 2026-12-05 |
+
+## Open questions
+
+Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as built on 2026-12-05.
+
+| ID | Question | Raised |
+|---|---|---|
+| Q-02 | Home event cards follow the standard event order (stroke and distance), not how close each is to the shark. Keep? (To be settled in the Home session.) | 2026-12-05 |
+
+## Replaced
+
+| ID | Old decision | Replaced by | When |
+|---|---|---|---|
+| HOME-01 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", unsent swims, backup, things to check, birthday. | HOME-21 | 2026-12-05 |
+| HOME-02 | "How did <meet> go?" shows for a scheduled meet in the last week with no times yet. Hiding it ("Not this one") is remembered per meet. | HOME-15 | 2026-12-05 |
+| HOME-05 | Home switches between Cards, Shark chase (all lanes) and Strengths. | HOME-12 | 2026-12-05 |
+| HOME-11 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", What's new (REL-07), unsent swims, backup, things to check, birthday. | HOME-21 | 2026-12-05 |
+| GOAT-03 | Home shows a "New GOAT!" banner once per beaten shark on each phone; beating a faster shark later counts again. | GOAT-08 | 2026-12-05 |
+| REL-08 | The What's new card comes after "New GOAT!" and "How did <meet> go?" and before unsent swims, backup, things to check and birthday (HOME-11). | REL-20 | 2026-12-05 |
+
+## Log
+
+### 2026-12-05 · Home rework: hero, next catches, favorites
+- PR: https://github.com/csjudy/shark-chase/pull/22 (mockups on the "Shark Chase Home header options" design canvas)
+- Added: HOME-12–21, GOAT-08, REL-20
+- Changed: HOME-05 → HOME-12 (Shark chase first and default), HOME-02 → HOME-15 (2 days, in the hero's place),
+  HOME-11 → HOME-21 and REL-08 → REL-20 (GOATs and the meet prompt left the notice list), GOAT-03 → GOAT-08 (banner → hero slide)
+- Decided while building, for CJ to confirm: reduced motion stops the hero changing on its own (HOME-14); the regular GOAT
+  and "last meet" messages skip what an alert says (HOME-16); a star on the event page too (HOME-19)
+
+### 2026-12-05 · Versions and release notes
+- PR: https://github.com/csjudy/shark-chase/pull/26
+- Added: REL-01–REL-19 (new area REL), HOME-11
+- Changed: HOME-01 → HOME-11 (What's new joins the notice order after the meet prompt)
+- Parked: LATER-07 (push/email, ruled out), LATER-08 (App Store notes, deferred), LATER-09 (backfill, ruled out)
+- Built in https://github.com/csjudy/shark-chase/pull/27 (rows flipped to live there).
+
+### 2026-12-05 · Backfill from the built app
+- PR: https://github.com/csjudy/shark-chase/pull/23
+- Recorded everything live as of PR #20, from CLAUDE.md, the PR history and the code. Moved CLAUDE.md's
+  "Product decisions so far", "Look and voice" and "Ideas not built yet" here.
+- Added: TECH-01–10, CHASE-01–09, CUTS-01–05, LAUNCH-01–04, ONB-01–06, SETUP-01–05, NAV-01–03,
+  HOME-01–07, ADD-01–05, GOAL-01–06, GOAT-01–07, SYNC-01–04, SAMPLE-01–04, MEETS-01–02, MORE-01–02,
+  DESK-01–03, LOOK-01–07
+- Parked: LATER-01–06
+- Open: Q-01–08 (found in code, for CJ to confirm). CJ kept Q-01 and Q-03–08 as built → HOME-08, HOME-09,
+  MORE-03, SYNC-05, HOME-10, CHASE-10, CHASE-11. Q-02 (Home card order) stays open for the Home session.
+- Added NAV-04 for the iOS 26 header fix that merged meanwhile (#21).

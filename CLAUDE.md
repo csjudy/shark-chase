@@ -17,6 +17,7 @@ picked per event). Beat the shark and they're the **GOAT**.
 python3 build.py                      # app/ -> dist/ (one self-contained index.html + sw.js, manifest, icons)
 python3 tests/run_all.py              # all browser tests against dist/ (Playwright + Chromium)
 python3 tests/run_all.py shark_goal   # one test
+python3 tests/ledger.py               # DECISIONS.md check only (no browser): duplicate IDs, bad rows, stale citations
 python3 -m http.server -d dist 8000   # preview at http://localhost:8000 (service worker needs http, not file://)
 python3 tools/make_test_copy.py       # private/test_index.html: the app with the swimmer's real data preloaded (never publish)
 ```
@@ -28,8 +29,8 @@ behavior and layout overlap, not whether a drawing looks right.
 Deploying is automatic: `.github/workflows/pages.yml` builds, runs the tests, and publishes `dist/` to
 GitHub Pages (https://csjudy.github.io/shark-chase/) on every push to `main`. Pull requests run the build and
 tests as a check without deploying. `dist/` stays out of git. `index.html` and `sw.js` always ship together
-(`sw.js` carries the version hash that makes phones fetch the new page). Phones update the next time the app
-opens online.
+(`sw.js` carries the version hash that makes phones fetch the new page, plus `APPVER`, the version number). Phones update
+the next time the app opens online; an app left open gets a "New version ready" bar when it comes back (REL-19).
 
 This repo is public: never commit real swimmer data, names, schools or meet schedules. Tests, fixtures and
 `docs/screens/` use made-up swimmers (Sam, Alex) and sample meets.
@@ -44,8 +45,34 @@ This repo is public: never commit real swimmer data, names, schools or meet sche
   `mv private /tmp/private_hold && python3 tests/run_all.py; mv /tmp/private_hold private` (check `private/` is back,
   even if the run is interrupted). A test passes when its last line is `[]`. Add or update tests for what you change.
 - `private/` holds the real swimmer's data: gitignored, never committed, published, uploaded or quoted.
-- Keep CLAUDE.md current: add new product decisions and gotchas in the same PR as the change.
-- On hold, don't start without asking: siblings / more than one swimmer per phone.
+- **Decisions live in [DECISIONS.md](DECISIONS.md)**, a ledger with an ID per decision (product and technical).
+  Read the rows for the area you're touching before building; cite IDs (e.g. GOAL-03) in commits, tests and code
+  comments; don't undo a decision without asking. Any PR that changes behavior a row describes updates that row in
+  the same PR, or stops and asks.
+- **Spot decisions as you work and put them on the ledger**, whether or not `/think-tank` was used. A decision is
+  anything that changes what the app does, how it looks or reads, or a technical choice someone could reasonably make
+  differently that ripples through the app: calls CJ makes in chat ("make it purple", "drop the chips", picking option b
+  from a mockup) and calls you make while building that CJ didn't weigh in on. Not decisions: bug fixes that restore
+  intended behavior, refactors, test and tooling changes.
+  - Rows go in the same PR as the code (format and ID rules at the top of DECISIONS.md). A real change gets a new ID and
+    the old row moves to Replaced. Calls you made yourself still get rows, flagged in the PR as "decided while building,
+    please confirm".
+  - Every PR description has a **Decisions** section, even if it says "none": rows added, changed (old → new) and
+    replaced, by ID. Say the same in a line when you report the PR.
+  - Bigger or fuzzier questions (a new feature, a rework) go through `/think-tank` first.
+- **Before merging, bring the branch up to date with `main`.** With several PRs open, main moves under you. Merge main
+  into the branch, fix any conflicts, and rerun the full suite: two PRs can each pass alone and still break together.
+  Ledger IDs collide when two PRs both took the "next free" ID from the same main: renumber the newer PR's rows (and any
+  commits, tests or comments citing them) and note it in the PR ("renumbered HOME-xx → HOME-yy after #NN merged").
+  `tests/ledger.py` (part of the suite) fails on duplicate IDs, malformed rows, and citations of missing or replaced IDs.
+- **Every PR adds a `CHANGELOG.md` entry** on top: `## <PR number> · <date> · <silent|normal|big>` (format at the top
+  of the file). The PR number is the version the app shows (REL-02), so open the PR first, then add the entry. Visual and
+  bug fixes are usually silent; things kids or parents would notice are normal; big features are big (with a `Title:` and
+  optionally a screen for "Try it"). When opening a PR, show CJ the `App:` lines word for word and the level in the reply
+  (REL-13), not only in the PR body. Before merging: merge `main`, keep this PR's entry on top, set its date to the merge
+  day. The PR check fails without an entry (`tools/changelog.py`, REL-15).
+- Keep CLAUDE.md current with how-to knowledge (commands, build, files, gotchas) in the same PR as the change.
+- On hold, don't start without asking: siblings / more than one swimmer per phone (LATER-01).
 - Plain, short replies; say what changed, what was checked, and what CJ needs to do (e.g. reinstall the Home Screen app).
 
 ## How the build works
@@ -54,13 +81,14 @@ This repo is public: never commit real swimmer data, names, schools or meet sche
 
 | Placeholder | Filled with |
 |---|---|
-| `__MAIN_CSS__` / `__MAIN_HTML__` / `__MAIN_JS__` | main.css+chase.css+event.css / main.html / chase_assets.js+main.js+event.js+strengths.js+sync.js+sample.js |
+| `__MAIN_CSS__` / `__MAIN_HTML__` / `__MAIN_JS__` | main.css+chase.css+event.css+news.css / main.html / news.js+chase_assets.js+main.js+event.js+strengths.js+sync.js+sample.js |
 | `__AVPAGE__` | avatars/avpage.html (single beast page dialog) + avatars/onb.html (walkthrough) |
 | `__AVJS__` | avatars/avatars.js + avatars/onb.js + sharks/custom.js, with the full-body SVGs inlined as JS strings |
 | `__CSFIELD__` | sharks/custom.html (Default shark select + "add your own cuts" editor) |
 | `__AVFIELD__` | the blue "How does Shark Chase work?" card in setup (four faces filled from `ART` in main.js) |
 | `__GBEAST__` | avatars/avatars.html (beast cards + beast % select), placed in the goal planner in main.html |
 | `__TRAINART__` | (inside main.js) JSON of `data:image/svg+xml` URIs for the results-screen hero art: bear, orca, shark, goat, bear_train, orca_train, nerv1–2, nerv3_bear/orca. Data URIs in `<img>` so copies never share SVG ids |
+| `__NOTES__` | (inside news.js) `CHANGELOG.md` read by `tools/changelog.py`: `[{v, date, level, go, title, pic, app}]`, newest first. The top entry is the app's version (`VER`); `sw.js` gets it as `APPVER` |
 | `__LAUNCH_BG__` | app/launch/fincomic.svg.html, generated by app/launch/gen_fincomic.py on every build |
 
 Extra CSS appended: avatars.css, onb.css, custom.css, launch/fin2.css, fin2_keys.css, blue.css.
@@ -68,17 +96,22 @@ The build fails if any `__PLACEHOLDER__` is left. Keep `dist/` generated; edit o
 
 Everything runs in one `<script>`. Order matters: code from `__AVJS__` runs **before** main.js,
 so it cannot use consts from main.js at load time (e.g. `esc` — custom.js has its own `csEsc`).
-Function declarations are hoisted, so calling main.js *functions* from event handlers is fine.
+Function declarations are hoisted, so calling main.js *functions* from event handlers is fine. news.js runs first in
+`__MAIN_JS__` because sync.js and setup use `VER`/`FORMAT` at load. The whole script sits inside a `{ }` block, so its
+`const`/`let` and async functions aren't reachable from a test's `page.evaluate`; plain function declarations are.
 
 ## Files
 
 ```
 app/index_src.html   page shell, setup form, data tables (USA, NYSPHSAA, NYSECT), setup logic, launch + intro flow
 app/main.html        main app markup: Home, Add, Races, Meets, More, Sync, Goals, event page (goal planner lives here)
+DECISIONS.md         decision ledger: what the app does and why (read before building)
+CHANGELOG.md         one entry per PR; the build turns it into the app's version and What's new (REL-04)
 app/main.js          state, routing, Home, Races, More, target()/sharkTime()/sharkOpts()/statusOf(), commit/undo
 app/event.js         event page, chase lanes (renderPool), goal planner + goal card, big goal (dream mapper), meet sheet
 app/strengths.js     Strengths view, backup reminder, install help
 app/sync.js          two-phone sync (send/merge files), per-phone access levels, goal-date repair
+app/news.js          versions and release notes: What's new card, big-update page, What's new list, update bar (REL)
 app/sample.js        sample swimmer "Nitro" (made-up 13-year-old boy) loaded from setup, yellow sample bar, erase back to setup
 app/chase_assets.js  top-down lane SVGs: swimmer, shark, BEAST (bear), ORCA, GOAT
 app/avatars/         full-body beast art + generators (gen.py bear+orca, gen_shark.py, gen_goat.py → goat.svg + goat_cel.svg, topdown.py lane orca,
@@ -88,6 +121,7 @@ app/sharks/          "your own cuts": named sets pasted from anywhere, paste par
 app/launch/          comic launch scene generator + its CSS/animation keyframes
 icons/               app icons (committed) + icons/tools to regenerate them
 tests/               Playwright scripts (see run_all.py for the list), fixtures/ (made-up sample data)
+tools/changelog.py   reads CHANGELOG.md for build.py; `python3 tools/changelog.py <PR>` is the PR check
 tools/make_seed.py   rebuilds private/em_seed.json from private/em_rows.json + old board's schedule
 private/             the swimmer's real data (gitignored). Tests use it if present, else tests/fixtures/sample_*.json
 ```
@@ -99,6 +133,10 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 `sharkchase.device` = `{id, name, access: full|goals|view, peers, sentAt, syncSnooze, heroMin, favOnly, pbSeen}` (per phone, never synced;
 `sentAt` = last time this phone sent its changes, for the "N new swims aren't on Mom's phone yet" reminder)
 `sharkchase.goats` = `{event: shark seconds}`: GOATs this phone already celebrated (per phone, never synced)
+`sharkchase.news` = `{seen, first?, firstFor?}`: the version this phone has caught up to, and when the What's new card
+for `firstFor` was first shown (per phone, never synced). Notes above `seen` in CHANGELOG order are new; order, not number,
+because PRs can merge out of number order. No key and no swimmer → caught up (REL-16).
+Sync files and backups carry `v` (data format, `FORMAT` = 2 in news.js; a file with a higher `v` is refused) and `ver` (app version).
 
 - **profile**: `name, birth (YYYY-MM), sex (boys|girls), state (ny|custom|none), customCuts {label,cuts}`
   (custom HS state cut), `course: 'SCY'`, `target` = **default shark** for events with no goal
@@ -152,113 +190,7 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 - Layout audit (`tests/layout_audit.py`) skips controls scrolled out of view inside a sideways scroller (the catch cards).
 - Only network use: Google Fonts (Barlow, Barlow Condensed). Everything else is inline.
 
-## Look and voice
+## Look, voice and product decisions
 
-- Colors: header blue `#0a4f8f`, yellow `#ffd166` ("CHASE", buttons), ink `#06090f` for comic outlines.
-- Title: "SHARK" white + "CHASE" yellow, Barlow Condensed 700 italic uppercase. Body: Barlow.
-- Art style for launch, beasts, shark, GOAT: cartoon but cool and intense. Thick dark outlines, flat colors with
-  cel shading and hatching, halftone dots, sunburst rays. Shark has black eyes with slanted brows (launch and
-  Shark page must match). Grizzly = orange bg, Orca = blue, Shark = teal underwater, GOAT = "Sea Stack": proud on a rock pillar in the sea
-  under a purple sunburst and fireworks, goggles and gold medal, the beaten shark's fin below, confetti falling.
-- Copy: plain, short, kid-friendly, second person ("you"). It should appeal to all kids, girls included.
-  No jargon in the UI ("cuts", "time standard" are fine; avoid "PWA", "localStorage").
-
-## Product decisions so far (don't undo without asking CJ)
-
-- Launch: comic pool, fin approaches head-on down lane 4, head rises; tagline "Set your goal. Catch the shark.";
-  the title, Get started and "Free. No account." fade in together as the head rises (7.6s);
-  yellow Get started pill with shadow, no outline; small text on a white pill.
-- After Get started: 6-page swipeable walkthrough (onb.html/onb.js) → setup. Page 1 "What you do": a 4-step cycle with
-  arrows and nothing in the middle (Set a goal, Swim a meet, Add your times, Celebrate your drops). Page 2 "The chase":
-  "The shark swims at your goal time. Beat the shark." with three real `renderPool` lanes (`onbLanes()`; lane items pass
-  `pct` so no swimmer is needed) captioned Training / Beast mode / GOAT, a "Goal 28.19" tag over each shark, and the
-  "Gross." pooping note. Then Shark, Grizzly, Orca, GOAT pages: stats (shark has Unc 5, GOAT has Aura), BEAST MODE / GOAT
-  tags (`ONB_TAG`), a hand-off card to the next character (`ONB_HAND`), a lane rope under the art (vertical on a computer).
-  Next names the next page (`ONB_NEXT`: "Meet the shark ›" on a computer, "Shark ›" on a phone); Back shows on computers.
-  More → "Replay the intro" replays launch + walkthrough without erasing anything.
-- Setup no longer picks a beast or beast %; those are per event in the goal planner. Setup has "Default shark"
-  and "+ Add cuts from another state or club".
-- NY Sectionals (Division 1) cuts are boys only for now (from CJ's photo of the Section 2 sheet). NYSPHSAA state
-  cuts for boys and girls. USA motivational times for boys and girls, SCY only (LCM listed as "coming later").
-- Two-phone sync (parent + swimmer) by sending a file; access levels per phone: Everything / Goals and notes /
-  View only. No PIN.
-- Hosting: GitHub Pages now. App Store considered later (would need a wrapper, $99/yr, guideline 4.2 risk;
-  Codemagic cloud macOS builds since CJ has no Mac).
-- Sample swimmer (setup → "Explore with a sample swimmer"): Nitro, 13, boys, NY, built relative to today so he
-  stays 13 and his meets stay upcoming. Chosen to show GOAT, beast (bear, orca, a 5% range) and shark states and
-  every goal type. A yellow bar on every tab invites trying things, and has Reset sample (back to the original Nitro) and
-  Erase sample (back to setup). Both need a second tap if the person added races. The setup box only shows when no swimmer is saved.
-- GOAT celebration: the GOAT art carries its own falling confetti and twinkling fireworks (classes `gcf`/`gfw`,
-  animations in avatars.css). GOAT lanes in the shark chase are purple with a gold edge, a "GOAT!" sticker, a gold
-  halo, speed lines and a confetti burst in the same six colors. Home shows a "New GOAT!" hero slide once per beaten
-  shark on each phone (`sharkchase.goats` = {event: shark seconds}; a faster shark beaten later counts again);
-  "See the GOAT ›" opens a celebration page (`#gcel`, `showCel` in main.js), not the stats page: the GOAT leaps over
-  its rock (art `avatars/goat_cel.svg` from gen_goat.py, inlined via `__GOATCEL__` in main.html). One new GOAT:
-  "You're the GOAT!", the time, a motivating line and the next shark (`nextShark`: closest faster cut) with
-  "Chase the next shark", which opens that event's goal planner with it picked (`NEXT`). Two or more: "Rare air",
-  a "N new GOATs!" sticker and a swipeable card per GOAT. On a computer two or more GOATs go full screen
-  (`#gcel.multi`): art on the left, every card side by side on the right, no swiping. Goal buttons hide on view-only phones.
-  All of it stops for reduced motion.
-- Computer layout (window 1024px or wider; phones and tablets keep the bottom tabs): the app bar becomes a blue
-  sidebar on the left with Add (yellow pill), Home, Races, Meets, More, the next meet (`sideNext()`) and the sample
-  bar at its foot. It is the same elements moved by CSS (`@media(min-width:1024px)` at the end of main.css), so
-  routing and handlers are unchanged. Home cards go 3+ across; the event page is two columns (`.ev-main` / `.ev-side`)
-  and shows the lane and the times chart together (`WIDE` in main.js). All swims (`.ev-swims`) sits in the left column
-  under the chart; on a phone it stays last. Resizing switches live.
-
-- Upkeep (built for parents): times can be typed as plain digits (`normTime`: "2835" → 28.35, "10235" → 1:02.35).
-  The Add form has one-tap chips for scheduled meets from the last 10 days / next 2 and the swimmer's 6 usual events.
-  Adding times ends on a results screen (`showResults` in main.js, `#res` dialog): new bests, sharks caught (→ See the GOAT),
-  beast mode, and the season's total drop (`seasonDrops`, seasons start Sep 1). One-race mode batches everything added
-  until "Done adding"; every new best gets a confetti `burst()`. The paste review is grouped under one editable
-  meet/date heading per meet and flags "New best" and "Beats the shark".
-- New bests that don't catch the shark still celebrate with the same beast, no new avatars: the beast trains
-  (Grizzly curls a dumbbell, Orca jumps a hurdle) until beast mode, then the shark gets nervous (the hunt).
-- Home opens on the **Shark chase** view (lanes), the first of its three view buttons: Shark chase, Cards, Strengths
-  (`#home-seg`). The choice isn't saved; Home always opens on the chase.
-- Home top, in order: **hero**, **Your next catches**, one notice, Goals line, view buttons. No greeting line or stat pills
-  (CJ: they didn't add much). Mockups: the "Shark Chase Home header options" design canvas.
-  - **Hero** (`#home-hero`, `heroLines`/`renderHero` in main.js): a full-width band (rounded card on a computer) with the
-    beast/shark/GOAT art (`ART`) and one message at a time, changing every 5s (not with reduced motion; tap for the next):
-    GOAT events, beast mode count ("It's sweating."), last meet's biggest drop (`lastMeetDrop`, beast in training art),
-    season drop, days to the next meet, "Keep it up, <name>". The ˄ button minimizes it to a one-line bar (`#hero-bar`) that
-    reopens it; kept per phone (`DEV.heroMin`). Home opens on the first slide.
-  - **Alert slides** (`heroAlerts`) come first in the same carousel and cadence: new GOATs (one slide; two or more share a
-    "Rare air." slide; "See the GOAT(s) ›" opens the celebration and marks them seen in `sharkchase.goats`, so the slide
-    goes), then new bests from the last 7 days (one per event, newest first, "See your swim ›"). Gold edge, rays, a tilted
-    sticker and star dots. The regular GOAT and "last meet you cut" lines skip what an alert already says. Minimized, the
-    bar turns gold with "See it ›" while a GOAT is unopened or a new best hasn't been shown yet (`DEV.pbSeen`); tapping it
-    opens the hero on that slide. There is **no separate New GOAT! banner** any more.
-  - **After a meet** (`#home-meet`, `meetDue`/`meetNotice`): for **2 days** after a scheduled meet with no times (full-access
-    phones), a "How did <meet> go?" panel with "Add my <meet> times" replaces the hero, then the hero comes back. It goes
-    away as soon as times from that meet are in. "Not this one" stores `meet:<id>` in `dismissed`.
-  - **Your next catches** (`renderCatch`): a swipeable card per shark not caught yet (beast/shark, swum in the last year),
-    closest by % first: time to go, next meet, then the goal with a progress bar and a gear to edit it, or "Plan my <event>"
-    (opens the goal planner via `chase()`) when there is no goal. GOAT events get no card. Stars and buttons hide on view-only phones.
-  - **Favorites**: `profile.favs` (list of events; synced with the profile, so toggling bumps `profile.u`). Star on each
-    card and on the event page (`#e-fav`). The **All / ★ Favorites** switch (per phone, `DEV.favOnly`, default All) filters
-    the catches, the shark chase lanes and Cards, with a "Showing your N favorites. Show all events" note. Strengths shows all.
-- Home shows **one notice at a time** (`NOTICES` order: unsent swims, backup, things to check, birthday).
-- Goals view (`#goals`, linked from Home): every goal with time left to cut and days left, plus "Set season goals": every
-  event on one screen with the closest faster cut, one date (a championship meet from the schedule by default), Save all.
-  The goal planner also starts at the closest faster cut (`nextShark`); focus and beast are under "More options".
-- Goal planner "Pick your shark" shows **one** shark card (the closest faster cut by default) and a "Change shark" dropdown
-  (`#e-shsel`) grouped USA Swimming / High school / Your cuts / Custom ("My own time…"). Beaten cuts are ticked
-  ("✓ USA B · 1:04.99 · beaten"), never greyed out.
-- Tabs: Home, Add, **Results** (route stays `#races`), Meets, More. Add stays its own tab: it's the most-used action after every meet.
-- Setup birth month and year are two dropdowns (`#f-bmon`, `#f-byear`) writing a hidden `#f-birth` (YYYY-MM).
-- Phone header (app bar, setup bar) is flat: no drop shadow.
-- Setup: solid blue header (`.setbar`, no pool texture or rope). On a computer (1024px+) the form is a card with
-  "1 · The swimmer" (two-column fields) and "2 · The shark", and a side column (`aside.su-side`): How it works card,
-  Just looking? sample box, "Already use Shark Chase?" (join from another phone, restore backup), privacy note. On a phone
-  the aside is `display:contents` and flex `order` puts sample and already-use above the form, How it works and privacy below.
-- Setup: high school state defaults to None; "Joining from another phone?" loads their sync file or pasted text
-  (`restoreFrom` in index_src.html).
-- Sync lives outside More: a **Sync** pill in the app bar (`#ab-sync`, every screen, in the sidebar on a computer) opens
-  the Sync screen (`#sync`, `v-sync`): send/receive changes plus "This phone" (name, access level). An orange dot
-  (`syncDot()` in sync.js) shows while swims added on this phone haven't been sent. More keeps a link to it.
-
-## Ideas not built yet
-
-Siblings / more than one swimmer per phone (planned, on hold); LCM course; Sectionals cuts for girls and other sections; editing a custom-cut set from the goal planner;
-appending new meet results as CJ sends them (paste from SwimCloud into the Add → paste screen).
+All in [DECISIONS.md](DECISIONS.md): look and voice are the LOOK rows, everything decided about how the app works is
+in its area, and ideas not built yet are the LATER rows.

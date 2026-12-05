@@ -23,7 +23,18 @@ duri=lambda svg:'data:image/svg+xml,'+quote(re.sub(r'>\s+<','><',svg.strip()),sa
 TRAINART=json.dumps(dict({k:duri(rd('avatars',f+'.svg')) for k,f in (('bear','bear'),('orca','orca'),('shark','shark'),('goat','goat'),('bear_train','bear_train'),('orca_train','orca_train'),
   ('nerv1','shark_nerv1'),('nerv2','shark_nerv2'),('nerv3_bear','shark_nerv3_bear'),('nerv3_orca','shark_nerv3_orca'))},
   # round face crops: the Orca's head sits top right of a tall drawing, so crop its viewBox to the head
-  orca_face=duri(rd('avatars','orca.svg').replace('viewBox="0 0 400 560"','viewBox="180 125 220 220"',1))))
+  orca_face=duri(rd('avatars','orca.svg').replace('viewBox="0 0 400 560"','viewBox="180 125 220 220"',1)),
+  bear_face=duri(rd('avatars','bear.svg').replace('viewBox="0 0 400 560"','viewBox="118 88 165 165"',1))))   # What's new card (REL-07)
+
+# release notes (REL-04): CHANGELOG.md -> the app's version and What's new
+sys.path.insert(0,os.path.join(R,'tools'));from changelog import parse as notes_parse
+NOTE_LIST=notes_parse()
+for e in NOTE_LIST:   # an optional picture for a big update (REL-11), inlined like everything else
+    if e.get('pic'):
+        import base64,mimetypes;pp=os.path.join(R,e['pic'])
+        if not os.path.exists(pp):sys.exit(f"CHANGELOG.md entry {e['v']}: picture {e['pic']} not found")
+        e['pic']=f"data:{mimetypes.guess_type(pp)[0]};base64,"+base64.b64encode(open(pp,'rb').read()).decode()
+NOTES=json.dumps(NOTE_LIST,ensure_ascii=False).replace('<','\\u003c')
 
 # 3. assemble the page from its pieces
 src=rd('index_src.html')
@@ -33,8 +44,8 @@ src=src.replace('__AVPAGE__',rd('avatars','avpage.html')+rd('avatars','onb.html'
 src=src.replace('__AVJS__',(rd('avatars','avatars.js')+rd('avatars','onb.js')+rd('sharks','custom.js'))
   .replace("'__BEARART__'",js_str(bear)).replace("'__ORCAART__'",js_str(orca)).replace("'__SHARKART__'",js_str(shark)).replace("'__GOATART__'",js_str(goat)))
 src=src.replace('</style>',rd('avatars','avatars.css')+rd('avatars','onb.css')+rd('sharks','custom.css')+'</style>',1)
-src=src.replace('__MAIN_CSS__',rd('main.css')+rd('chase.css')+rd('event.css')).replace('__MAIN_HTML__',rd('main.html').replace('__GOATCEL__',rd('avatars','goat_cel.svg')))
-src=src.replace('__MAIN_JS__',rd('chase_assets.js')+rd('main.js').replace('__TRAINART__',TRAINART)+rd('event.js')+rd('strengths.js')+rd('sync.js')+rd('sample.js'))
+src=src.replace('__MAIN_CSS__',rd('main.css')+rd('chase.css')+rd('event.css')+rd('news.css')).replace('__MAIN_HTML__',rd('main.html').replace('__GOATCEL__',rd('avatars','goat_cel.svg')))
+src=src.replace('__MAIN_JS__',rd('news.js').replace('__NOTES__',NOTES)+rd('chase_assets.js')+rd('main.js').replace('__TRAINART__',TRAINART)+rd('event.js')+rd('strengths.js')+rd('sync.js')+rd('sample.js'))
 page=src.replace('__LAUNCH_BG__',rd('launch','fincomic.svg.html')).replace('__LAUNCH_STAGE__','')
 page=page.replace('</style>',rd('launch','fin2.css')+rd('launch','fin2_keys.css')+rd('launch','blue.css')+'.launch.blue.comic::after{background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.28))}</style>',1)
 page=page.replace('<section class="launch" id="launch"','<section class="launch fin blue comic" id="launch"',1)
@@ -51,6 +62,6 @@ for f in icons:shutil.copy(os.path.join(R,'icons',f),os.path.join(D,'icons',f))
 h=hashlib.sha1(page.encode())
 for f in sorted(os.listdir(os.path.join(D,'icons'))):h.update(open(os.path.join(D,'icons',f),'rb').read())
 ver='sc-'+h.hexdigest()[:10]   # the service worker version: changes whenever the page or icons change
-with open(os.path.join(D,'sw.js'),'w',encoding='utf-8') as f:f.write(rd('sw_src.js').replace('__VERSION__',ver))
+with open(os.path.join(D,'sw.js'),'w',encoding='utf-8') as f:f.write(rd('sw_src.js').replace('__VERSION__',ver).replace('__APPVER__',str(NOTE_LIST[0]['v'])))
 for a,b in (('manifest.webmanifest','manifest.webmanifest'),('LICENSE','LICENSE'),('site_README.md','README.md')):shutil.copy(os.path.join(A,a),os.path.join(D,b))
 print('built dist/',ver,f'{len(page)//1024} KB')
