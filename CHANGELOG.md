@@ -23,6 +23,10 @@ on top of anything that merged meanwhile and set the date to the merge day.
 
 ## 30 · 2026-12-05 · silent
 - Decisions only (no app change): the shark is the goal. Shark ladder on the event page, optional goal date, saved dreams, "goal" for planning and "shark" for the chase, sharks named by event (GOAL-07–18, LOOK-08–09, HOME-23–24, SETUP-06). Built in a follow-up PR.
+
+## 32 · 2026-12-05 · silent
+- Ledger only: CJ kept the two Meets tab calls from #29 as built; adds MEETS-06 (past-only meets hint, "All meets" heading).
+
 ## 29 · 2026-12-05 · normal
 - App: Add a meet or your team calendar from the big yellow button at the top of Meets.
 - App: Print your meet sheet from its new card, right under it.
