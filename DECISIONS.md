@@ -8,6 +8,8 @@ that row in the same PR. How to build (commands, gotchas, file map, working rule
 IDs are permanent: never renumber or reuse one. A real change gets a new ID and the old row moves to
 Replaced. Status: `live` (built), `to build` (decided, not built), `partly`. Since: date and the PR that
 built it. Test: the browser test in `tests/` that covers the area (`—` if none yet).
+`tests/ledger.py` checks this file on every PR: no duplicate IDs, well-formed rows, and no citations of missing or
+replaced IDs.
 
 ## Areas
 

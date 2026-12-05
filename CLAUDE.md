@@ -17,6 +17,7 @@ picked per event). Beat the shark and they're the **GOAT**.
 python3 build.py                      # app/ -> dist/ (one self-contained index.html + sw.js, manifest, icons)
 python3 tests/run_all.py              # all browser tests against dist/ (Playwright + Chromium)
 python3 tests/run_all.py shark_goal   # one test
+python3 tests/ledger.py               # DECISIONS.md check only (no browser): duplicate IDs, bad rows, stale citations
 python3 -m http.server -d dist 8000   # preview at http://localhost:8000 (service worker needs http, not file://)
 python3 tools/make_test_copy.py       # private/test_index.html: the app with the swimmer's real data preloaded (never publish)
 ```
@@ -47,7 +48,23 @@ This repo is public: never commit real swimmer data, names, schools or meet sche
 - **Decisions live in [DECISIONS.md](DECISIONS.md)**, a ledger with an ID per decision (product and technical).
   Read the rows for the area you're touching before building; cite IDs (e.g. GOAL-03) in commits, tests and code
   comments; don't undo a decision without asking. Any PR that changes behavior a row describes updates that row in
-  the same PR, or stops and asks. New decisions come from `/think-tank` sessions and go through a PR like code.
+  the same PR, or stops and asks.
+- **Spot decisions as you work and put them on the ledger**, whether or not `/think-tank` was used. A decision is
+  anything that changes what the app does, how it looks or reads, or a technical choice someone could reasonably make
+  differently that ripples through the app: calls CJ makes in chat ("make it purple", "drop the chips", picking option b
+  from a mockup) and calls you make while building that CJ didn't weigh in on. Not decisions: bug fixes that restore
+  intended behavior, refactors, test and tooling changes.
+  - Rows go in the same PR as the code (format and ID rules at the top of DECISIONS.md). A real change gets a new ID and
+    the old row moves to Replaced. Calls you made yourself still get rows, flagged in the PR as "decided while building,
+    please confirm".
+  - Every PR description has a **Decisions** section, even if it says "none": rows added, changed (old → new) and
+    replaced, by ID. Say the same in a line when you report the PR.
+  - Bigger or fuzzier questions (a new feature, a rework) go through `/think-tank` first.
+- **Before merging, bring the branch up to date with `main`.** With several PRs open, main moves under you. Merge main
+  into the branch, fix any conflicts, and rerun the full suite: two PRs can each pass alone and still break together.
+  Ledger IDs collide when two PRs both took the "next free" ID from the same main: renumber the newer PR's rows (and any
+  commits, tests or comments citing them) and note it in the PR ("renumbered HOME-xx → HOME-yy after #NN merged").
+  `tests/ledger.py` (part of the suite) fails on duplicate IDs, malformed rows, and citations of missing or replaced IDs.
 - **Every PR adds a `CHANGELOG.md` entry** on top: `## <PR number> · <date> · <silent|normal|big>` (format at the top
   of the file). The PR number is the version the app shows (REL-02), so open the PR first, then add the entry. Visual and
   bug fixes are usually silent; things kids or parents would notice are normal; big features are big (with a `Title:` and
