@@ -8,7 +8,7 @@ bad=[]
 def check(label,ok,got=''):
     print(('ok  ' if ok else 'FAIL'),label,'' if ok else got)
     if not ok:bad.append(label)
-NOTES=['home-goat','home-meet','home-sync','home-bk','home-chk','home-bday']
+NOTES=['home-goat','home-sync','home-bk','home-chk','home-bday']
 shown=lambda pg:pg.evaluate("ids=>ids.filter(i=>!document.getElementById(i).hidden)",NOTES)
 def edit(pg,js):  # change the saved state, then reload so the app reads it
     pg.evaluate("js=>{const s=JSON.parse(localStorage.getItem('sharkchase.v1'));(new Function('s',js))(s);localStorage.setItem('sharkchase.v1',JSON.stringify(s))}",js);pg.reload();pg.wait_for_timeout(900)
@@ -22,12 +22,16 @@ with sync_playwright() as p:
     check('sample bar says device on a computer browser',pg.text_content('#sb-where')=='device')
     check('one Home notice at a time',len(shown(pg))<=1,shown(pg))
     check('Home goals line',pg.is_visible('#home-goals') and 'set' in pg.text_content('#home-goals'))
-    check('season drop chip',pg.locator('#home-chips .st-drop').count()==1)
-    # meet card: a scheduled meet yesterday with no times
+    # meet panel: a scheduled meet 3 days ago no longer asks (2 days only)
+    edit(pg,"const d=new Date(Date.now()-3*864e5);s.schedule.push({id:'t-old',date:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(),meet:'Old Relays',start:''})")
+    check('meet 3 days ago: no meet panel, hero shows',pg.is_hidden('#home-meet') and pg.is_visible('#home-hero'))
+    # meet panel: a scheduled meet yesterday with no times
     edit(pg,"const d=new Date(Date.now()-864e5);s.schedule.push({id:'t-meet',date:['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][d.getMonth()]+' '+d.getDate()+', '+d.getFullYear(),meet:'Test Pentathlon',start:''})")
     if pg.is_visible('#home-goat'):pg.click('#ng-x');pg.wait_for_timeout(300)
     check('"How did the meet go?" card',pg.is_visible('#home-meet') and 'Test Pentathlon' in pg.text_content('#home-meet'),shown(pg))
-    check('still one notice',len(shown(pg))==1,shown(pg))
+    check('meet panel takes the hero\'s place',pg.is_hidden('#home-hero') and pg.is_hidden('#hero-bar'))
+    check('meet panel button names the meet',pg.text_content('#home-meet-go')=='Add my Test Pentathlon times',pg.text_content('#home-meet-go'))
+    check('still at most one notice',len(shown(pg))<=1,shown(pg))
     pg.click('#home-meet-go');pg.wait_for_timeout(400)
     check('Add form prefilled with the meet',pg.evaluate('location.hash')=='#add' and pg.input_value('#a-meet')=='Test Pentathlon')
     check('meet chip pressed',pg.locator('#a-meets .chip[aria-pressed=true]').count()==1)
@@ -46,7 +50,7 @@ with sync_playwright() as p:
     pg.screenshot(path=OUT+'/workflow_results.png')
     pg.click('#res-ok');pg.wait_for_timeout(200)
     pg.goto(URL+'#home');pg.wait_for_timeout(500)
-    check('meet card gone once times are in',pg.is_hidden('#home-meet'))
+    check('meet panel gone once times are in, hero back',pg.is_hidden('#home-meet') and pg.is_visible('#home-hero'))
     # results screen with a caught shark
     pg.goto(URL+'#add');pg.wait_for_timeout(300);pg.click('#t-paste')
     pg.fill('#b-text','Winter Open\nJan 3, 2026\n50 Breast 30.00\n200 Free 2:14.10\n100 Breast 1:40.00')

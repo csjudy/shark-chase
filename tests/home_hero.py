@@ -1,0 +1,108 @@
+"""Home hero and next catches: the rotating message with art (tap for the next one), minimize and reopen (kept per phone),
+the "How did <meet> go?" panel taking its place (covered in workflow.py), swipeable "Your next catches" cards (closest
+shark first, gear on events with a goal, "Plan my <event>" on events without one), favorites (star on cards and the
+event page, synced with the profile) and the All / Favorites switch filtering the cards, the shark chase and Cards."""
+import os,sys,json;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _common import *
+from playwright.sync_api import sync_playwright
+bad=[]
+def check(label,ok,got=''):
+    print(('ok  ' if ok else 'FAIL'),label,'' if ok else got)
+    if not ok:bad.append(label)
+st=lambda pg:pg.evaluate("JSON.parse(localStorage.getItem('sharkchase.v1'))")
+dev=lambda pg:pg.evaluate("JSON.parse(localStorage.getItem('sharkchase.device'))")
+def sample(pg):
+    pg.goto(URL);pg.wait_for_timeout(300);pg.click('#l-go');pg.wait_for_timeout(1700);pg.click('#onb-skip');pg.wait_for_timeout(300)
+    pg.click('#f-sample');pg.wait_for_timeout(1200);pg.evaluate("document.getElementById('toast').hidden=true")
+def quiet(pg):pg.evaluate("document.getElementById('toast').hidden=true")
+with sync_playwright() as p:
+    b=p.chromium.launch(**CHROME);errs=[]
+    ctx=b.new_context(viewport={'width':390,'height':844},permissions=['clipboard-read','clipboard-write']);pg=ctx.new_page();pg.on('pageerror',lambda e:errs.append(str(e)))
+    sample(pg)
+    # hero
+    hero=pg.locator('#home-hero').bounding_box()
+    check('hero shows first on Home, full width',pg.is_visible('#home-hero') and hero['width']>=390 and hero['height']>=200,hero)
+    check('hero above the next catches',hero['y']<pg.locator('#home-catch').bounding_box()['y'])
+    check('hero has art',pg.get_attribute('#hero-art','src').startswith('data:image/svg+xml'))
+    seen=[]
+    for i in range(10):
+        t=pg.inner_text('#home-hero').replace('\n',' ')
+        if t in seen:break
+        seen.append(t);pg.click('#hero-go');pg.wait_for_timeout(80)
+    print('messages:',seen)
+    j=' | '.join(seen)
+    check('tap cycles through several messages',len(seen)>=4,seen)
+    check('messages: GOAT, season drop, last meet, keep it up','GOAT' in j and 'This season:' in j and 'Last meet you cut' in j and 'Keep it up' in j,seen)
+    check('dots match the messages',pg.locator('#hero-dots i').count()==len(seen))
+    pg.screenshot(path=OUT+'/hero_phone.png')
+    # minimize, kept after reload, reopen
+    pg.click('#hero-min');pg.wait_for_timeout(200)
+    check('minimize: one-line bar instead',pg.is_hidden('#home-hero') and pg.is_visible('#hero-bar') and pg.locator('#hero-bar').bounding_box()['height']<=60)
+    pg.screenshot(path=OUT+'/hero_min_phone.png')
+    pg.reload();pg.wait_for_timeout(900)
+    check('minimized after reload (per phone)',pg.is_visible('#hero-bar') and dev(pg).get('heroMin')==True)
+    pg.click('#hero-bar');pg.wait_for_timeout(200)
+    check('tap the bar to open it again',pg.is_visible('#home-hero') and not dev(pg).get('heroMin'))
+    # next catches
+    n=pg.locator('#catch-row .ct').count()
+    check('one card per shark not caught yet',n>=3,n)
+    check('cards numbered',pg.inner_text('#catch-row .ct >> nth=0').upper().startswith(f'1 OF {n}'))
+    gaps=pg.evaluate("[...document.querySelectorAll('#catch-row .ct')].map(c=>c.dataset.ev)")
+    print('cards:',gaps)
+    check('cards with a goal have a gear and no Plan button',all(pg.locator('#catch-row .ct').nth(i).locator('.ct-plan').count()==0 for i in range(n) if pg.locator('#catch-row .ct').nth(i).locator('.ct-gear').count()))
+    plan=pg.locator('#catch-row .ct-plan')
+    check('cards without a goal say Plan my <event>',plan.count()>=1 and plan.first.inner_text().startswith('Plan my '),plan.count())
+    check('cards swipe sideways',pg.evaluate("(r=>r.scrollWidth>r.clientWidth)(document.getElementById('catch-row'))"))
+    pg.screenshot(path=OUT+'/catch_phone.png')
+    ev=plan.first.locator('xpath=ancestor::article').get_attribute('data-ev')
+    plan.first.click();pg.wait_for_timeout(500)
+    check('Plan opens the event\'s goal planner',pg.evaluate('decodeURIComponent(location.hash)')=='#event/'+ev and pg.is_visible('#e-planner'),pg.evaluate('location.hash'))
+    pg.goto(URL+'#home');pg.wait_for_timeout(400)
+    # favorites
+    first=pg.locator('#catch-row .ct').first.get_attribute('data-ev')
+    pg.click('#catch-row .ct-star >> nth=0');pg.wait_for_timeout(300);quiet(pg)
+    s=st(pg)
+    check('star saves a favorite in the profile (synced)',s['profile'].get('favs')==[first] and s['profile'].get('u'),s['profile'].get('favs'))
+    check('star shows pressed',pg.get_attribute(f'#catch-row .ct[data-ev="{first}"] .ct-star','aria-pressed')=='true')
+    check('All is the default',pg.get_attribute('#fav-all','aria-pressed')=='true')
+    lanes_all=pg.locator('#home-pool .plane').count()
+    pg.click('#fav-only');pg.wait_for_timeout(500);quiet(pg)
+    check('Favorites: only favorite cards',pg.locator('#catch-row .ct').count()==1)
+    check('Favorites: only favorite lanes',pg.locator('#home-pool .plane').count()==1 and lanes_all>1,(lanes_all,pg.locator('#home-pool .plane').count()))
+    check('Favorites: note with Show all',pg.is_visible('#fav-note') and 'Show all events' in pg.inner_text('#fav-note'))
+    pg.screenshot(path=OUT+'/fav_phone.png')
+    pg.click('#h-vcards');pg.wait_for_timeout(300)
+    check('Favorites: only favorite cards in Cards',pg.locator('#v-home .card').count()==1 and '★' in pg.inner_text('#cards .card'))
+    pg.click('#h-vchase');pg.wait_for_timeout(300)
+    pg.reload();pg.wait_for_timeout(900)
+    check('Favorites switch kept on this phone',pg.get_attribute('#fav-only','aria-pressed')=='true' and dev(pg).get('favOnly')==True)
+    pg.click('#fav-showall');pg.wait_for_timeout(400);quiet(pg)
+    check('Show all events goes back to All',pg.get_attribute('#fav-all','aria-pressed')=='true' and pg.locator('#home-pool .plane').count()==lanes_all)
+    # event page star
+    pg.goto(URL+'#event/'+first.replace(' ','%20'));pg.wait_for_timeout(500)
+    check('event page star on',pg.get_attribute('#e-fav','aria-pressed')=='true' and 'Favorite' in pg.inner_text('#e-fav'))
+    pg.click('#e-fav');pg.wait_for_timeout(300);quiet(pg)
+    check('event page star off',pg.get_attribute('#e-fav','aria-pressed')=='false' and not st(pg)['profile'].get('favs'))
+    pg.goto(URL+'#home');pg.wait_for_timeout(400);pg.click('#fav-only');pg.wait_for_timeout(300)
+    check('no favorites yet: how to add them',pg.is_visible('#catch-none') and 'No favorites yet' in pg.inner_text('#catch-none') and pg.locator('#catch-row .ct').count()==0)
+    pg.click('#fav-all');pg.wait_for_timeout(300)
+    # favorites sync to the other phone
+    pg.goto(URL+'#event/50%20Back');pg.wait_for_timeout(400);pg.click('#e-fav');pg.wait_for_timeout(300)
+    pg.goto(URL+'#sync');pg.wait_for_timeout(200);pg.click('#s-copy');pg.wait_for_timeout(400)
+    code=pg.input_value('#s-codeout') if pg.is_visible('#s-codeout') else pg.evaluate("navigator.clipboard.readText()")
+    ctx2=b.new_context(viewport={'width':390,'height':844});B=ctx2.new_page();B.on('pageerror',lambda e:errs.append(str(e)))
+    B.goto(URL);B.wait_for_timeout(300);s0=st(pg);s0['profile']['favs']=[];s0['profile']['u']=1;B.evaluate("s=>localStorage.setItem('sharkchase.v1',JSON.stringify(s))",s0);B.goto(URL+'#home');B.wait_for_timeout(900)
+    B.goto(URL+'#sync');B.wait_for_timeout(200);B.fill('#s-paste',code);B.click('#s-merge');B.wait_for_timeout(500)
+    check('favorites arrive on the other phone',st(B)['profile'].get('favs')==['50 Back'],st(B)['profile'].get('favs'))
+    # view-only phone: no stars, no Plan buttons
+    B.evaluate("const d=JSON.parse(localStorage.getItem('sharkchase.device'));d.access='view';localStorage.setItem('sharkchase.device',JSON.stringify(d))");B.goto(URL+'#home');B.reload();B.wait_for_timeout(900)
+    check('view only: no stars or Plan buttons',B.locator('#catch-row .ct').count()>=1 and B.locator('#catch-row .ct-star,#catch-row .ct-plan,#catch-row .ct-gear').count()==0)
+    check('view only: still can switch to favorites',B.is_visible('#fav-only'))
+    # computer
+    D=b.new_page(viewport={'width':1280,'height':900});D.on('pageerror',lambda e:errs.append(str(e)))
+    sample(D);D.evaluate("document.querySelectorAll('.ngoat').forEach(x=>x.hidden=true)")
+    h=D.locator('#home-hero').bounding_box();c=[D.locator('#catch-row .ct').nth(i).bounding_box() for i in range(3)]
+    check('computer: hero beside the sidebar',h['x']>=248 and h['height']>=200,h)
+    check('computer: three cards side by side',c[0]['y']==c[1]['y']==c[2]['y'] and c[0]['x']<c[1]['x']<c[2]['x'],c)
+    D.screenshot(path=OUT+'/hero_desktop.png')
+    print(errs);b.close()
+print(bad if not errs else bad+['page errors'])

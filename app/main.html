@@ -25,22 +25,33 @@
     </div>
   </section>
   <section class="view" id="v-home" aria-labelledby="h-home">
-    <h2 id="h-home" class="vh"></h2>
-    <p class="lead" id="home-line"></p>
-    <div class="chips" id="home-chips"></div>
-    <a class="goalsline" id="home-goals" href="#goals" hidden></a>
+    <h2 id="h-home" class="vh sr"></h2>
+    <div class="hero" id="home-hero" hidden>
+      <img class="hero-art" id="hero-art" alt=""><button type="button" class="hero-go" id="hero-go" aria-label="Show the next message"><span class="hero-txt"><span class="hero-pre" id="hero-pre"></span><b class="hero-big" id="hero-big"></b><span class="hero-post" id="hero-post"></span></span><span class="hero-dots" id="hero-dots" aria-hidden="true"></span></button>
+      <button type="button" class="hero-min" id="hero-min" aria-label="Minimize" aria-expanded="true"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 15l7-7 7 7"/></svg></button>
+    </div>
+    <button type="button" class="hero-bar" id="hero-bar" aria-label="Open your message" aria-expanded="false" hidden><img id="hero-bimg" alt=""><span id="hero-btxt"></span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg></button>
+    <div class="hero hero-meet" id="home-meet" hidden><img class="hero-art" id="meet-art" alt=""><div class="hm-in"><p class="hm-k" id="home-meet-k"></p><h3 class="hm-h" id="home-meet-h"></h3><p class="hm-t" id="home-meet-t"></p>
+      <button type="button" class="btn pri" id="home-meet-go"></button><button type="button" class="hm-x" id="home-meet-x">Not this one</button></div></div>
+    <div class="catch" id="home-catch" hidden>
+      <div class="catch-h"><h3 class="sh">Your next catches</h3><div class="favseg" role="group" aria-label="Which events to show"><button type="button" id="fav-all" aria-pressed="true">All</button><button type="button" id="fav-only" aria-pressed="false">★ Favorites</button></div></div>
+      <p class="catch-none" id="catch-none" hidden></p>
+      <div class="catch-row" id="catch-row"></div>
+      <div class="catch-dots" id="catch-dots" aria-hidden="true"></div>
+    </div>
     <div class="ngoat" id="home-goat" role="status" hidden><p class="ng-h">New GOAT!</p><p class="ng-t" id="ng-t"></p>
       <button type="button" class="ng-see" id="ng-see">See the GOAT</button><button type="button" class="ng-x" id="ng-x" aria-label="Dismiss">×</button></div>
-    <div class="notice meetq" id="home-meet" hidden><p id="home-meet-t"></p><div class="bkbtns"><button type="button" class="btn pri" id="home-meet-go">Add times</button><button type="button" class="btn" id="home-meet-x">Not this one</button></div></div>
     <div class="notice" id="home-sync" hidden><p id="home-sync-t"></p><div class="bkbtns"><button type="button" class="btn pri" id="home-sync-go">Send them</button><button type="button" class="btn" id="home-sync-x">Later</button></div></div>
     <div class="notice bk" id="home-bk" hidden><p id="home-bk-t"></p><div class="bkbtns"><button type="button" class="btn pri" id="home-bk-save">Save a backup now</button><button type="button" class="btn" id="home-bk-later">Remind me next week</button></div></div>
     <div class="notice" id="home-bday" hidden></div>
     <a class="notice chklink" id="home-chk" href="#races" hidden></a>
+    <a class="goalsline" id="home-goals" href="#goals" hidden></a>
     <div class="empty" id="home-empty" hidden>
       <p><b>No races yet.</b> Add a few times and the shark will show up in every event.</p>
       <a class="btn pri full-only" href="#add">Add race times</a>
     </div>
     <div class="seg2 seg3" id="home-seg" role="group" aria-label="View"><button type="button" id="h-vchase" aria-pressed="true">Shark chase</button><button type="button" id="h-vcards" aria-pressed="false">Cards</button><button type="button" id="h-vstr" aria-pressed="false">Strengths</button></div>
+    <p class="favnote" id="fav-note" hidden></p>
     <div class="cards" id="cards"></div>
     <div class="pool" id="home-pool" hidden></div>
     <div id="home-str" hidden></div>
@@ -111,7 +122,7 @@
   <section class="view" id="v-event" aria-labelledby="h-event" hidden>
     <div class="ev-main">
     <a class="back" href="#home">‹ All events</a>
-    <h2 id="h-event" class="vh"></h2>
+    <div class="ev-title"><h2 id="h-event" class="vh"></h2><button type="button" class="e-fav" id="e-fav" aria-pressed="false"></button></div>
     <p class="e-best" id="e-best"></p>
     <p class="e-status" id="e-status"></p>
     <p class="e-hs" id="e-hs" hidden></p>

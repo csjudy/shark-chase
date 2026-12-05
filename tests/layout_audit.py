@@ -8,7 +8,8 @@ JS=r"""
  const dlg=document.querySelector('dialog[open]');const els=[...document.querySelectorAll(sel)].filter(e=>vis(e)&&!e.closest('#launch')&&!e.closest('.tabbar')&&!e.closest('#toast')&&!(e.closest('details:not([open])')&&!e.matches('summary'))&&(!dlg||dlg.contains(e)));
  const out=[];const W=document.documentElement.clientWidth;
  const name=e=>(e.id?'#'+e.id:e.tagName.toLowerCase()+(e.className&&typeof e.className==='string'?'.'+e.className.split(' ')[0]:''))+(e.textContent?' "'+e.textContent.trim().slice(0,18)+'"':'');
- els.forEach(e=>{const r=e.getBoundingClientRect();if(r.right>W+1||r.left<-1)out.push(['overflow',name(e),Math.round(r.left),Math.round(r.right),W])});
+ const inScroller=e=>{for(let a=e.parentElement;a;a=a.parentElement){const o=getComputedStyle(a).overflowX;if(o==='auto'||o==='scroll')return true}return false};
+ els.forEach(e=>{const r=e.getBoundingClientRect();if((r.right>W+1||r.left<-1)&&!inScroller(e))out.push(['overflow',name(e),Math.round(r.left),Math.round(r.right),W])});
  for(let i=0;i<els.length;i++)for(let j=i+1;j<els.length;j++){const a=els[i],b=els[j];if(a.contains(b)||b.contains(a))continue;
    const p=a.getBoundingClientRect(),q=b.getBoundingClientRect();const ox=Math.min(p.right,q.right)-Math.max(p.left,q.left),oy=Math.min(p.bottom,q.bottom)-Math.max(p.top,q.top);
    if(ox>2&&oy>2)out.push(['overlap',name(a),name(b),Math.round(ox),Math.round(oy)])}

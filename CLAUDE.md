@@ -96,14 +96,14 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 
 `sharkchase.v1` = `{v, profile, rows, goals, schedule, dismissed, tomb, lastBackup, dirty, backupSnooze, sample?}`
 (`sample: true` only while the sample swimmer is loaded; sample row ids start with `smp-`)
-`sharkchase.device` = `{id, name, access: full|goals|view, peers, sentAt, syncSnooze}` (per phone, never synced;
+`sharkchase.device` = `{id, name, access: full|goals|view, peers, sentAt, syncSnooze, heroMin, favOnly}` (per phone, never synced;
 `sentAt` = last time this phone sent its changes, for the "N new swims aren't on Mom's phone yet" reminder)
 `sharkchase.goats` = `{event: shark seconds}`: GOATs this phone already celebrated (per phone, never synced)
 
 - **profile**: `name, birth (YYYY-MM), sex (boys|girls), state (ny|custom|none), customCuts {label,cuts}`
   (custom HS state cut), `course: 'SCY'`, `target` = **default shark** for events with no goal
   (`B..AAAA | sect | state | c:<id>`), `sharks: [{id,label,cuts:{event:time}}]` (your own cuts),
-  `beastPct` (default 3), `avatar` (legacy, unused).
+  `beastPct` (default 3), `favs` (favorite events), `u` (last change: the whole profile syncs newest-wins), `avatar` (legacy, unused).
 - **rows** (races): `{id, date, event, meet, type, time, note, relay?...}`; times are text like `1:05.20`.
 - **goals**, one per event: `{id, event, shark, sharkLabel, target, by (YYYY-MM-DD goal date), start,
   focus, beast: bear|orca, beastPct, created}`. `shark` is a standard key or `'time'` (own time);
@@ -149,6 +149,7 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   app bar and setup bar keep their blue but add ~20px above the title (test: `ios_app_header`).
 - iPhone: data in Safari and in the home-screen app are separate stores. Downloads (backup/CSV) don't work inside
   the claude.ai artifact viewer, only on the real site.
+- Layout audit (`tests/layout_audit.py`) skips controls scrolled out of view inside a sideways scroller (the catch cards).
 - Only network use: Google Fonts (Barlow, Barlow Condensed). Everything else is inline.
 
 ## Look and voice
@@ -215,8 +216,23 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
   (Grizzly curls a dumbbell, Orca jumps a hurdle) until beast mode, then the shark gets nervous (the hunt).
 - Home opens on the **Shark chase** view (lanes), the first of its three view buttons: Shark chase, Cards, Strengths
   (`#home-seg`). The choice isn't saved; Home always opens on the chase.
-- Home shows **one notice at a time** (`NOTICES` order: new GOAT, "How did <meet> go?" for a scheduled meet in the last
-  week with no times, unsent swims, backup, things to check, birthday). Hiding a meet card stores `meet:<id>` in `dismissed`.
+- Home top, in order: **hero**, **Your next catches**, one notice, Goals line, view buttons. No greeting line or stat pills
+  (CJ: they didn't add much). Mockups: the "Shark Chase Home header options" design canvas.
+  - **Hero** (`#home-hero`, `heroLines`/`renderHero` in main.js): a full-width band (rounded card on a computer) with the
+    beast/shark/GOAT art (`ART`) and one message at a time, changing every 5s (not with reduced motion; tap for the next):
+    GOAT events, beast mode count ("It's sweating."), last meet's biggest drop (`lastMeetDrop`, beast in training art),
+    season drop, days to the next meet, "Keep it up, <name>". The ˄ button minimizes it to a one-line bar (`#hero-bar`) that
+    reopens it; kept per phone (`DEV.heroMin`).
+  - **After a meet** (`#home-meet`, `meetDue`/`meetNotice`): for **2 days** after a scheduled meet with no times (full-access
+    phones), a "How did <meet> go?" panel with "Add my <meet> times" replaces the hero, then the hero comes back. It goes
+    away as soon as times from that meet are in. "Not this one" stores `meet:<id>` in `dismissed`.
+  - **Your next catches** (`renderCatch`): a swipeable card per shark not caught yet (beast/shark, swum in the last year),
+    closest by % first: time to go, next meet, then the goal with a progress bar and a gear to edit it, or "Plan my <event>"
+    (opens the goal planner via `chase()`) when there is no goal. GOAT events get no card. Stars and buttons hide on view-only phones.
+  - **Favorites**: `profile.favs` (list of events; synced with the profile, so toggling bumps `profile.u`). Star on each
+    card and on the event page (`#e-fav`). The **All / ★ Favorites** switch (per phone, `DEV.favOnly`, default All) filters
+    the catches, the shark chase lanes and Cards, with a "Showing your N favorites. Show all events" note. Strengths shows all.
+- Home shows **one notice at a time** (`NOTICES` order: new GOAT, unsent swims, backup, things to check, birthday).
 - Goals view (`#goals`, linked from Home): every goal with time left to cut and days left, plus "Set season goals": every
   event on one screen with the closest faster cut, one date (a championship meet from the schedule by default), Save all.
   The goal planner also starts at the closest faster cut (`nextShark`); focus and beast are under "More options".
