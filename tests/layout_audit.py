@@ -44,7 +44,8 @@ with sync_playwright() as p:
         pg.click('#e-gsave');pg.wait_for_timeout(200);res['event-goalcard']=pg.evaluate(JS)
         pg.goto(URL+'#races');pg.wait_for_timeout(300);res['races']=pg.evaluate(JS)
         pg.locator('.race').first.click();pg.wait_for_timeout(200);res['edit-dialog']=pg.evaluate(JS);pg.keyboard.press('Escape')
-        pg.goto(URL+'#meets');pg.wait_for_timeout(200);pg.fill('#mt-date','2026-12-19');pg.fill('#mt-name','Winter Invitational at the Lakeview Academy Natatorium');pg.click('#mt-add');pg.wait_for_timeout(200);res['meets']=pg.evaluate(JS)
+        pg.goto(URL+'#meets');pg.wait_for_timeout(200);pg.click('#mt-open');pg.fill('#mt-date','2026-12-19');pg.fill('#mt-name','Winter Invitational at the Lakeview Academy Natatorium');pg.click('#mt-add');pg.wait_for_timeout(200);res['meets']=pg.evaluate(JS)
+        pg.click('#mt-open');pg.wait_for_timeout(100);res['meets-form']=pg.evaluate(JS);pg.click('#mt-t2');pg.wait_for_timeout(100);res['meets-ics']=pg.evaluate(JS)
         pg.goto(URL+'#more');pg.wait_for_timeout(200);pg.click('#m-wipe');res['more']=pg.evaluate(JS)
         bad={k:v for k,v in res.items() if v}
         print(f'== {w}px:',json.dumps(bad) if bad else 'clean')
