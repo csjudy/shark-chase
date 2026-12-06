@@ -14,12 +14,12 @@ document.querySelectorAll('.heat-ic').forEach(i=>i.innerHTML=HEAT);
 function applyView(){const par=PAR();document.body.dataset.view=par?'parent':'swimmer';
   $('mv-sw').setAttribute('aria-pressed',!par);$('mv-par').setAttribute('aria-pressed',par);
   document.querySelectorAll('input[name=dview]').forEach(r=>r.checked=r.value===(par?'parent':'swimmer'));
-  $('d-view').textContent=`This phone: ${par?'Parent':'Swimmer'} view. Views don't affect syncing.`;   // VIEW-07
-  $('sb-view').textContent=par?'Try swimmer view':'Try parent view';                                   // VIEW-19
+  $('d-view').textContent=`This phone: ${par?'Grown-up':'Swimmer'} view. Views don't affect syncing.`;   // VIEW-07
+  $('sb-view').textContent=par?'Try swimmer view':'Try grown-up view';                                   // VIEW-19
   if(par){clearInterval(HTIMER);stopPool()}}
 function setView(v,quiet){v=v==='parent'?'parent':'swimmer';if(v===(DEV.view||'swimmer')){applyView();return}
   DEV.view=v;if(v==='parent'&&!DEV.parIntro)DEV.parIntro=1;saveDev();applyView();renderAll();   // 1: show the one-time line (VIEW-06)
-  if(!quiet)toast(v==='parent'?'Parent view is on. Switch back in More.':'Swimmer view is on.')}
+  if(!quiet)toast(v==='parent'?'Grown-up view is on. Switch back in More.':'Swimmer view is on.')}
 $('mv-sw').addEventListener('click',()=>setView('swimmer'));
 $('mv-par').addEventListener('click',()=>setView('parent'));
 document.addEventListener('change',e=>{if(e.target.name==='dview')setView(e.target.value)});
@@ -28,7 +28,7 @@ $('sb-view').addEventListener('click',()=>{setView(PAR()?'swimmer':'parent');loc
 $('ab-par').addEventListener('click',e=>{e.preventDefault();if(location.hash!=='#more')location.hash='more';setTimeout(()=>{$('m-view').scrollIntoView({block:'center'});$(PAR()?'mv-sw':'mv-par').focus({preventScroll:true})},60)});
 // setup and "Joining from another phone?" ask who uses the phone (VIEW-04); nothing is pre-selected
 const whoOf=n=>(document.querySelector(`input[name=${n}]:checked`)||{}).value||'';
-function joinWho(e){const w=whoOf('jwho');$('e-jwho').textContent=w?'':'Pick Swimmer or Parent first.';if(!w){e.preventDefault();e.stopImmediatePropagation();return}DEV.view=w;saveDev()}
+function joinWho(e){const w=whoOf('jwho');$('e-jwho').textContent=w?'':'Pick Swimmer or Grown-up first.';if(!w){e.preventDefault();e.stopImmediatePropagation();return}DEV.view=w;saveDev()}
 $('f-joinfile').addEventListener('click',joinWho);$('f-joingo').addEventListener('click',joinWho,true);
 
 // ----- parent Home (VIEW-09–13, VIEW-17, VIEW-24) -----
@@ -51,7 +51,7 @@ function renderParHome(){const rows=D(),p=P(),evs=evsWith(rows),box=$('par-home'
   const ng=live.filter(o=>!goalFor(o.ev)).length;if(ng&&can)item('goals',`${ng} event${ng>1?'s have':' has'} no goal`,'Set goals ›');
   const nb=nextBday(p.birth),na=ageAt(p.birth,nb),days=Math.round((nb-T)/DAY);
   if(agFor(na)!==agNow()&&days<=120)item('bday',`${esc(p.name)} turns ${na} in ${MN[new Date(nb).getUTCMonth()]} and moves up to ${agFor(na)}. USA cuts get faster then.`);
-  const intro=DEV.parIntro===1?`<p class="ph-intro"><i class="heat-ic">${HEAT}</i><span><b>This is parent view: the same app without the chase. Switch back in More.</b> Hours in the stands, waiting for the events you highlighted on a heat sheet you printed from a water-stained photo your kid took of the coach's copy. You've earned this.</span><button type="button" class="ph-x" data-x="intro" aria-label="Close">×</button></p>`:'';
+  const intro=DEV.parIntro===1?`<p class="ph-intro"><i class="heat-ic">${HEAT}</i><span><b>This is grown-up view: the same app without the chase. Switch back in More.</b> Hours in the stands, waiting for the events you highlighted on a heat sheet you printed from a water-stained photo your kid took of the coach's copy. You've earned this.</span><button type="button" class="ph-x" data-x="intro" aria-label="Close">×</button></p>`:'';
   const todo=`<section class="ph-card" aria-labelledby="ph-td"><h3 class="ph-h" id="ph-td">To do</h3>${td.length?`<ul class="ph-todo">${td.map(t=>`<li><span class="ph-dot" aria-hidden="true"></span><span class="ph-tx">${t.html}</span>${t.act?`<button type="button" class="ph-go" data-go="${t.k}">${t.act}</button>`:''}${t.x?`<button type="button" class="ph-x${t.x==='×'?'':' ph-xt'}" data-x="${t.k}" aria-label="${t.x==='×'?'Close':esc(t.x)}">${esc(t.x)}</button>`:''}</li>`).join('')}</ul>`:'<p class="ph-none">Nothing to do right now.</p>'}</section>`;
   if(nq)parNewsShown(nq);
   // next meet

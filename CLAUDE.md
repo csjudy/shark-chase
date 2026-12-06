@@ -72,7 +72,9 @@ This repo is public: never commit real swimmer data, names, schools or meet sche
   (REL-13), not only in the PR body. Before merging: merge `main`, keep this PR's entry on top, set its date to the merge
   day. The PR check fails without an entry (`tools/changelog.py`, REL-15).
 - Keep CLAUDE.md current with how-to knowledge (commands, build, files, gotchas) in the same PR as the change.
-- On hold, don't start without asking: siblings / more than one swimmer per phone (LATER-01).
+- Several swimmers per phone (families and teams) is decided but not built: the TEAM rows plus SETUP-09, ADD-06/07, MEETS-07,
+  SYNC-07–16, SAMPLE-06, MORE-06. Build it in the stages the ledger's log names: (1) storage, switcher, Team screen; (2) sync
+  format 3 and the review; (3) paste team results.
 - Plain, short replies; say what changed, what was checked, and what CJ needs to do (e.g. reinstall the Home Screen app).
 
 ## How the build works
@@ -113,7 +115,7 @@ app/event.js         event page, chase lanes (renderPool), "Your goal" panel: sh
 app/strengths.js     Strengths view, backup reminder, install help
 app/sync.js          two-phone sync (send/merge files), per-phone access levels, goal-date repair
 app/news.js          versions and release notes: What's new card, big-update page, What's new list, update bar (REL)
-app/parent.js        parent view (VIEW): PAR()/W() for parent words, renderParHome(), parResults(), parGoalCard(), parSheet(), the switch,
+app/parent.js        grown-up view (VIEW; the code says "parent"): PAR()/W() for parent words, renderParHome(), parResults(), parGoalCard(), parSheet(), the switch,
                      the heat-sheet icon (HEAT, filled into every .heat-ic); parent.css hides swimmer-only parts with body[data-view=parent]
 app/sample.js        sample swimmer "Nitro" (made-up 13-year-old boy) loaded from setup, yellow sample bar, erase back to setup
 app/chase_assets.js  top-down lane SVGs: swimmer, shark, BEAST (bear), ORCA, GOAT
@@ -134,7 +136,7 @@ private/             the swimmer's real data (gitignored). Tests use it if prese
 `sharkchase.v1` = `{v, profile, rows, goals, schedule, dismissed, tomb, lastBackup, dirty, backupSnooze, sample?}`
 (`sample: true` only while the sample swimmer is loaded; sample row ids start with `smp-`)
 `sharkchase.device` = `{id, name, access: full|goals|view, view: swimmer|parent, parIntro, parGoat, peers, sentAt, syncSnooze, heroMin, favOnly, pbSeen}` (per phone, never synced;
-`view` = swimmer or parent view (VIEW-01, missing = swimmer); `parIntro` 1 = show parent view's one-time line, 2 = closed; `parGoat` = cuts made that parent view's To do already closed;
+`view` = swimmer or grown-up view (VIEW-01; stored as 'parent', missing = swimmer); `parIntro` 1 = show parent view's one-time line, 2 = closed; `parGoat` = cuts made that parent view's To do already closed;
 `sentAt` = last time this phone sent its changes, for the "N new swims aren't on Mom's phone yet" reminder)
 `sharkchase.goats` = `{event: shark seconds}`: GOATs this phone already celebrated (per phone, never synced)
 `sharkchase.news` = `{seen, first?, firstFor?}`: the version this phone has caught up to, and when the What's new card
@@ -178,8 +180,8 @@ Sync files and backups carry `v` (data format, `FORMAT` = 2 in news.js; a file w
 
 ## Gotchas learned the hard way
 
-- **Parent view (VIEW).** Any new screen or line that says shark, beast or GOAT needs a parent version: `W(swimmer, parent)`
-  for words, `.sw-only` to hide a block, or a `PAR()` branch. Parent view never marks GOATs celebrated (VIEW-12) and never
+- **Grown-up view (VIEW, `PAR()` in code).** Any new screen or line that says shark, beast or GOAT needs a parent version: `W(swimmer, parent)`
+  for words, `.sw-only` to hide a block, or a `PAR()` branch. Grown-up view never marks GOATs celebrated (VIEW-12) and never
   opens the big What's new page (VIEW-13). Tests that submit setup must pick `input[name=who]` (VIEW-04).
 
 - **Duplicate SVG ids paint uncolored.** If the same inline SVG appears twice and the first copy is inside a

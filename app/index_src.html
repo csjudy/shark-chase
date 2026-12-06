@@ -203,7 +203,7 @@ __LAUNCH_STAGE__
       <p class="hint">On the phone that already has Shark Chase, go to <b>More → Sync</b> and tap <b>Send my changes</b>. Send the file to this phone by Messages or AirDrop, save it to Files, then load it here.</p>
       <div class="field whofield" role="radiogroup" aria-labelledby="l-jwho"><span class="legend" id="l-jwho">Who uses this phone?</span>
       <label class="who"><input type="radio" name="jwho" value="swimmer"><span><b>Swimmer</b>The full Shark Chase: chase the shark, beast mode, GOATs.</span></label>
-      <label class="who"><input type="radio" name="jwho" value="parent"><span><b><i class="heat-ic"></i>Parent</b>The same app, plainer: goals, meets and results, without the game.</span></label>
+      <label class="who"><input type="radio" name="jwho" value="parent"><span><b><i class="heat-ic"></i>Grown-up</b>The same app, plainer: goals, meets and results, without the game.</span></label>
       <p class="hint">You can do everything in either view and switch anytime in More.</p>
       <p class="err" id="e-jwho"></p></div>
       <label class="btn pri" for="f-restore" id="f-joinfile" style="display:flex;align-items:center;justify-content:center">Load their file</label>
@@ -255,7 +255,7 @@ __CSFIELD__
     <p class="su-sec">3 · This phone</p>
     <div class="field whofield" role="radiogroup" aria-labelledby="l-who"><span class="legend" id="l-who">Who uses this phone?</span>
       <label class="who"><input type="radio" name="who" value="swimmer"><span><b>Swimmer</b>The full Shark Chase: chase the shark, beast mode, GOATs.</span></label>
-      <label class="who"><input type="radio" name="who" value="parent"><span><b><i class="heat-ic"></i>Parent</b>The same app, plainer: goals, meets and results, without the game.</span></label>
+      <label class="who"><input type="radio" name="who" value="parent"><span><b><i class="heat-ic"></i>Grown-up</b>The same app, plainer: goals, meets and results, without the game.</span></label>
       <p class="hint">You can do everything in either view and switch anytime in More.</p>
       <p class="err" id="e-who"></p></div>
     <button class="btn pri" type="submit">Start chasing</button>
@@ -351,7 +351,7 @@ $('setup').addEventListener('submit',e=>{e.preventDefault();
   if(!/^\d{4}-\d{2}$/.test(birth)){err('e-birth','Pick the month and year they were born.');ok=false}
   else{const a=ageAt(birth,T);if(a<5||a>19){err('e-birth',`That makes them ${a}. Shark Chase is set up for swimmers aged 5 to 19.`);ok=false}}
   if(!sex){err('e-sex','Choose boys or girls standards.');ok=false}
-  const who=(document.querySelector('input[name=who]:checked')||{}).value;err('e-who');if(!who){err('e-who','Pick Swimmer or Parent.');ok=false}   // VIEW-04
+  const who=(document.querySelector('input[name=who]:checked')||{}).value;err('e-who');if(!who){err('e-who','Pick Swimmer or Grown-up.');ok=false}   // VIEW-04
   let customCuts=null;err('e-cuts');
   if($('f-state').value==='custom'){const cuts={},bad=[];$('cut-grid').querySelectorAll('input').forEach(i=>{const n=normTime(i.value);i.classList.toggle('bad',!n.ok);if(!n.ok)bad.push(i.dataset.ev);else if(n.t){i.value=n.t;cuts[i.dataset.ev]=n.t}});
     if(bad.length){err('e-cuts',`Check the time for ${bad.join(', ')}. Use minutes:seconds.hundredths, like 1:05.20, or seconds like 27.40.`);ok=false}

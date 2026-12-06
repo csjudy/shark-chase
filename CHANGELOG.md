@@ -22,9 +22,12 @@ The PR check fails without an entry for the PR's number (REL-15). Put the entry 
 on top of anything that merged meanwhile and set the date to the merge day.
 
 ## 35 · 2026-12-06 · normal
-- App: Parents, there's a new parent view: goals, meets and results without the game. Switch to it in More.
+- App: Parents and coaches, there's a new grown-up view: goals, meets and results without the game. Switch to it in More.
 - App: Swimmers, nothing changes on your phone. The chase is right where you left it.
-- Parent view (VIEW-01–29): per-phone view, setup asks who uses the phone, plain Home (To do, next meet, recent swims, events table), plain results, event page and goal sheet, heat-sheet pill, switch in More / Sync / sample bar.
+- Grown-up view (VIEW-01–29, "Parent view" renamed after #36): per-phone view, setup asks who uses the phone, plain Home (To do, next meet, recent swims, events table), plain results, event page and goal sheet, heat-sheet pill, switch in More / Sync / sample bar.
+
+## 36 · 2026-12-06 · silent
+- Decisions only (no app change): several swimmers per phone for families and coaches. Team screen with plain stats, team meets, swimmer picker and team results paste, multi-file sync review, "Grown-up view" rename (TEAM-01–14, SETUP-09, ADD-06/07, MEETS-07, SYNC-07–16, SAMPLE-06, MORE-06). Built in stages later.
 
 ## 34 · 2026-12-06 · silent
 - Decisions: swimmer view and parent view (VIEW-01–24; SETUP-08, SYNC-06, SAMPLE-05 replace SETUP-01, SYNC-03, SAMPLE-03). To build next.
