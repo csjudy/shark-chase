@@ -384,7 +384,7 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 ## Log
 
 ### 2026-12-06 · Several swimmers: families and teams
-- PR: (link added when opened)
+- PR: https://github.com/csjudy/shark-chase/pull/36
 - Added: TEAM-01–14 (new area TEAM), SETUP-09, ADD-06, ADD-07, MEETS-07, SYNC-07–14, SAMPLE-06, MORE-06, LATER-10 (all to build)
 - Changed: LATER-01 → TEAM-01 (siblings is no longer on hold), SYNC-04 → SYNC-15 (who's behind, per phone), SYNC-06 → SYNC-16
   (icon-only Sync with 2+ swimmers)
