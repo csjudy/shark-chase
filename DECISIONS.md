@@ -101,10 +101,11 @@ replaced IDs.
 | ID | Decision | Why | Where | Test | Status | Since |
 |---|---|---|---|---|---|---|
 | SETUP-02 | High school state defaults to None. | Works outside NY (TECH-10). | `index_src.html` | — | live | 2026-12-05 (recorded) |
-| SETUP-03 | Setup has "Default shark" and "+ Add cuts from another state or club". | — | `sharks/custom.html` | `custom_cuts.py` | live | 2026-12-03 · #1 |
 | SETUP-04 | "Joining from another phone?" sets up from the other phone's sync file or pasted text. | — | `restoreFrom()` | `two_phone_sync.py`, `workflow.py` | live | 2026-12-04 · #11 |
 | SETUP-05 | Solid blue header (no pool texture or rope). On a computer the form is a card with "1 · The swimmer" (two-column fields) and "2 · The shark", plus a side column: How it works, Just looking? (sample), Already use Shark Chase?, privacy note. On a phone, sample and already-use sit above the form, How it works and privacy below. | — | `.setbar`, `aside.su-side` (`display:contents` plus flex `order` on a phone) | `desktop_layout.py` | live | 2026-12-04 · #15 |
-| SETUP-06 | Setup asks for name, birth month and year (two dropdowns), boys or girls, high school state, the default shark, and "Who uses this phone?" (VIEW-04). It doesn't pick a beast or beast % (those are per event, CHASE-03/04). | Short first run. | `#f-bmon`, `#f-byear`, hidden `#f-birth` | `two_phone_sync.py` | partly | 2026-12-04 · #16 |
+| SETUP-06 | Setup has "Default goal" (hint: "your shark in every event") and "+ Add cuts from another state or club". | LOOK-08 wording. | — | — | to build | 2026-12-05 |
+| SETUP-07 | Setup has a second small card under the privacy note (ⓘ): "Built by a swim dad with the help of AI. It's for setting goals and tracking progress, not coaching or medical advice." Its "Read more" opens the full note (MORE-04) in place. On a computer it sits in the side column under the privacy note. | Parents decide at setup; the details are there without leaving it. | `#su-about` in `index_src.html` | `disclaimer.py` | live | 2026-12-05 · #31 |
+| SETUP-08 | Setup asks for name, birth month and year (two dropdowns), boys or girls, high school state, the default goal (SETUP-06), and "Who uses this phone?" (VIEW-04). It doesn't pick a beast or beast % (those are per event, CHASE-03/04). | Short first run. | `#f-bmon`, `#f-byear`, hidden `#f-birth` | `two_phone_sync.py` | partly | 2026-12-04 · #16 |
 
 ## NAV · Navigation
 
@@ -121,7 +122,6 @@ replaced IDs.
 |---|---|---|---|---|---|---|
 | HOME-03 | A card per event: best time, a small lane, the gap to the shark, the shark's time, the latest swim, and the goal bar if there's a goal. | — | `renderHome()` | `sample_swimmer.py` | live | 2026-12-03 · #1 |
 | HOME-04 | Shark cards with a new best this season get an "In training" badge and "Xs more for <beast> mode"; beast cards add "It's sweating." or "You're on its tail." | Matches CHASE-07/08. | `renderHome()`, `seasonPBs()` | `beast_training.py` | live | 2026-12-04 · #12 |
-| HOME-06 | A Goals line links to the Goals view: "N set · N events without one", or "Set your season goals" when there are none. | — | `#home-goals` | `workflow.py` | live | 2026-12-04 · #11 |
 | HOME-07 | A notice warns before a birthday that moves the swimmer up an age group: the shark gets faster then. | Avoids a surprise when cuts change (CHASE-06). | `#home-bday` | — | live | 2026-12-03 · #1 |
 | HOME-08 | Events not swum in the last 365 days fold under "Older events". | Covers a full season plus summer. | `renderHome()` cutoff | — | live | 2026-12-05 (recorded) |
 | HOME-09 | The birthday notice (HOME-07) shows within 120 days of moving up an age group. | Enough time to chase the old cuts. | `renderHome()`, `#home-bday` | — | live | 2026-12-05 (recorded) |
@@ -131,11 +131,12 @@ replaced IDs.
 | HOME-15 | For 2 days after a scheduled meet with no times yet, a "How did <meet> go?" panel with "Add my <meet> times" takes the hero's place, then the hero comes back. It goes as soon as times from that meet are in. "Not this one" is remembered per meet. | Prompts adding times while the meet is fresh, without nagging for a week. | `meetDue()`, `meetNotice()`, `#home-meet`, `dismissed` (`meet:<id>`) | `workflow.py` | live | 2026-12-05 · #22 |
 | HOME-16 | New GOATs and new bests are slides in the hero, first, in the same 5-second cadence: one slide for new GOATs ("New GOAT!", or "Rare air." for two or more; "See the GOAT ›" opens the celebration, then the slide goes), then one per event with a new best in the last 7 days, newest first ("See your swim ›"). Gold edge, rays, a tilted sticker, star dots. The regular GOAT and "last meet" messages skip what an alert already says (decided while building). | Celebrations belong in the hero, not stacked below it as a separate banner. | `heroAlerts()`, `#hero-act` | `home_hero.py`, `goat_celebration.py` | live | 2026-12-05 · #22 |
 | HOME-17 | The hero minimizes (˄) to a one-line bar that keeps showing the message and opens it again; remembered per phone. While a new GOAT is unopened or a new best hasn't been shown, the bar turns gold with "See it ›" and opens the hero on that slide. | The hero takes a lot of room; alerts still get seen. | `#hero-min`, `#hero-bar`, `DEV.heroMin`, `DEV.pbSeen` | `home_hero.py` | live | 2026-12-05 · #22 |
-| HOME-18 | "Your next catches": a swipeable card per shark not caught yet (swum in the last year), closest by % first: time to catch it, the next meet, then the goal with a progress bar and a gear to edit it, or "Plan my <event>" (opens the goal planner) when there is no goal. GOAT events get no card. Stars and buttons hide on view-only phones. | Actionable: what to chase next and a one-tap plan. | `renderCatch()`, `#catch-row` | `home_hero.py` | live | 2026-12-05 · #22 |
 | HOME-19 | Favorite events: a star on each catch card and on the event page. Favorites sync with the swimmer's profile (the whole profile syncs newest-wins). | Both phones see the same favorites. | `profile.favs`, `toggleFav()`, `#e-fav` | `home_hero.py` | live | 2026-12-05 · #22 |
 | HOME-20 | An All / ★ Favorites switch above the catches, per phone, starting on All, filters the catches, the shark chase lanes and Cards, with "Showing your N favorites. Show all events". Strengths always shows every event. | Focus on the events that matter this season. | `DEV.favOnly`, `favNote()` | `home_hero.py` | live | 2026-12-05 · #22 |
 | HOME-21 | Home shows one notice at a time, most important first: What's new (REL-07), unsent swims, backup, things to check, birthday. New GOATs and the meet prompt live in the hero (HOME-15, HOME-16). | One thing to do, not a wall of alerts. | `NOTICES`, `oneNotice()` | `workflow.py`, `release_notes.py` | live | 2026-12-05 · #22 |
 | HOME-22 | Home starts with a hero: a full-width band (a rounded card on a computer) with the beast, shark or GOAT art and one motivating message at a time, changing every 5 seconds; a tap shows the next. Messages: GOAT events, the events where the shark is sweating, by name ("The shark is sweating in your 100 Free"; CHASE nerves level 2+, closest first; 3 or more show a count and list them), else the beast-mode events by name, last meet's biggest drop, the season's drop, days to the next meet, "Keep it up, <name>". Home opens on the first slide. With reduced motion it doesn't change on its own (decided while building). | Motivating and the first thing the swimmer sees. Mockups: "Shark Chase Home header options" canvas. | `heroLines()`, `renderHero()`, `#home-hero` | `home_hero.py` | live | 2026-12-05 · #28 |
+| HOME-23 | "Your next catches": a swipeable card per event swum in the last year whose shark isn't caught, closest by % first ("Chasing the 100 Free shark · USA BB 53.79", time to catch it, the next meet, then the goal date and progress bar with a gear, or "Pick your shark" for a default shark), plus a card for a GOAT event whose default shark is caught: "You caught the 50 Fly shark. Pick your next one." Stars and buttons hide on view-only phones. | A fast swimmer shouldn't sit at GOAT on the default with nothing to chase. | — | — | to build | 2026-12-05 |
+| HOME-24 | A Goals line links to the Goals view: "Goals · 4 set · 3 on the default", or "Set your season goals" when none are set. | LOOK-08 wording. | — | — | to build | 2026-12-05 |
 
 ## ADD · Adding times
 
@@ -151,12 +152,22 @@ replaced IDs.
 
 | ID | Decision | Why | Where | Test | Status | Since |
 |---|---|---|---|---|---|---|
-| GOAL-01 | One goal per event: a shark (a standard or the swimmer's own time), a goal date, an optional focus, the beast and the beast %. | — | `S.goals` | `shark_goal.py` | live | 2026-12-03 · #1 |
 | GOAL-02 | A goal set to a standard follows it live, so USA times move with the age group; a goal set to an own time stays fixed. | — | `target()` | `shark_goal.py` | live | 2026-12-03 · #1 |
-| GOAL-03 | The goal planner starts at the closest faster cut. Focus and beast are under "More options". | The next step is the obvious goal. | `nextShark()` | `workflow.py` | live | 2026-12-04 · #11 |
-| GOAL-04 | "Pick your shark" shows one shark card and a "Change shark" dropdown grouped USA Swimming / High school / Your cuts / Custom ("My own time…"). | One clear choice instead of a wall of chips. | `#e-shsel` | `shark_goal.py` | live | 2026-12-04 · #16 |
 | GOAL-05 | Beaten cuts are ticked ("✓ USA B · 1:04.99 · beaten"), never greyed out. | They're wins, not disabled options. | `#e-shsel` | `shark_goal.py` | live | 2026-12-04 · #16 |
-| GOAL-06 | The Goals view lists every goal with time left to cut and days left. "Set season goals" puts every event on one screen with the closest faster cut, one date (a championship meet from the schedule by default), and Save all. | Set a season in one go. | `#goals` | `workflow.py` | live | 2026-12-04 · #11 |
+| GOAL-07 | The shark is the goal: every event has exactly one shark, either the default (CHASE-05) or one the family picked. A goal is never a second target on top of the shark. | One thing to chase per event; "Chasing" plus "Plan my…" read as two things. | — | — | to build | 2026-12-05 |
+| GOAL-08 | A bridge line, worded the same every time, ties the two words together at the top of the event page's goal panel, the Goals view and season goals: "Your goal is the 100 Free shark. Catch it and you're the GOAT." (event page, LOOK-09) / "Your goal is the shark. Catch it and you're the GOAT." (lists). | Teaches LOOK-08 where both words meet. | — | — | to build | 2026-12-05 |
+| GOAL-09 | The event page panel is titled "Your 100 Free goal" and shows a shark ladder: the next 2–3 faster cuts above your best, the shark (highlighted, wherever it is), your best, the beaten cuts folded into one rung ("✓ 3 caught · show") and "Show all cuts". Beaten cuts stay ticked (GOAL-05). No separate Sectionals/States line. Replaces the Big goal panel with "Dream bigger ›" under the ladder (GOAL-17). | Shows where you sit among the cuts at a glance; mockup "shark_panel_mockup" option b. | — | — | to build | 2026-12-05 |
+| GOAL-10 | Tapping a rung, or "Pick your shark" (which starts on the closest faster cut), opens a sheet: "Make USA A (51.99) your 100 Free goal?", an optional Goal date (meet chips and a date picker), "How hard?" once there's a date, More options (focus, beast, beast %), and a Chase it button. "Chase the next 50 Fly shark ›" from the GOAT celebration opens this sheet with the next cut picked. | One step for shark and date; an accidental tap changes nothing. | — | — | to build | 2026-12-05 |
+| GOAL-11 | One goal per event: its shark (a standard, your own cuts or your own time), an optional goal date, an optional focus, the beast, the beast % and an optional dream (GOAL-17). With no date there is no countdown and no "How hard?". | If the shark is the goal, the date is an extra, not a requirement. | — | — | to build | 2026-12-05 |
+| GOAL-12 | A default shark gets a "default" tag and "USA B is your starting 100 Fly shark. Ready for a faster one? USA BB is 3.1s away." with a Pick your shark button. A picked shark shows its date ("by Champs · 40 days"), a goal progress bar from the best on the day it was picked, and "Back to the default (USA B 1:04.99)" (no "Remove goal"). | The event never goes without a shark; "remove" really means back to the default. | — | — | to build | 2026-12-05 |
+| GOAL-13 | Catching the shark is only ever called GOAT: "You caught the 50 Fly shark · You're the GOAT" with "Pick your next shark ›". No "Goal hit!" and no "Clear this goal". The caught shark stays until a new one is picked. | One name for one moment. | — | — | to build | 2026-12-05 |
+| GOAL-14 | When the goal date passes before the shark is caught, the shark stays and the card says "The date passed. Every race still counts. New date?" with a date picker; the countdown and "How hard?" hide until a new date is set. | A slipped plan gets a gentle nudge, not a silent change. | — | — | to build | 2026-12-05 |
+| GOAL-15 | After a birthday moves the swimmer up an age group, a picked USA shark's card adds "New age group: USA A is now 59.89" (GOAL-02 still applies). | So the faster shark doesn't look like a bug. | — | — | to build | 2026-12-05 |
+| GOAL-16 | A "+ Add a shark" rung at the top of the ladder offers "My own time" (type a time, with the Comfortable / Realistic / Stretch suggestions; it becomes a rung and your goal) and "Cuts from a club or state" (the setup paste editor, CUTS-05; the new set shows on every event's ladder). Editing a set stays in setup (LATER-04). | New club cuts show up mid-season, when you're looking at the event. | — | — | to build | 2026-12-05 |
+| GOAL-17 | One dream per event, saved and synced, shows as a dashed rung at the top of the ladder: "Dream · 49.50 · around Feb 2029". It is never the shark: the lane, beast mode and GOAT ignore it. "Dream bigger ›" sets or changes it with the dream mapper; making a step your goal goes through the GOAL-10 sheet, which says what it replaces. | A home for long-range dreams without a second target. | — | — | to build | 2026-12-05 |
+| GOAL-18 | The Goals view is "Your goals": every goal with its shark, time left to cut and days left (or no date). "Set your season goals" puts every event on one screen with the closest faster cut, one goal date defaulting to a championship meet from the schedule plus a "No date" chip, and Save all. Caught goals show as GOAT, not "Goal hit!". | Set a season in one go; dates are optional (GOAL-11). | — | — | to build | 2026-12-05 |
+| GOAL-19 | Under the focus chips in the goal planner: "Ideas to try. Your coach knows your stroke best." | The chips are the app's only technique tips (some about breathing); the coach decides those. | `#e-focus-note` in `main.html` | `disclaimer.py` | live | 2026-12-05 · #31 |
+| GOAL-20 | Under a Big goal result (only when a path is shown): "A rough guess from your past times, not a promise. Every swimmer grows at their own pace." | The multi-year projection could read as a promise, or discourage a kid whose path looks slow. | `#e-dnote`, `dream()` | `disclaimer.py` | live | 2026-12-05 · #31 |
 
 ## GOAT · GOAT
 
@@ -195,6 +206,10 @@ replaced IDs.
 |---|---|---|---|---|---|---|
 | MEETS-01 | The Meets tab keeps the schedule: date, start time, meet, type, where, home or away, link. | — | `S.schedule` | `edit_meet.py` | live | 2026-12-03 · #1 |
 | MEETS-02 | Meets can be edited after they're added; text that wasn't touched (date ranges, odd start times) is kept as typed. No editing on "Goals and notes" or "View only" phones. | — | Meets tab | `edit_meet.py` | live | 2026-12-03 · #3 |
+| MEETS-03 | The Meets tab goes, top to bottom: a short intro, a big yellow "+ Add meet", the meet sheet card, then "Upcoming meets" heading the list. Add meet opens the form in place (no pop-up) with One meet / Team calendar tabs and Close; adding a meet or importing a calendar closes it. No Add meet on "Goals and notes" or "View only" phones. | Adding meets is the main job here; the heading belongs with the list it names. Replaces the form that sat open at the bottom. | `#mt-open`, `#mt-form`, `mtForm()` | `meets_tab.py` | live | 2026-12-05 · #29 |
+| MEETS-04 | The meet sheet is a blue card with a page drawing and a yellow "Print meet sheet". With no meets, or meets but no races yet, it shows as a dashed placeholder without Print that says what the sheet is and that it'll be ready once a meet (or races) are added. | Families learn the sheet exists before they can print it. | `#mt-sheet` (`.wait`), `renderMeets()` | `meets_tab.py` | live | 2026-12-05 · #29 |
+| MEETS-05 | The intro explains why meets matter (goal dates, one-tap picks when adding times, the Home reminder, the meet sheet) while there are no meets; once there are, it shrinks to one line: "Your meets set goal dates and fill your meet sheet." | New families need the why; returning ones need the list. | `MT_INTRO`, `MT_LINE` | `meets_tab.py` | live | 2026-12-05 · #29 |
+| MEETS-06 | With only past meets, the list says "No upcoming meets. Turn on Show past meets to see earlier ones." With Show past meets on, the heading reads "All meets". | The list never looks empty when meets exist. | `renderMeets()` (`.mt-none`, `#mt-lh`) | `meets_tab.py` | live | 2026-12-05 · #29 |
 
 ## MORE · More
 
@@ -203,6 +218,8 @@ replaced IDs.
 | MORE-01 | Home reminds the family to save a backup file, because everything lives only on the phone. | Data can't be recovered otherwise (TECH-01). | `backupNotice()` | `strengths_backup.py` | live | 2026-12-03 · #1 |
 | MORE-02 | More has install help for adding the app to the Home Screen. | — | `#m-install` | — | live | 2026-12-03 · #1 |
 | MORE-03 | The backup reminder starts at 5 races. It then asks when there's never been a backup, after 30 days with changes, or after 25 changes. "Remind me next week" snoozes it. | — | `backupNotice()` | `strengths_backup.py` | live | 2026-12-05 (recorded) |
+| MORE-04 | More has an "About Shark Chase" panel next to What's new: "Built by a swim dad, not a swim coach, with help from Claude, an AI. It's for setting goals and tracking progress." then four bullets with bold leads: Not coaching (goals, focus tips and Big goal timelines are estimates; your coach knows your swimming best), Not medical advice (ask a doctor about health, injuries or diet), Check official cuts (copied by hand, can be wrong or out of date), Not official (not connected to USA Swimming, NYSPHSAA or any team). The same text is used by setup (SETUP-07). Announced once with a normal What's new card. | One honest place for what the app is and isn't. | `#m-about`, `ABOUT` in main.js | `disclaimer.py` | live | 2026-12-05 · #31 |
+| MORE-05 | Under the Shark times table in More: the cut times were copied by hand and can be wrong or out of date, so check the official sheet before a meet that counts. | That's where families look up cuts. | `#m-std-check` in `main.html` | `disclaimer.py` | live | 2026-12-05 · #31 |
 
 ## DESK · Computer layout
 
@@ -223,6 +240,11 @@ replaced IDs.
 | LOOK-05 | Backgrounds: Grizzly orange, Orca blue, Shark teal underwater, GOAT the Sea Stack (GOAT-01). | — | `app/avatars/` | — | live | 2026-12-03 · #1 |
 | LOOK-06 | Copy is plain, short, kid-friendly and in the second person ("you"). It should appeal to all kids, girls included. | — | — | — | live | 2026-12-03 · #1 |
 | LOOK-07 | No jargon in the app: "cuts" and "time standard" are fine; never "PWA" or "localStorage". | — | — | — | live | 2026-12-03 · #1 |
+| LOOK-08 | "Goal" on paper, "shark" in the water. Planning says goal: the Goals view, the Home Goals line, "Set your season goals", the goal date, the goal progress bar, the "Make … your goal?" sheet, setup's "Default goal". The chase says shark: the lane, the ladder, the status line, catch cards, catching (GOAT), "Chase the next shark", "Pick your shark", the toast "New 100 Free shark: USA A 51.99". Both words mean the same thing (GOAL-07); GOAL-08 ties them together. | Both words carry a feeling: a goal is planned, a shark is chased. A rule, so new screens get it right too. | — | — | to build | 2026-12-05 |
+| LOOK-09 | A shark carries its event's name wherever a line could be read on its own ("the 100 Free shark", "the 500 Free shark is sweating", "You caught the 50 Fly shark"): Home (hero, catch cards), toasts, results, the GOAT screens, the status line, the default copy and the sheet. On the event page the event is named once, in the title and bridge line; the rungs just say "USA A". Goals view and season goals rows are already per event. | Each shark belongs to one event; that's what makes it a goal. | — | — | to build | 2026-12-05 |
+| LOOK-10 | The disclaimer covers four things: not coaching, not medical advice, cut times copied by hand, and no connection to USA Swimming, NYSPHSAA or any team. Short lines say "built by a swim dad with the help of AI"; the full note (MORE-04) names Claude. It never names CJ. | Honest about who made it and how, while keeping the family private (TECH-09). | `ABOUT` in main.js | `disclaimer.py` | live | 2026-12-05 · #31 |
+| LOOK-11 | Disclaimer lines kids see next to tips use the app's voice ("Your coach knows your stroke best"); the full note is plain and written for parents. | One block of text can't speak to both. | `#e-focus-note`, `ABOUT` | `disclaimer.py` | live | 2026-12-05 · #31 |
+| LOOK-12 | No tap-through "I understand" screen, no terms or privacy policy page (those come with an App Store version, LATER-06), and nothing in the walkthrough. | Keeps the first run fun; with no accounts a click-through records nothing; setup already shows the line. | — | `disclaimer.py` | live | 2026-12-05 · #31 |
 
 ## REL · Versions and release notes
 
@@ -262,7 +284,7 @@ replaced IDs.
 | VIEW-07 | More says "Syncing works the same in either view: phones share everything, whichever view each one uses." and the Sync screen says "This phone: Parent view. Views don't affect syncing." | Parents would otherwise wonder if a parent-view phone still gets the kid's swims. | — | — | to build | 2026-12-05 |
 | VIEW-08 | Phones already set up when this ships stay in swimmer view; a What's new line tells parents they can switch in More. | Nothing surprising happens on the kid's phone. | — | — | to build | 2026-12-05 |
 | VIEW-09 | Parent Home, top to bottom: To do (VIEW-11), Next meet, Recent swims (VIEW-17), the events table (VIEW-10), then "Strengths ›" (the Strengths view in plain words). No hero, catches, lanes or beast art. | Parents open the app to do something: to-dos and the next meet first. | — | — | to build | 2026-12-05 |
-| VIEW-10 | The events table lists every event swum in the last year: best, goal with where it comes from ("1:00.29 · USA BB", "2:11.00 · Sectionals", "1:10.00 · Own time", a cut set's name), time to go ("✓ made" when beaten) and goal date. Events with a goal come first; events without one show the default cut greyed as "no goal yet". Tapping a row opens that event's page with its times chart. | One table, so no goal is listed twice. | — | — | to build | 2026-12-05 |
+| VIEW-10 | The events table lists every event swum in the last year: best, goal with where it comes from ("1:00.29 · USA BB", "2:11.00 · Sectionals", "1:10.00 · Own time", a cut set's name), time to go ("✓ made" when beaten) and goal date when there is one (GOAL-11). Events with a goal come first; events without one show the default cut greyed as "no goal yet". Tapping a row opens that event's page with its times chart. | One table, so no goal is listed twice. | — | — | to build | 2026-12-05 |
 | VIEW-11 | Parent Home shows every notice at once as a To do list, each with its action button: "How did <meet> go?" (Add), unsent swims (Send), backup (Back up), things to check, birthday, What's new (VIEW-13), cuts made (VIEW-12), plus "N events have no goal" (Set goals). Swimmer view keeps one at a time (HOME-21). | Parents want the whole checklist. | — | — | to build | 2026-12-05 |
 | VIEW-12 | A new cut made shows in parent view as a To do line ("Made a cut: 50 Free USA BB ✓") and "✓ made" in the table, with no celebration page. It doesn't count as celebrated on that phone, so swimmer view there still celebrates it (GOAT-08). | The celebration belongs to whoever uses swimmer view, e.g. a shared iPad. | — | — | to build | 2026-12-05 |
 | VIEW-13 | In parent view What's new is a To do item (title and lines, See all ›), never the big comic page (REL-11). | Keeps the view plain. | — | — | to build | 2026-12-05 |
@@ -304,6 +326,13 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 
 | ID | Old decision | Replaced by | When |
 |---|---|---|---|
+| GOAL-01 | One goal per event: a shark (a standard or the swimmer's own time), a goal date, an optional focus, the beast and the beast %. | GOAL-11 | 2026-12-05 |
+| GOAL-03 | The goal planner starts at the closest faster cut. Focus and beast are under "More options". | GOAL-10 | 2026-12-05 |
+| GOAL-04 | "Pick your shark" shows one shark card and a "Change shark" dropdown grouped USA Swimming / High school / Your cuts / Custom ("My own time…"). | GOAL-09 | 2026-12-05 |
+| GOAL-06 | The Goals view lists every goal with time left to cut and days left. "Set season goals" puts every event on one screen with the closest faster cut, one date (a championship meet from the schedule by default), and Save all. | GOAL-18 | 2026-12-05 |
+| HOME-06 | A Goals line links to the Goals view: "N set · N events without one", or "Set your season goals" when there are none. | HOME-24 | 2026-12-05 |
+| HOME-18 | "Your next catches": a swipeable card per shark not caught yet (swum in the last year), closest by % first: time to catch it, the next meet, then the goal with a progress bar and a gear to edit it, or "Plan my <event>" (opens the goal planner) when there is no goal. GOAT events get no card. Stars and buttons hide on view-only phones. | HOME-23 | 2026-12-05 |
+| SETUP-03 | Setup has "Default shark" and "+ Add cuts from another state or club". | SETUP-06 | 2026-12-05 |
 | HOME-01 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", unsent swims, backup, things to check, birthday. | HOME-21 | 2026-12-05 |
 | HOME-02 | "How did <meet> go?" shows for a scheduled meet in the last week with no times yet. Hiding it ("Not this one") is remembered per meet. | HOME-15 | 2026-12-05 |
 | HOME-05 | Home switches between Cards, Shark chase (all lanes) and Strengths. | HOME-12 | 2026-12-05 |
@@ -311,21 +340,47 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 | HOME-11 | Home shows one notice at a time, most important first: new GOAT, "How did <meet> go?", What's new (REL-07), unsent swims, backup, things to check, birthday. | HOME-21 | 2026-12-05 |
 | GOAT-03 | Home shows a "New GOAT!" banner once per beaten shark on each phone; beating a faster shark later counts again. | GOAT-08 | 2026-12-05 |
 | REL-08 | The What's new card comes after "New GOAT!" and "How did <meet> go?" and before unsent swims, backup, things to check and birthday (HOME-11). | REL-20 | 2026-12-05 |
-| SETUP-01 | Setup asks for name, birth month and year (two dropdowns), boys or girls, high school state, and the default shark. It doesn't pick a beast or beast % (those are per event, CHASE-03/04). | SETUP-06 | 2026-12-05 |
+| SETUP-01 | Setup asks for name, birth month and year (two dropdowns), boys or girls, high school state, and the default shark. It doesn't pick a beast or beast % (those are per event, CHASE-03/04). | SETUP-08 | 2026-12-05 |
 | SYNC-03 | Sync is a pill in the app bar on every screen (in the sidebar on a computer) that opens the Sync screen: send and receive changes, plus "This phone" (name, access level). More keeps a link to it. | SYNC-06 | 2026-12-05 |
 | SAMPLE-03 | A yellow bar on every tab invites trying things and has Reset sample (back to the original Nitro) and Erase sample (back to setup). Both need a second tap if the person added races. | SAMPLE-05 | 2026-12-05 |
 
 ## Log
 
-### 2026-12-05 · Swimmer view and parent view
+### 2026-12-06 · Swimmer view and parent view
 - PR: https://github.com/csjudy/shark-chase/pull/34
 - Added: VIEW-01–24 (new area VIEW)
-- Changed: SETUP-01 → SETUP-06 (setup asks who uses the phone), SYNC-03 → SYNC-06 (This phone shows the view),
+- Changed: SETUP-01 → SETUP-08 (setup asks who uses the phone), SYNC-03 → SYNC-06 (This phone shows the view),
   SAMPLE-03 → SAMPLE-05 (sample bar offers the other view)
 - Decided while building, for CJ to confirm: the goals table and the events table on parent Home are one table (VIEW-10);
   Strengths says "goal" in parent view (VIEW-20)
 - Out of scope: siblings (LATER-01), coaches, a PIN, any server or synced data change
+- Renumbered SETUP-06 → SETUP-08 after #30 and #31 merged (they took SETUP-06 and SETUP-07).
 - To build in the next PR.
+
+### 2026-12-05 · Disclaimer: built by a swim dad with AI help, not coaching
+- PR: https://github.com/csjudy/shark-chase/pull/31
+- Added: LOOK-10–12, SETUP-07, GOAL-19, GOAL-20, MORE-04, MORE-05
+- Parked: terms and privacy policy pages wait for the App Store version (LATER-06)
+- Decided while building, for CJ to confirm: the "announce once in What's new" call lives in MORE-04 rather than its own REL row
+- Renumbered SETUP-06 → SETUP-07, GOAL-07/08 → GOAL-19/20, LOOK-08–10 → LOOK-10–12 after #30 merged (it took those IDs).
+
+### 2026-12-05 · Goals and sharks
+- PR: https://github.com/csjudy/shark-chase/pull/30
+- Added: GOAL-07–GOAL-18, LOOK-08, LOOK-09, HOME-23, HOME-24, SETUP-06 (all to build)
+- Changed: GOAL-01 → GOAL-11 (goal date optional, dream added), GOAL-03 → GOAL-10 (the sheet starts on the closest faster
+  cut), GOAL-04 → GOAL-09 (shark ladder instead of one card and a dropdown), GOAL-06 → GOAL-18 (optional date, GOAT not
+  "Goal hit!"), HOME-06 → HOME-24, HOME-18 → HOME-23 (caught default sharks get a card), SETUP-03 → SETUP-06 ("Default goal")
+- Kept: GOAL-02 (USA sharks follow the age group), GOAL-05 (beaten cuts ticked), CHASE-05 (default shark from setup)
+- Renumbered HOME-22, HOME-23 → HOME-23, HOME-24 after #28 merged (it took HOME-22).
+- Decided while building, for CJ to confirm (in the build PR): a caught picked shark also gets the HOME-23 card; the
+  GOAL-15 age-group line shows for 30 days; the ladder shows on view-only phones but can't be tapped; older app copies
+  handle a goal with no date
+### 2026-12-05 · Meets tab: Add meet up top, meet sheet card
+- PR: https://github.com/csjudy/shark-chase/pull/29 (mockups on the "Meets tab: Add meet + meet sheet options" design canvas)
+- Added: MEETS-03–05
+- Decided while building: with meets but no races the sheet card waits too ("Add some races…", MEETS-04);
+  only past meets shows "No upcoming meets" with the Show past meets switch, and the heading reads "All meets" when it's on
+  (MEETS-06). CJ kept both as built; MEETS-06 recorded in #32.
 
 ### 2026-12-05 · Hero names the sweating events
 - PR: https://github.com/csjudy/shark-chase/pull/28

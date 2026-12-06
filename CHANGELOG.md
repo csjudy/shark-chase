@@ -21,8 +21,24 @@ Picture: <big updates only, optional: a repo path, e.g. docs/screens/goal_planne
 The PR check fails without an entry for the PR's number (REL-15). Put the entry on top; when merging, keep it
 on top of anything that merged meanwhile and set the date to the merge day.
 
-## 34 · 2026-12-05 · silent
-- Decisions: swimmer view and parent view (VIEW-01–24; SETUP-06, SYNC-06, SAMPLE-05 replace SETUP-01, SYNC-03, SAMPLE-03). To build next.
+## 34 · 2026-12-06 · silent
+- Decisions: swimmer view and parent view (VIEW-01–24; SETUP-08, SYNC-06, SAMPLE-05 replace SETUP-01, SYNC-03, SAMPLE-03). To build next.
+
+## 31 · 2026-12-05 · normal
+- App: New in More: About Shark Chase. Who made it, and what it is (and isn't).
+- App: Goal tips and Big goal timelines now remind you that your coach knows your swimming best.
+- Disclaimer: setup card with Read more, About panel in More, coach line under focus chips, Big goal note, cut-sheet line (LOOK-10–12, SETUP-07, GOAL-19/20, MORE-04/05).
+
+## 30 · 2026-12-05 · silent
+- Decisions only (no app change): the shark is the goal. Shark ladder on the event page, optional goal date, saved dreams, "goal" for planning and "shark" for the chase, sharks named by event (GOAL-07–18, LOOK-08–09, HOME-23–24, SETUP-06). Built in a follow-up PR.
+
+## 32 · 2026-12-05 · silent
+- Ledger only: CJ kept the two Meets tab calls from #29 as built; adds MEETS-06 (past-only meets hint, "All meets" heading).
+
+## 29 · 2026-12-05 · normal
+- App: Add a meet or your team calendar from the big yellow button at the top of Meets.
+- App: Print your meet sheet from its new card, right under it.
+- Meets tab rework (MEETS-03–05): short intro (one line once there are meets), "+ Add meet" opens the form in place with One meet / Team calendar tabs, meet sheet card (dashed placeholder until there's a meet and a race), then "Upcoming meets" heading the list.
 
 ## 28 · 2026-12-05 · normal
 - App: The big message on Home now tells you which events the shark is sweating in.

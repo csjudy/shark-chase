@@ -46,7 +46,7 @@ This repo is public: never commit real swimmer data, names, schools or meet sche
   even if the run is interrupted). A test passes when its last line is `[]`. Add or update tests for what you change.
 - `private/` holds the real swimmer's data: gitignored, never committed, published, uploaded or quoted.
 - **Decisions live in [DECISIONS.md](DECISIONS.md)**, a ledger with an ID per decision (product and technical).
-  Read the rows for the area you're touching before building; cite IDs (e.g. GOAL-03) in commits, tests and code
+  Read the rows for the area you're touching before building; cite IDs (e.g. GOAL-02) in commits, tests and code
   comments; don't undo a decision without asking. Any PR that changes behavior a row describes updates that row in
   the same PR, or stops and asks.
 - **Spot decisions as you work and put them on the ledger**, whether or not `/think-tank` was used. A decision is
@@ -108,6 +108,7 @@ app/main.html        main app markup: Home, Add, Races, Meets, More, Sync, Goals
 DECISIONS.md         decision ledger: what the app does and why (read before building)
 CHANGELOG.md         one entry per PR; the build turns it into the app's version and What's new (REL-04)
 app/main.js          state, routing, Home, Races, More, target()/sharkTime()/sharkOpts()/statusOf(), commit/undo
+                     ABOUT: the disclaimer, written once, filled into More → About and setup's "Read more" (MORE-04)
 app/event.js         event page, chase lanes (renderPool), goal planner + goal card, big goal (dream mapper), meet sheet
 app/strengths.js     Strengths view, backup reminder, install help
 app/sync.js          two-phone sync (send/merge files), per-phone access levels, goal-date repair

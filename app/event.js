@@ -139,9 +139,9 @@ function planner(a=good(D(),EV)){const byT=Date.parse($('e-by').value),pl=byT>T?
 function project(a){const p=bestOf(a),own=ownRate(a),out=[[],[],[]];
   [.5,1,1.6].forEach((mu,k)=>{let t=p.s;for(let m=0;m<=72;m++){const tm=T+m*30.44*DAY,am=ageAt(P().birth,tm);out[k].push({m,t:tm,age:am,s:t});let base=AGERATE(am);if(m<12&&own&&own>base)base=(base+Math.min(own,12))/2;t*=1-base*mu/1200}});
   return{p,paths:out}}
-function dream(){const n=normTime($('e-dream').value),tgt=n.ok?secs(n.t):null,a=good(D(),EV);if(!tgt||!a.length){$('e-dout').hidden=false;$('e-dsum').textContent='Type a time like 25.00 or 1:02.50.';$('e-dtab').innerHTML='';DREAM=null;return}
+function dream(){const n=normTime($('e-dream').value),tgt=n.ok?secs(n.t):null,a=good(D(),EV);if(!tgt||!a.length){$('e-dout').hidden=false;$('e-dsum').textContent='Type a time like 25.00 or 1:02.50.';$('e-dnote').hidden=true;$('e-dtab').innerHTML='';DREAM=null;return}
   const{p,paths}=project(a);
-  if(tgt>=p.s){$('e-dout').hidden=false;$('e-dsum').textContent=`You've already beaten ${fmt(tgt)}. Dream bigger!`;$('e-dtab').innerHTML='';DREAM=null;return}
+  if(tgt>=p.s){$('e-dout').hidden=false;$('e-dsum').textContent=`You've already beaten ${fmt(tgt)}. Dream bigger!`;$('e-dnote').hidden=true;$('e-dtab').innerHTML='';DREAM=null;return}
   const reach=paths.map(ps=>ps.find(x=>x.s<=tgt)),r=reach[1],st=reach[2];
   const when=x=>`${MN[new Date(x.t).getUTCMonth()]} ${new Date(x.t).getUTCFullYear()} (age ${x.age})`;
   let sum=`${fmt(p.s)} to ${fmt(tgt)} is ${gapTxt(p.s-tgt)} (${((p.s-tgt)/p.s*100).toFixed(1)}%). `;
@@ -153,14 +153,29 @@ function dream(){const n=normTime($('e-dream').value),tgt=n.ok?secs(n.t):null,a=
   $('e-dsum').innerHTML=sum+' Each step below is a goal for that season.';
   $('e-dtab').innerHTML=`<tr><td><b>End of season</b></td><td><b>Age</b></td><td><b>Step</b></td></tr>`+cps.map(c=>{const lv=levelOf(EV,c.s,agFor(c.age)),sc=stateCut(EV).t&&c.s<=secs(stateCut(EV).t);const se=sectCut(EV).t&&c.s<=secs(sectCut(EV).t);
     return`<tr><td>Feb ${new Date(c.d).getUTCFullYear()}${c.s<=tgt?' ★':''}</td><td>${c.age}</td><td><b>${fmt(c.s)}</b>${lv?` <span class="opt">USA ${lv}</span>`:''}${sc?' <span class="opt">state cut</span>':se?' <span class="opt">sectionals</span>':''}</td></tr>`}).join('');
-  $('e-dout').hidden=false;DREAM={tgt,cps,p}}
+  $('e-dout').hidden=false;$('e-dnote').hidden=false;DREAM={tgt,cps,p}}  // GOAL-20
 
 // ----- meets -----
 function meetsSorted(){return(S.schedule||[]).map(m=>({...m,t:pdate(m.date)?.t})).filter(m=>m.t!=null).sort((a,b)=>a.t-b.t)}
 const upcomingMeets=()=>meetsSorted().filter(m=>m.t>=T);
-function renderMeets(){const all=meetsSorted(),past=$('mt-past').checked,list=all.filter(m=>past||m.t>=T);
-  $('mt-list').innerHTML=list.length?list.map(m=>{const d=Math.round((m.t-T)/DAY);return`<div class="mt${m.t<T?' past':''}"><div class="mt-d"><b>${MN[new Date(m.t).getUTCMonth()]}</b>${new Date(m.t).getUTCDate()}</div>${DEV.access==='full'?`<button type="button" class="mt-b mt-e" data-id="${esc(m.id)}" aria-label="Edit ${esc(m.meet)}">`:'<div class="mt-b">'}<b>${esc(m.meet)}</b><span>${esc(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(m.t).getUTCDay()])}${m.start?' · '+esc(m.start):''}${m.where?' · '+esc(m.where):''}${d>=0?` · ${d===0?'today':d===1?'tomorrow':'in '+d+' days'}`:''}</span>${DEV.access==='full'?'</button>':'</div>'}<button type="button" class="mt-x full-only" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.meet)}">✕</button></div>`}).join(''):'<div class="empty"><p>No upcoming meets yet. Add them below or import your team calendar. They show up on the meet sheet and as goal dates.</p></div>';
+// MEETS-03..05: the intro is full until there are meets, then one line; the meet sheet card waits (dashed, no Print)
+// until there's a meet and a race; the list and its heading show once there are meets.
+const MT_INTRO='Add your season’s meets. Each one becomes a goal date, a one-tap pick when you add times, and a reminder on Home to add times after it. Your meet sheet is built from them too.';
+const MT_LINE='Your meets set goal dates and fill your meet sheet.';
+function renderMeets(){const all=meetsSorted(),past=$('mt-past').checked,list=all.filter(m=>past||m.t>=T),any=all.length>0,races=evsWith(D()).length>0;
+  $('mt-intro').textContent=any?MT_LINE:MT_INTRO;
+  $('mt-sheet').classList.toggle('wait',!(any&&races));
+  $('mt-sheet-t').textContent=!any?'Add a meet and your meet sheet will be ready here: every event, your best time, the shark to beat, and space to write times at each meet. Print it for the pool deck.'
+    :!races?'Add some races and your meet sheet will be ready here: every event, your best time, the shark to beat, and space to write times at each meet.'
+    :'Every event, your best time, the shark to beat, and space to write times at each meet.';
+  $('mt-lh').hidden=$('mt-pastbox').hidden=!any;$('mt-lh').textContent=past?'All meets':'Upcoming meets';
+  $('mt-list').innerHTML=list.length?list.map(m=>{const d=Math.round((m.t-T)/DAY);return`<div class="mt${m.t<T?' past':''}"><div class="mt-d"><b>${MN[new Date(m.t).getUTCMonth()]}</b>${new Date(m.t).getUTCDate()}</div>${DEV.access==='full'?`<button type="button" class="mt-b mt-e" data-id="${esc(m.id)}" aria-label="Edit ${esc(m.meet)}">`:'<div class="mt-b">'}<b>${esc(m.meet)}</b><span>${esc(['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][new Date(m.t).getUTCDay()])}${m.start?' · '+esc(m.start):''}${m.where?' · '+esc(m.where):''}${d>=0?` · ${d===0?'today':d===1?'tomorrow':'in '+d+' days'}`:''}</span>${DEV.access==='full'?'</button>':'</div>'}<button type="button" class="mt-x full-only" data-id="${esc(m.id)}" aria-label="Remove ${esc(m.meet)}">✕</button></div>`}).join('')
+    :any?'<p class="hint mt-none">No upcoming meets. Turn on Show past meets to see earlier ones.</p>':'';
   $('mt-tip').hidden=!list.length}
+// the Add meet form opens in place under the button (MEETS-03)
+function mtForm(open,tab){$('mt-form').hidden=!open;$('mt-open').hidden=open;$('mt-open').setAttribute('aria-expanded',open);
+  if(tab!=null){[1,2].forEach(i=>{$('mt-t'+i).setAttribute('aria-selected',i===tab);$('mt-p'+i).hidden=i!==tab})}
+  if(open)$('mt-fh').focus();else $('mt-open').focus()}
 function icsParse(text){const lines=text.replace(/\r?\n[ \t]/g,'').split(/\r?\n/),out=[];let e=null;const un=v=>v.replace(/\\n/gi,' ').replace(/\\([,;\\])/g,'$1').trim();
   for(const l of lines){if(l==='BEGIN:VEVENT'){e={};continue}if(l==='END:VEVENT'){if(e)out.push(e);e=null;continue}if(!e)continue;const i=l.indexOf(':');if(i<0)continue;const k=l.slice(0,i).split(';')[0].toUpperCase(),v=l.slice(i+1);e[k]=k==='DTSTART'?v:un(v)}
   return out.map(ev=>{const m=String(ev.DTSTART||'').match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2}))?/);if(!m)return null;const hh=m[4]?+m[4]:0,mm=m[5]||'00';
@@ -200,9 +215,11 @@ $('e-dgo').addEventListener('click',dream);$('e-dream').addEventListener('keydow
 $('e-dgoal').addEventListener('click',()=>{if(!DREAM||!DREAM.cps.length)return;const c=DREAM.cps[0];
   commit(()=>{S.goals=(S.goals||[]).filter(g=>g.event!==EV);S.goals.push({id:uid(),event:EV,target:fmt(c.s),by:new Date(c.d).toISOString().slice(0,10),start:fmt(DREAM.p.s),focus:`Step 1 toward ${fmt(DREAM.tgt)}`,shark:'time',sharkLabel:'Your own time',beast:beastFor(EV),beastPct:pctFor(EV),created:isoToday()})},'First step saved as the goal.',true);$('e-goalbox').scrollIntoView({block:'start'})});
 $('mt-past').addEventListener('change',renderMeets);
+$('mt-open').addEventListener('click',()=>{$('e-ics').textContent='';mtForm(true,1)});$('mt-close').addEventListener('click',()=>mtForm(false));
+$('mt-t1').addEventListener('click',()=>mtForm(true,1));$('mt-t2').addEventListener('click',()=>mtForm(true,2));
 $('mt-list').addEventListener('click',e=>{const ed=e.target.closest('.mt-e');if(ed){openMeet(ed.dataset.id);return}const b=e.target.closest('.mt-x');if(!b)return;const m=(S.schedule||[]).find(x=>x.id===b.dataset.id);commit(()=>{S.schedule=S.schedule.filter(x=>x!==m)},`Removed ${m.meet}.`,true)});
 $('mt-add').addEventListener('click',()=>{const d=$('mt-date').value,n=$('mt-name').value.trim();if(!d||!n){toast('Add a date and a meet name.');return}
-  commit(()=>{(S.schedule=S.schedule||[]).push({id:uid(),date:normDate(d),meet:n,where:$('mt-where').value.trim(),start:''})},`Added ${n}.`,true);$('mt-name').value='';$('mt-where').value=''});
+  commit(()=>{(S.schedule=S.schedule||[]).push({id:uid(),date:normDate(d),meet:n,where:$('mt-where').value.trim(),start:''})},`Added ${n}.`,true);$('mt-date').value=$('mt-name').value=$('mt-where').value='';mtForm(false)});
 // edit a meet: same pattern as the race dialog. Start times are stored like "4:30 PM".
 let MTED=null;
 const to24=s=>{const m=String(s||'').match(/^(\d{1,2}):(\d{2})\s*([AP])M$/i);if(!m)return'';const h=+m[1]%12+(/p/i.test(m[3])?12:0);return`${String(h).padStart(2,'0')}:${m[2]}`};
@@ -220,7 +237,7 @@ $('mted-f').addEventListener('submit',e=>{if(e.submitter&&e.submitter.value!=='s
 $('mted-del').addEventListener('click',()=>{const id=MTED,m=(S.schedule||[]).find(x=>x.id===id);$('mted').close();if(!m)return;commit(()=>{S.schedule=S.schedule.filter(x=>x.id!==id)},`Removed ${m.meet}.`,true)});
 $('mt-ics').addEventListener('change',async e=>{const f=e.target.files[0];e.target.value='';$('e-ics').textContent='';if(!f)return;
   try{const evs=icsParse(await f.text());if(!evs.length){$('e-ics').textContent='No events found in that file.';return}const have=new Set((S.schedule||[]).map(x=>x.id)),upd=evs.filter(n=>have.has(n.id)).length,add=evs.length-upd;
-    commit(()=>{S.schedule=S.schedule||[];evs.forEach(n=>{const o=S.schedule.find(x=>x.id===n.id);if(o)Object.assign(o,n);else S.schedule.push(n)})},`Calendar imported: ${add} added${upd?`, ${upd} updated`:''}.`,true)}
+    commit(()=>{S.schedule=S.schedule||[];evs.forEach(n=>{const o=S.schedule.find(x=>x.id===n.id);if(o)Object.assign(o,n);else S.schedule.push(n)})},`Calendar imported: ${add} added${upd?`, ${upd} updated`:''}.`,true);mtForm(false)}
   catch(x){$('e-ics').textContent='Couldn\'t read that calendar file.'}});
 $('mt-print').addEventListener('click',()=>{if(!evsWith(D()).length){toast('Add some races first.');return}buildSheet();window.print()});
 $('r-chk').addEventListener('click',()=>{CHKONLY=!CHKONLY;renderRaces()});
