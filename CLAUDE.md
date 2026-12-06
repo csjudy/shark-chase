@@ -108,6 +108,7 @@ app/main.html        main app markup: Home, Add, Races, Meets, More, Sync, Goals
 DECISIONS.md         decision ledger: what the app does and why (read before building)
 CHANGELOG.md         one entry per PR; the build turns it into the app's version and What's new (REL-04)
 app/main.js          state, routing, Home, Races, More, target()/sharkTime()/sharkOpts()/statusOf(), commit/undo
+                     ABOUT: the disclaimer, written once, filled into More → About and setup's "Read more" (MORE-04)
 app/event.js         event page, chase lanes (renderPool), "Your goal" panel: shark ladder, pick sheet (`#gs`), dream mapper, add cuts (`#acut`); meet sheet
 app/strengths.js     Strengths view, backup reminder, install help
 app/sync.js          two-phone sync (send/merge files), per-phone access levels, goal-date repair

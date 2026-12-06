@@ -21,12 +21,17 @@ Picture: <big updates only, optional: a repo path, e.g. docs/screens/goal_planne
 The PR check fails without an entry for the PR's number (REL-15). Put the entry on top; when merging, keep it
 on top of anything that merged meanwhile and set the date to the merge day.
 
-## 33 · 2026-12-05 · big · goals
+## 33 · 2026-12-06 · big · goals
 Title: Your goal is the shark!
 - App: Every event shows your shark ladder: the cuts above you, your best, and the shark you're chasing.
 - App: Tap any cut to make it your goal. A goal date is optional now.
 - App: Save a dream time at the top of the ladder, or add your own time or your club's cuts.
 - Builds #30 (GOAL-07–18, LOOK-08–09, HOME-23–24, SETUP-06): "Your <event> goal" panel with the shark ladder, the "Make … your goal?" sheet (optional date, How hard?, focus and beast), back to the default, date passed, age-group line, + Add a shark, saved dreams (Dream bigger replaces Big goal). Home catch cards add caught events and "Pick your shark"; Goals view and season goals take No date; setup says Default goal; sharks carry their event's name. The beast page now opens over the sheet.
+
+## 31 · 2026-12-05 · normal
+- App: New in More: About Shark Chase. Who made it, and what it is (and isn't).
+- App: Goal tips and Big goal timelines now remind you that your coach knows your swimming best.
+- Disclaimer: setup card with Read more, About panel in More, coach line under focus chips, Big goal note, cut-sheet line (LOOK-10–12, SETUP-07, GOAL-19/20, MORE-04/05).
 
 ## 30 · 2026-12-05 · silent
 - Decisions only (no app change): the shark is the goal. Shark ladder on the event page, optional goal date, saved dreams, "goal" for planning and "shark" for the chase, sharks named by event (GOAL-07–18, LOOK-08–09, HOME-23–24, SETUP-06). Built in a follow-up PR.
