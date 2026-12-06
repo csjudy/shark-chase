@@ -72,7 +72,9 @@ This repo is public: never commit real swimmer data, names, schools or meet sche
   (REL-13), not only in the PR body. Before merging: merge `main`, keep this PR's entry on top, set its date to the merge
   day. The PR check fails without an entry (`tools/changelog.py`, REL-15).
 - Keep CLAUDE.md current with how-to knowledge (commands, build, files, gotchas) in the same PR as the change.
-- On hold, don't start without asking: siblings / more than one swimmer per phone (LATER-01).
+- Several swimmers per phone (families and teams) is decided but not built: the TEAM rows plus SETUP-09, ADD-06/07, MEETS-07,
+  SYNC-07–16, SAMPLE-06, MORE-06. Build it in the stages the ledger's log names: (1) storage, switcher, Team screen; (2) sync
+  format 3 and the review; (3) paste team results.
 - Plain, short replies; say what changed, what was checked, and what CJ needs to do (e.g. reinstall the Home Screen app).
 
 ## How the build works
