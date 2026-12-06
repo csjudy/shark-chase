@@ -7,25 +7,29 @@ in its **In progress** section. This file holds the full numbered record and wha
 
 ## How to resume
 
-In a new session on the new repo, with this branch (`claude/serene-gauss-ejpntj`) or its PR merged in:
+In a new session on the new repo, after the patch is applied (see below):
 
 > /think-tank pick up Security. Read docs/handoff/security.md and the In progress entry in DECISIONS.md, then
 > ask round 4 (questions 20–24) and wrap up.
 
-If the new repo doesn't have this branch, paste this whole file into the first message instead.
 
-## Moving the repo (do this first)
+## The repo was copied, not transferred (2026-12-06)
 
-**Transfer** the existing repo instead of starting a fresh one: on GitHub, `csjudy/shark-chase` → Settings →
-General → Danger Zone → Transfer ownership → pick the organization. A transfer keeps all history, PRs, branches
-(this one too) and settings, and GitHub redirects old `github.com/csjudy/shark-chase` links and git remotes. If you
-already made an empty repo named `shark-chase` in the organization, delete it first (the transfer refuses
-a name that's taken). Afterwards: install the Claude GitHub App on the organization, check Settings → Pages
-(source: GitHub Actions), and update the site URL in CLAUDE.md and README.
+CJ copied `csjudy/shark-chase` into the new organization instead of transferring it, and moved an in-flight PR
+over. These decisions arrive as `security-decisions.patch` (apply with `git am`) or, if that fails, by applying
+the DECISIONS.md rows in this file by hand. Things for the new session to sort out:
 
-The old address `csjudy.github.io/shark-chase` stops working once the repo leaves the account (Pages doesn't
-redirect). Keep the `csjudy` account (never rename it), and per TECH-13 add a tiny repo there that shows a
-"Shark Chase moved" note. Testers: save a backup at the old address **before** the transfer, load it at the new one.
+- **Version numbers (REL-02).** The app's version is the PR number, and CHANGELOG.md already has entries up to
+  #38 from the old repo. The new repo's PR numbers start over, so new versions would go backwards and clash with
+  old entries (`tools/changelog.py` might match an old entry). Ask CJ how to handle it before the next PR merges. Recommend:
+  bump the new repo's counter past the old numbers (issues and PRs share the counter, so open and close
+  placeholder issues up to #40), so numbering just continues. The changelog entry for this PR uses the new PR's number, not 38.
+- **Old repo and old address (TECH-13).** `csjudy/shark-chase` still deploys to `csjudy.github.io/shark-chase`.
+  Once testers have moved, replace its site with the one-line "Shark Chase moved" note, close its open PRs
+  (#38 there is this session), and archive it. Keep the `csjudy` account.
+- **Settings to redo on the new repo:** Pages (source: GitHub Actions), the Claude GitHub App on the
+  organization, and later SEC-05 (protect `main`).
+- Update the site URL in CLAUDE.md and README to the new address.
 
 ## What the session found
 
