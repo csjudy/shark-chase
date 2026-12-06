@@ -324,7 +324,7 @@ function fill(p){$('f-name').value=p.name||'';$('f-birth').value=p.birth||'';bir
 function showReady(s){const p=s.profile,a=ageAt(p.birth,T),nb=nextBday(p.birth),na=ageAt(p.birth,nb),d=new Date(nb);
   $('r-hi').textContent=`You're set, ${p.name}!`;
   $('r-line').textContent=`The shark is waiting. Add some times and it'll show which events you're close to catching.`;
-  const facts=[['Age now',String(a)],['Age group',`${agFor(a)} ${p.sex}`],['Next birthday',`Turns ${na} in ${MN[d.getUTCMonth()]} ${d.getUTCFullYear()}`+(agFor(na)!==agFor(a)?` (moves up to ${agFor(na)})`:'')],['Default shark',SHARKNAME(p.target,p)],['High school cuts',p.state==='ny'?`New York (NYSPHSAA), ${p.sex}`:p.state==='custom'&&p.customCuts?`${p.customCuts.label} (${Object.keys(p.customCuts.cuts).length} events)`:'None']];
+  const facts=[['Age now',String(a)],['Age group',`${agFor(a)} ${p.sex}`],['Next birthday',`Turns ${na} in ${MN[d.getUTCMonth()]} ${d.getUTCFullYear()}`+(agFor(na)!==agFor(a)?` (moves up to ${agFor(na)})`:'')],['Default goal',SHARKNAME(p.target,p)],['High school cuts',p.state==='ny'?`New York (NYSPHSAA), ${p.sex}`:p.state==='custom'&&p.customCuts?`${p.customCuts.label} (${Object.keys(p.customCuts.cuts).length} events)`:'None']];
   $('r-facts').innerHTML='';facts.forEach(([k,v])=>{const dt=document.createElement('dt'),dd=document.createElement('dd');dt.textContent=k;dd.textContent=v;$('r-facts').append(dt,dd)});
   const ag=agFor(a),lv=/^(state|sect)$|^c:/.test(p.target)?'B':p.target,tb=$('r-usa-body');tb.innerHTML='';
   $('r-usa-sum').textContent=`See your shark times (USA ${lv}, ${ag} ${p.sex})`;

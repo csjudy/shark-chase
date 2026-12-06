@@ -26,13 +26,13 @@ with sync_playwright() as p:
     # the states the sample is built to show
     def status(ev):
         pg.goto(URL+'#event/'+ev.replace(' ','%20'));pg.wait_for_timeout(500);t=pg.inner_text('#e-status')
-        return 'goat' if 'GOAT' in t else 'beast' if t.startswith('Beast mode') else 'shark' if t.startswith('The shark') else t
+        return 'goat' if 'GOAT' in t else 'beast' if t.startswith('Beast mode') else 'shark' if ' behind the ' in t else t
     want={'50 Free':'goat','50 Back':'goat','100 Free':'beast','500 Free':'beast','100 Fly':'beast','200 Free':'shark','100 Breast':'shark','200 IM':'shark','100 Back':'beast'}
     st={e:status(e) for e in want}
     check('GOAT / beast / shark spread',st==want,st)
     labels={e:(pg.goto(URL+'#event/'+e.replace(' ','%20')),pg.wait_for_timeout(400),pg.inner_text('#e-status'))[2] for e in ['100 Fly','200 Free','100 Back','100 Breast']}
     check('sharks: custom cut, Sectionals, own time, default USA B',
-      'Club champs cuts' in labels['100 Fly'] and 'NY Sectionals' in labels['200 Free'] and 'your goal' in labels['100 Back'] and 'USA B' in labels['100 Breast'],labels)
+      'Club champs cuts' in labels['100 Fly'] and 'NY Sectionals' in labels['200 Free'] and 'Your own time' in labels['100 Back'] and 'USA B' in labels['100 Breast'],labels)
     pg.goto(URL+'#event/100%20Free');pg.wait_for_timeout(900);pg.screenshot(path=OUT+'/sample_event.png')
     pg.goto(URL+'#meets');pg.wait_for_timeout(400)
     check('upcoming meets listed',pg.locator('#mt-list .mt').count()>=6,pg.locator('#mt-list .mt').count())
