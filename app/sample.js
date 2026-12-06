@@ -40,6 +40,7 @@ function sampleState(){
     g('100 Back','time','Your own time','1:10.00',54,'1:13.80','Long pullout off every wall','bear',5),
     g('100 Fly','c:club','Club champs cuts','1:12.00',82,'1:14.90','Breathe every other stroke','bear',3),
     g('200 IM','BB','USA BB','2:26.69',82,'2:35.40','Strong breaststroke leg','orca',3)];
+  goals[2].dream='2:00.00';  // GOAL-17: a dream rung at the top of the 200 Free ladder
   const schedule=[
     {id:'smp-m1',date:txt(-12),start:'4:30 PM',meet:'v. Lakeview',type:'HS dual',where:'Lakeview High School',home:false,url:''},
     {id:'smp-m2',date:txt(-5),start:'9:00 AM',meet:'Holiday Invitational',type:'HS invitational',where:'Central Aquatic Center',home:false,url:''},

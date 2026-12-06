@@ -1,5 +1,5 @@
 """Disclaimer (LOOK-10): setup card with Read more (SETUP-07), About panel in More (MORE-04), cut-sheet line under
-Shark times (MORE-05), the coach line under the focus chips (GOAL-19) and the Big goal note (GOAL-20).
+Shark times (MORE-05), the coach line under the focus chips (GOAL-19) and the dream note (GOAL-20).
 Screenshots at phone 390 and computer 1280."""
 import os,sys;sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)));from _common import *
 from playwright.sync_api import sync_playwright
@@ -37,15 +37,16 @@ with sync_playwright() as p:
         check(f'{w}: cut-sheet line under Shark times',pg.is_visible('#m-std-check') and 'official sheet' in pg.inner_text('#m-std-check'))
         # GOAL-19 / GOAL-20 on an event page
         ev=pg.evaluate("(()=>{const s=JSON.parse(localStorage.getItem('sharkchase.v1'));const g=new Set(s.goals.map(x=>x.event));return s.rows.map(r=>r.event).find(e=>!g.has(e)&&!/Relay/.test(e))})()")
-        pg.goto(URL+'#event/'+ev.replace(' ','%20'));pg.wait_for_timeout(700)  # an event with no goal, so the planner shows
-        pg.click('#e-more summary');pg.wait_for_timeout(150)
+        pg.goto(URL+'#event/'+ev.replace(' ','%20'));pg.wait_for_timeout(700)  # an event with no goal
+        pg.click('.gm-pick');pg.wait_for_timeout(300);pg.click('#e-more summary');pg.wait_for_timeout(150)
         check(f'{w}: coach line under focus chips',pg.is_visible('#e-focus-note') and pg.inner_text('#e-focus-note')=='Ideas to try. Your coach knows your stroke best.')
         pg.locator('#e-focus-note').scroll_into_view_if_needed();pg.screenshot(path=f'{OUT}/disclaimer_focus_{w}.png')
-        check(f'{w}: Big goal note hidden before Map it',not pg.is_visible('#e-dnote'))
+        pg.click('#gs [value=cancel]');pg.wait_for_timeout(200);pg.click('#e-dlink');pg.wait_for_timeout(150)  # Dream bigger (GOAL-17)
+        check(f'{w}: dream note hidden before Map it',not pg.is_visible('#e-dnote'))
         pg.fill('#e-dream','abc');pg.click('#e-dgo');pg.wait_for_timeout(200)
         check(f'{w}: no note on a bad time',not pg.is_visible('#e-dnote'))
         pg.fill('#e-dream','20.00');pg.click('#e-dgo');pg.wait_for_timeout(200)
-        check(f'{w}: Big goal note with a path',pg.is_visible('#e-dnote') and 'not a promise' in pg.inner_text('#e-dnote'),pg.inner_text('#e-dsum'))
+        check(f'{w}: dream note with a path',pg.is_visible('#e-dnote') and 'not a promise' in pg.inner_text('#e-dnote'),pg.inner_text('#e-dsum'))
         pg.locator('#e-dnote').scroll_into_view_if_needed();pg.screenshot(path=f'{OUT}/disclaimer_dream_{w}.png')
         pg.fill('#e-dream','9:59.00');pg.click('#e-dgo');pg.wait_for_timeout(200)
         check(f'{w}: note hides again when already beaten',not pg.is_visible('#e-dnote'),pg.inner_text('#e-dsum'))

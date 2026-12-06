@@ -85,9 +85,6 @@ body[data-access=goals] .full-only,body[data-access=view] .full-only,body[data-a
 input:disabled,select:disabled{opacity:.75;background:var(--card)}
 #d-peers{margin-top:10px}
 
-.e-hs{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 10px}
-.hs{font-size:14px;font-weight:600;padding:5px 10px;border-radius:999px;background:var(--card);color:var(--mute)}
-.hs.made{background:light-dark(#e3f4ea,#12321f);color:var(--ok)}
 .gc-beast{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:8px 0 10px;font-size:15px}
 .gc-swap{min-height:36px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:transparent;color:var(--deep);font:600 14px Barlow,sans-serif;cursor:pointer}
 
@@ -127,3 +124,33 @@ label.btn{display:flex;align-items:center;justify-content:center;cursor:pointer}
 .mt-sheet.wait .mt-pg{opacity:.45;box-shadow:none;border-color:#8fb0cf}
 .mt-lh{margin:6px 0 2px}
 .mt-addbtn[hidden],.mt-lh[hidden],.tog[hidden]{display:none}
+/* ---- your goal: the shark ladder (GOAL-09), the pick sheet (GOAL-10) ---- */
+.bridge{margin:-2px 0 12px;font-size:15px;color:var(--mute)}
+#v-goals>.bridge{margin:4px 0 12px}
+.gm-copy{margin:0 0 10px}.gm-pick{margin:0 0 12px}.gm-small{font-size:14px;color:var(--mute);margin:4px 0 10px}
+.gm-by{margin:0 0 8px;font-size:15px}.gm-age{margin:0 0 10px;font-weight:600;color:var(--blue)}
+.gm-late{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:var(--goldbg);font-size:15px}.gm-late label{display:inline-flex;gap:6px;align-items:center;font-weight:600}
+.gm-late input{font:inherit;padding:4px 6px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.gm-btns{display:flex;flex-wrap:wrap;gap:4px 16px;margin:0 0 10px;font-size:14px}
+.gm-caught{border:2px solid var(--ok);border-radius:12px;padding:10px 14px;margin:0 0 10px;background:light-dark(#e3f4ea,#12321f);color:var(--ok)}.gm-caught p{margin:0}
+.ladder{display:flex;flex-direction:column;gap:4px;margin:4px 0 8px}
+.rung{display:grid;grid-template-columns:20px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;min-height:44px;padding:6px 12px;border:0;border-radius:10px;background:transparent;color:var(--ink);font:inherit;font-size:15px;text-align:left}
+button.rung{cursor:pointer}button.rung:hover{background:light-dark(#f1f5f9,#10263a)}
+.rung .dot{width:14px;height:14px;border-radius:50%;border:2px solid light-dark(#b9c3cf,#4b6278);box-sizing:border-box;display:grid;place-items:center;font:700 14px/1 Barlow,sans-serif;color:var(--blue)}
+.rung .rl small{font-size:13px;font-weight:600;color:var(--mute)}.rung .rl .tag{font:700 11px Barlow,sans-serif;font-style:normal;text-transform:uppercase;letter-spacing:.04em;background:var(--line);color:var(--mute);border-radius:6px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.rung .rt{font:700 22px/1 "Barlow Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.rung.sh{background:light-dark(#eaf3fb,#0d2740);outline:2px solid var(--deep);outline-offset:-2px;font-weight:700}.rung.sh .dot{background:var(--deep);border-color:var(--deep)}.rung.sh .rl small{color:var(--deep)}
+button.rung.sh:hover{background:light-dark(#dcebf8,#12324f)}
+.rung.you{background:var(--goldbg);font-weight:700}.rung.you .dot{background:var(--gold);border-color:light-dark(#06090f,#ffd166)}
+.rung.done{color:var(--ok)}.rung.done .dot{background:var(--ok);border-color:var(--ok)}.rung.sh.done{outline-color:var(--ok);background:light-dark(#e3f4ea,#12321f)}
+.rung.dream .dot{border-style:dashed}.rung.dream{border:2px dashed light-dark(#9fb4c8,#3d5a74)}.rung.dream .rl{font-style:italic}
+.rung.add{color:var(--blue);font-weight:700}.rung.add .dot{border:0;width:auto;height:auto;font-size:20px}
+.rung-add{display:flex;flex-wrap:wrap;gap:8px;padding:2px 12px 8px 42px}.rung-add .btn{min-height:40px;padding:6px 14px;font-size:15px}
+.rung.fold{color:var(--ok);font-weight:700;display:block;padding-left:42px}
+.rung-all{align-self:flex-start;margin-left:30px;font-size:14px}
+.e-dlink{font-weight:700;text-decoration:none;font-size:15px;padding:10px 2px 4px;border-top:1px solid var(--line);width:100%;text-align:left;margin-top:4px}
+#e-dbox{margin-top:8px}#e-ddel{font-size:14px;margin-top:6px}
+.gs-h{font:700 24px/1.15 "Barlow Condensed",sans-serif;margin:0 0 6px;outline:none}#gs-sub{margin:0 0 14px}
+dialog#gs{max-height:calc(100dvh - 32px);overflow:auto}
+/* Home catch cards (HOME-23) */
+.ct-def{margin:auto 0 10px;font-size:14px;opacity:.9}.ct.goat .ct-gap b{color:#ffd166}

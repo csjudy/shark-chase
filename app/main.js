@@ -65,14 +65,25 @@ function sharkTime(ev,key,ag=agNow()){const p=P();
 function sharkOpts(ev){const o=[];LEVELS.forEach(l=>{const x=sharkTime(ev,l);if(x)o.push({key:l,...x})});
   ['sect','state'].forEach(k=>{const x=sharkTime(ev,k);if(x)o.push({key:k,...x})});
   (P().sharks||[]).forEach(c=>{const x=sharkTime(ev,'c:'+c.id);if(x)o.push({key:'c:'+c.id,...x})});return o}
+// goalOf: the event's goal record, if any. A record with shark 'def' only keeps a dream (GOAL-17) and beast settings:
+// the event is still on the default shark. pickOf: a goal the family picked (GOAL-07: the shark is the goal).
 const goalOf=ev=>(S&&S.goals||[]).find(g=>g.event===ev);
+const pickOf=ev=>{const g=goalOf(ev);return g&&g.shark!=='def'?g:null};
 const pctFor=ev=>+(goalOf(ev)?.beastPct)||+P().beastPct||3;
-function target(ev,ag=agNow()){const p=P(),g=goalOf(ev);
-  if(g){const x=g.shark&&g.shark!=='time'?sharkTime(ev,g.shark,ag):null;if(x)return{s:x.s,label:x.label};const s=secs(g.target);if(s)return{s,label:'your goal'}}
+function target(ev,ag=agNow()){const p=P(),g=pickOf(ev);
+  if(g){const x=g.shark&&g.shark!=='time'?sharkTime(ev,g.shark,ag):null;if(x)return{s:x.s,label:x.label};const s=secs(g.target);if(s)return{s,label:'Your own time'}}
   if(p.target==='state'){const c=stateCut(ev);if(c.t)return{s:secs(c.t),label:c.label}}
   if(p.target==='sect'){const c=sectCut(ev);if(c.t)return{s:secs(c.t),label:c.label}}
   const cs=customShark(p);if(cs&&cs.cuts[ev])return{s:secs(cs.cuts[ev]),label:cs.label};
   const lv=/^(state|sect)$|^c:/.test(p.target)?'B':p.target,u=usaCut(p.sex,ag,ev,lv);return u?{s:secs(u),label:`USA ${lv}`}:null}
+// the default shark's key, the same fallback as target() (CHASE-05)
+function defKey(ev){const p=P();if(p.target==='state'&&stateCut(ev).t)return'state';if(p.target==='sect'&&sectCut(ev).t)return'sect';
+  const cs=customShark(p);if(cs&&cs.cuts[ev])return'c:'+cs.id;return/^(state|sect)$|^c:/.test(p.target)?'B':p.target}
+// the event's shark now: {key,s,t,label,picked,g}; key 'time' = your own time. null when there's no time for it.
+function sharkNow(ev){const g=pickOf(ev);
+  if(g){const k=g.shark||'time',x=k!=='time'?sharkTime(ev,k):null;if(x)return{key:k,s:x.s,t:x.t,label:x.label,picked:true,g};
+    const s=secs(g.target);if(s)return{key:'time',s,t:fmt(s),label:'Your own time',picked:true,g}}
+  const k=defKey(ev),x=sharkTime(ev,k);return x?{key:k,s:x.s,t:x.t,label:x.label,picked:false,g:null}:null}
 function levelOf(ev,s,ag=agNow()){let got='';LEVELS.forEach(l=>{const u=usaCut(P().sex,ag,ev,l);if(u&&s<=secs(u))got=l});return got}
 function statusOf(ev,b){const t=target(ev);if(!t||!b)return{k:'none'};const gap=b.s-t.s,pct=gap/t.s*100;
   return{k:gap<=0?'goat':pct<=pctFor(ev)?'beast':'shark',gap,pct,t}}
@@ -82,8 +93,8 @@ const FIN='<svg class="fin" viewBox="0 0 60 40" aria-hidden="true"><path d="M2 2
 // ----- home -----
 function renderHome(){const rows=D(),p=P(),evs=evsWith(rows);
   $('h-home').textContent=`Hi ${p.name}`;
-  $('home-empty').hidden=!!evs.length;{const ng=(S.goals||[]).filter(g=>evs.includes(g.event)).length,open=evs.filter(ev=>!goalFor(ev)).length;$('home-goals').hidden=!evs.length;
-    $('home-goals').innerHTML=ng?`<b>Goals</b> ${ng} set${open?` · ${open} event${open>1?'s':''} without one`:''}<span>›</span>`:`<b>Set your season goals</b> Pick a shark for every event at once<span>›</span>`}
+  $('home-empty').hidden=!!evs.length;{const ng=evs.filter(ev=>goalFor(ev)).length,open=evs.length-ng;$('home-goals').hidden=!evs.length;
+    $('home-goals').innerHTML=ng?`<b>Goals</b> ${ng} set${open?` · ${open} on the default`:''}<span>›</span>`:`<b>Set your season goals</b> Pick a shark for every event at once<span>›</span>`}
 $('cards').innerHTML='';
   const st=evs.map(ev=>{const a=good(rows,ev);return{ev,a,b:bestOf(a),l:latestOf(a)}}).map(o=>({...o,x:statusOf(o.ev,o.b)}));
   const goats=st.filter(o=>o.x.k==='goat').length,beasts=st.filter(o=>o.x.k==='beast').length;
@@ -110,7 +121,7 @@ $('cards').innerHTML='';
       <p class="c-best">${fmt(b.s)}<small>Best · ${esc(b.date)} · ${esc(b.meet)}</small></p>
       ${x.k!=='none'?`<div class="lane" role="img" aria-label="${x.k==='goat'?'Ahead of the shark':'Shark ahead by '+gapTxt(x.gap)}"><span class="fin" style="left:${x.k==='goat'?72:90}%">${FIN}</span><span class="me" style="left:${Math.max(8,pos)}%"></span></div>`:''}
       <p class="c-gap">${gap}</p>${x.t?`<p class="c-std">Shark: ${fmt(x.t.s)} (${esc(x.t.label)})${lv?` · Your best is a USA ${lv} time`:''}</p>`:''}
-      <p class="c-last">${last}</p>${(()=>{const gl=goalFor(ev);if(!gl)return'';const q=goalProgress(gl,b);return`<div class="c-goal"><span>${q.hit?'Goal hit!':`Goal ${esc(gl.target)} by ${esc(normDate(gl.by).replace(/, \d{4}$/,''))}`}</span><div class="gbar"><i style="width:${Math.round(q.prog*100)}%"></i></div></div>`})()}${l.d.t<cutoff?`<p class="c-old">Last swum ${esc(l.date)}</p>`:''}`;
+      <p class="c-last">${last}</p>${(()=>{const gl=goalFor(ev);if(!gl)return'';const q=goalProgress(gl,b);return`<div class="c-goal"><span>${q.hit?`Caught the ${esc(ev)} shark · GOAT`:`Goal ${esc(gl.target)}${gl.by?` by ${esc(byName(gl))}`:''}`}</span><div class="gbar"><i style="width:${Math.round(q.prog*100)}%"></i></div></div>`})()}${l.d.t<cutoff?`<p class="c-old">Last swum ${esc(l.date)}</p>`:''}`;
     (l.d.t<cutoff?olderBox.querySelector('.cards'):$('cards')).append(c)});
   if(olderBox)$('cards').after(olderBox);document.querySelectorAll('#v-home .older').forEach(d=>d!==olderBox&&d.remove());
   const ck=checks().length;$('home-chk').hidden=!ck;if(ck)$('home-chk').textContent=`${ck} thing${ck>1?'s':''} to check in your races. Tap to review.`;
@@ -129,22 +140,22 @@ function goatsDone(){const seen=goatsSeen();NEWGOATS.forEach(o=>seen[o.ev]=o.x.t
 
 // ----- See the GOAT: a celebration page. One new GOAT shows it big with the next shark to chase;
 // two or more show a card for each. "Chase" opens that event's goal planner with the next shark picked. -----
-let NEXT=null; // {ev,key,set}: the shark to pre-pick in the goal planner
+let NEXT=null; // {ev,key,set}: the shark the event page's sheet opens on (GOAL-10)
 function nextShark(ev,s){return sharkOpts(ev).filter(o=>o.s<s-.004).sort((a,b)=>b.s-a.s)[0]||null}
 const SAYS=['You worked for this. Enjoy it. Then go find a faster shark.','Greatest of all time. For now. The next shark is already circling.','That\'s what all those early practices were for.'];
-function chase(ev){const n=nextShark(ev,bestOf(good(D(),ev)).s);NEXT={ev,key:n?n.key:'time'};closeCel();location.hash=evHash(ev);
-  setTimeout(()=>{const p=$('e-planner');p&&!p.hidden&&p.scrollIntoView({block:'start'})},60)}
+// opens the event page with the "Make … your goal?" sheet on the next shark (GOAL-10)
+function chase(ev,key){NEXT={ev,key:key||pickKey(ev)};closeCel();if(location.hash===evHash(ev))renderEvent();else location.hash=evHash(ev)}
 function showCel(list){if(!list.length)return;const one=list.length===1,o=list[0],nums=['','one','two','three','four','five','six'];
   $('gc-stamp').hidden=one;$('gc-stamp').innerHTML=one?'':`${list.length} new<br>GOATs!`;
   $('gc-eye').hidden=!one;$('gc-time').hidden=!one;$('gc-say').hidden=!one;$('gc-next').hidden=!one;$('gc-go').hidden=!one;
   $('gc-cards').hidden=one;$('gc-dots').hidden=one;
   if(one){const n=nextShark(o.ev,o.b.s);
     $('gc-eye').textContent=`${o.ev} · ${o.b.meet}`;$('gc-h').textContent='You\'re the GOAT!';
-    $('gc-time').innerHTML=`<b>${esc(fmt(o.b.s))}</b> ${esc(gapTxt(-o.x.gap))} faster than your shark (${esc(o.x.t.label)} ${esc(fmt(o.x.t.s))}).`;
+    $('gc-time').innerHTML=`<b>${esc(fmt(o.b.s))}</b> ${esc(gapTxt(-o.x.gap))} faster than your ${esc(o.ev)} shark (${esc(o.x.t.label)} ${esc(fmt(o.x.t.s))}).`;
     $('gc-say').textContent=SAYS[o.ev.length%SAYS.length];
-    $('gc-next').innerHTML=n?`<p class="gn-k">Next shark</p><p class="gn-t">${esc(n.t)}</p><p class="gn-l">${esc(n.label)} · ${esc(gapTxt(o.b.s-n.s))} to go</p>`:
+    $('gc-next').innerHTML=n?`<p class="gn-k">Next ${esc(o.ev)} shark</p><p class="gn-t">${esc(n.t)}</p><p class="gn-l">${esc(n.label)} · ${esc(gapTxt(o.b.s-n.s))} to go</p>`:
       `<p class="gn-k">Next shark</p><p class="gn-l">You've beaten every cut we have for the ${esc(o.ev)}. Pick your own time next.</p>`;
-    $('gc-go').textContent=n?'Chase the next shark ›':'Set your own time ›';$('gc-go').onclick=()=>chase(o.ev)}
+    $('gc-go').textContent=n?`Chase the next ${o.ev} shark ›`:'Set your own time ›';$('gc-go').onclick=()=>chase(o.ev)}
   else{$('gc-h').textContent=`Rare air, ${P().name}.`;
     $('gc-say').hidden=false;$('gc-say').textContent=`Most swimmers never catch their shark. You caught ${nums[list.length]||list.length}.`;
     $('gc-cards').innerHTML=list.map(g=>{const n=nextShark(g.ev,g.b.s);return`<div class="gcard"><p class="gk-top"><b>${esc(g.ev)}</b><b class="gk-t">${esc(fmt(g.b.s))}</b></p>
@@ -183,7 +194,7 @@ function resHero(h){const box=$('res-hero'),m=$('res-meter');box.hidden=m.hidden
   let L,fill,mark,a,b,msg;
   if(k==='training'){L=Math.max(wx?wx.pct:0,x.pct+p,p*2);fill=1-x.pct/L;mark=1-p/L;a=wx?`Was ${wx.pct.toFixed(1)}% behind`:'';b=`Now ${x.pct.toFixed(1)}% · beast at ${p}%`;msg=`${gapTxt(toBeast(ev,x))} more and your ${N} goes beast mode.`}
   else{L=Math.max(wx?wx.gap:0,x.gap*2,.01);fill=1-x.gap/L;mark=1;a=wx?`Was ${gapTxt(wx.gap)} behind`:'';b=`Now ${gapTxt(x.gap)} · the shark`;
-    msg=`${gapTxt(x.gap)} from catching ${x.t.label==='your goal'?'your goal':x.t.label} ${fmt(x.t.s)}.`+(k==='unlocked'?` You're within ${p}% now.`:h.l===3?' One more swim like that.':' Keep closing in.')}
+    msg=`${gapTxt(x.gap)} from catching ${x.t.label==='Your own time'?'your own time':x.t.label} ${fmt(x.t.s)}.`+(k==='unlocked'?` You're within ${p}% now.`:h.l===3?' One more swim like that.':' Keep closing in.')}
   $('rm-k').textContent=`${ev} · ${k==='training'?'training to beast mode':'closing in on the shark'}`;
   $('rm-fill').style.width=Math.round(Math.max(.04,Math.min(1,fill))*100)+'%';$('rm-mark').style.left=`calc(${Math.round(mark*100)}% - 2px)`;
   $('rm-a').textContent=a;$('rm-b').textContent=b;$('rm-m').textContent=msg;
@@ -211,7 +222,7 @@ function showResults(ids,before){const rows=D(),set=new Set(ids),added=rows.filt
   const meets=[...new Set(added.map(r=>r.meet))];
   $('res-k').textContent=meets.length===1?`${meets[0]} · ${added[0].date}`:`${added.length} swims added`;
   const hh=goats.length?resHero(null):resHero(heroes.sort((a,b)=>b.rank-a.rank)[0]);
-  $('res-h').textContent=hh&&!goats.length?hh:goats.length?(goats.length>1?`${goats.length} sharks caught!`:'You caught the shark!'):pbs?`${pbs} new best${pbs>1?'s':''}!`:beasts?'Beast mode!':added.length>1?'Swims added':'Swim added';
+  $('res-h').textContent=hh&&!goats.length?hh:goats.length?(goats.length>1?`${goats.length} sharks caught!`:`You caught the ${goats[0].ev} shark!`):pbs?`${pbs} new best${pbs>1?'s':''}!`:beasts?'Beast mode!':added.length>1?'Swims added':'Swim added';
   $('res-drop').textContent=dropTxt(seasonDrops(rows))||(pbs?'':'Every race counts. The next one could be the drop.');
   $('res-list').innerHTML=out.map(({r,tags})=>`<li class="rs${tags.length?' hit':''}"><span class="rs-ev">${esc(r.event)}</span><b class="rs-t">${esc(r.time)}</b>${tags.length?`<span class="rs-tags">${tags.map(([k,t])=>`<i class="tg tg-${k}">${esc(t)}</i>`).join('')}</span>`:''}</li>`).join('');
   const u=unsent();$('res-sync').hidden=!u;if(u)$('res-sync-t').textContent=unsentTxt(u)+' Send them so both phones match.';
@@ -259,18 +270,18 @@ $('a-ev').addEventListener('change',evChips);$('a-meet').addEventListener('input
 function renderAdd(){renderRecent();meetChips();evChips()}
 
 // ----- Goals: every goal in one list, and season goals for every event on one screen -----
-function renderGoals(){const rows=D(),gs=(S.goals||[]).slice().sort((a,b)=>(ORDER.indexOf(a.event)+1||99)-(ORDER.indexOf(b.event)+1||99));
+function renderGoals(){const rows=D(),gs=(S.goals||[]).filter(g=>g.shark!=='def').sort((a,b)=>(ORDER.indexOf(a.event)+1||99)-(ORDER.indexOf(b.event)+1||99));
   $('g-list').innerHTML=gs.length?gs.map(g=>{const b=bestOf(good(rows,g.event)),q=goalProgress(g,b),t=target(g.event);
     return`<a class="goalrow${q.hit?' hit':''}" href="${evHash(g.event)}"><span class="gl-top"><b class="gl-ev">${esc(g.event)}</b><b class="gl-t">${esc(fmt(t?.s||secs(g.target)))}</b></span>
-      <span class="gl-m">${esc(t&&t.label!=='your goal'?t.label:'Your own time')} · by ${esc(normDate(g.by))}</span><span class="gbar"><i style="width:${Math.round(q.prog*100)}%"></i></span>
-      <span class="gl-s">${q.hit?'<b class="up">Goal hit!</b>':`<b>${gapTxt(q.now-q.st)}</b> left to cut · ${q.days<0?'date passed':q.days===0?'today':`${q.days} day${q.days===1?'':'s'} left`}`}${b?` · best ${esc(fmt(b.s))}`:''}</span></a>`}).join(''):
-    `<div class="empty"><p><b>No goals yet.</b> A goal picks the shark for an event. Set them all at once below, or one at a time on any event.</p></div>`;
+      <span class="gl-m">${esc(t?t.label:'Your own time')}${g.by?` · by ${esc(byName(g))}`:' · no date'}</span><span class="gbar"><i style="width:${Math.round(q.prog*100)}%"></i></span>
+      <span class="gl-s">${q.hit?`<b class="up">GOAT</b> · caught the ${esc(g.event)} shark`:`<b>${gapTxt(q.now-q.st)}</b> left to cut${q.days==null?'':` · ${q.days<0?'date passed':q.days===0?'today':`${q.days} day${q.days===1?'':'s'} left`}`}`}${b?` · best ${esc(fmt(b.s))}`:''}</span></a>`}).join(''):
+    `<div class="empty"><p><b>No goals yet.</b> Every event chases its default shark until you pick one. Set them all at once below, or one at a time on any event.</p></div>`;
   $('g-open').hidden=!$('g-season').hidden||!evsWith(rows).length;$('g-open').textContent=gs.length?'Set season goals for more events':'Set your season goals'}
 function champMeet(){const up=upcomingMeets().filter(m=>m.t>T+13*DAY&&m.t<T+200*DAY);return up.filter(m=>/champ|sectional|state|final|conference|league meet/i.test(m.meet)).pop()||up.filter(m=>m.t<T+120*DAY).pop()||null}
 function openSeason(){location.hash='goals';$('g-season').hidden=false;const opts=[],cm=champMeet();
   if(cm)opts.push([`${cm.meet} · ${shortDate(cm.t)}`,isoOf(cm.t)]);
   upcomingMeets().filter(m=>m.t>T+13*DAY&&m!==cm&&(!cm||m.id!==cm.id)).slice(0,2).forEach(m=>opts.push([`${m.meet} · ${shortDate(m.t)}`,isoOf(m.t)]));
-  [['8 weeks',56],['12 weeks',84]].forEach(([l,d])=>opts.push([l,isoOf(T+d*DAY)]));
+  [['8 weeks',56],['12 weeks',84]].forEach(([l,d])=>opts.push([l,isoOf(T+d*DAY)]));opts.push(['No date',''])
   $('g-by').value=opts[0][1];$('g-dates').innerHTML=opts.map(([l,v],i)=>`<button type="button" class="chip" data-v="${v}" aria-pressed="${i===0}">${esc(l)}</button>`).join('');
   const rows=D();$('g-rows').innerHTML=evsWith(rows).filter(ev=>latestOf(good(rows,ev)).d.t>=T-365*DAY).map(ev=>{const b=bestOf(good(rows,ev)),g=goalFor(ev),fast=sharkOpts(ev).filter(o=>o.s<b.s-.004).sort((a,c)=>c.s-a.s),n=fast[0];
     const has=g&&!goalProgress(g,b).hit;
@@ -281,13 +292,13 @@ $('g-open').addEventListener('click',openSeason);
 $('g-cancel').addEventListener('click',()=>{$('g-season').hidden=true;renderGoals()});
 $('g-dates').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;$('g-by').value=b.dataset.v;$('g-dates').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x===b))});
 $('g-by').addEventListener('change',()=>$('g-dates').querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===$('g-by').value)));
-$('g-save').addEventListener('click',()=>{const by=$('g-by').value;if(!by||Date.parse(by)<=T){toast('Pick a goal date in the future.');return}
+$('g-save').addEventListener('click',()=>{const by=$('g-by').value;if(by&&Date.parse(by)<=T){toast('Pick a goal date in the future, or No date.');return}
   const rows=D(),picks=[...$('g-rows').querySelectorAll('.sgr')].filter(r=>r.querySelector('input:checked')).map(r=>{const ev=r.dataset.ev,key=r.querySelector('select').value,o=sharkOpts(ev).find(x=>x.key===key);return o&&{ev,o}}).filter(Boolean);
   if(!picks.length){toast('Tick at least one event.');return}
   $('g-season').hidden=true;
-  commit(()=>{S.goals=S.goals||[];picks.forEach(({ev,o})=>{const old=goalFor(ev);S.goals=S.goals.filter(g=>g.event!==ev);
-    S.goals.push({id:uid(),event:ev,shark:o.key,sharkLabel:o.label,target:o.t,by,start:fmt(bestOf(good(rows,ev)).s),focus:old?.focus||'',beast:beastFor(ev),beastPct:pctFor(ev),created:isoToday()})})},
-    `Saved ${picks.length} goal${picks.length>1?'s':''}. Each event's shark is set.`,true);window.scrollTo(0,0)});
+  commit(()=>{S.goals=S.goals||[];picks.forEach(({ev,o})=>{const old=goalFor(ev),rec=goalOf(ev);S.goals=S.goals.filter(g=>g.event!==ev);
+    S.goals.push({id:uid(),event:ev,shark:o.key,sharkLabel:o.label,target:o.t,by,start:fmt(bestOf(good(rows,ev)).s),focus:old?.focus||'',beast:beastFor(ev),beastPct:pctFor(ev),created:isoToday(),...(rec&&rec.dream?{dream:rec.dream}:{})})})},
+    `Saved ${picks.length} goal${picks.length>1?'s':''}. Each one is a new shark to chase.`,true);window.scrollTo(0,0)});
 
 // ----- Home hero: a big rotating message with the beast, shark or GOAT. Minimize per phone (DEV.heroMin).
 // For 2 days after a scheduled meet with no times yet, the "How did <meet> go?" panel (#home-meet) takes its place. -----
@@ -297,13 +308,13 @@ const andList=a=>a.length===1?a[0]:a.slice(0,-1).join(', ')+' and '+a[a.length-1
 // alert slides go first: new GOATs (until opened), then new bests from the last 7 days (one per event, newest first)
 function heroAlerts(st,rows){const A=[];
   if(NEWGOATS.length){const n=NEWGOATS.length,o=NEWGOATS[0],open=()=>{const g=NEWGOATS.slice();goatsDone();showCel(g);renderHome()};
-    A.push(n===1?{alert:'goat',art:'goat',stk:'New GOAT!',pre:`${o.ev} · ${fmt(o.b.s)}`,big:'GOAT!',post:`You beat the shark by ${gapTxt(o.x.gap)}.`,btn:'See the GOAT ›',act:open}
+    A.push(n===1?{alert:'goat',art:'goat',stk:'New GOAT!',pre:`${o.ev} · ${fmt(o.b.s)}`,big:'GOAT!',post:`You beat the ${o.ev} shark by ${gapTxt(o.x.gap)}.`,btn:'See the GOAT ›',act:open}
       :{alert:'goat',art:'goat',stk:`${n} new GOATs!`,pre:andList(NEWGOATS.map(o=>o.ev)),big:'Rare air.',post:`${n===2?'Two':n} sharks down.`,btn:'See the GOATs ›',act:open})}
   const ng=new Set(NEWGOATS.map(o=>o.ev)),pbs=[];
   st.forEach(o=>{const{ev,a,b,x}=o;if(ng.has(ev)||!b||b.d.t<T-7*DAY)return;const prev=bestOf(a.filter(r=>r.d.t<b.d.t));if(!prev||prev.s-b.s<.005)return;
     const l=nerves(ev,x),bk=beastFor(ev);
     pbs.push({t:b.d.t,alert:'pb',id:b.id,art:x.k==='beast'?(l===3?'nerv3_'+bk:'nerv'+Math.max(1,l)):x.k==='goat'?'goat':bk+'_train',stk:'New best!',pre:`${ev} · ${fmt(b.s)}`,big:`${gapTxt(prev.s-b.s)} faster`,
-      post:x.k==='goat'?'Still the GOAT.':x.k==='beast'?`${gapTxt(x.gap)} from the shark.${l>1?' It\'s sweating.':''}`:x.k==='shark'?`${gapTxt(toBeast(ev,x))} more for ${BNAME(ev)} mode.`:'',
+      post:x.k==='goat'?'Still the GOAT.':x.k==='beast'?`${gapTxt(x.gap)} from the ${ev} shark.${l>1?' It\'s sweating.':''}`:x.k==='shark'?`${gapTxt(toBeast(ev,x))} more for ${BNAME(ev)} mode.`:'',
       btn:'See your swim ›',act:()=>{location.hash=evHash(ev)}})});
   return A.concat(pbs.sort((a,b)=>b.t-a.t))}
 // the first alert this phone hasn't seen yet turns the minimized bar gold (GOATs until opened, new bests until shown)
@@ -360,20 +371,25 @@ $('fav-only').addEventListener('click',()=>setFavOnly(true));
 const STAR=on=>`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4L2.8 9.5l6.4-.8z" fill="${on?'#ffd166':'none'}"/></svg>`;
 const GEAR='<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3M5.3 5.3l2.1 2.1M16.6 16.6l2.1 2.1M5.3 18.7l2.1-2.1M16.6 7.4l2.1-2.1"/></svg>';
 function renderCatch(st,cutoff){const fv=favOn(),can=DEV.access!=='view';
-  const all=st.filter(o=>(o.x.k==='beast'||o.x.k==='shark')&&o.l.d.t>=cutoff).sort((a,b)=>a.x.pct-b.x.pct),list=all.filter(o=>!fv||isFav(o.ev));
+  // HOME-23: sharks not caught yet, closest by % first, then events whose shark is caught (pick the next one)
+  const recent=st.filter(o=>o.l.d.t>=cutoff),chasing=recent.filter(o=>o.x.k==='beast'||o.x.k==='shark').sort((a,b)=>a.x.pct-b.x.pct),
+    all=chasing.concat(recent.filter(o=>o.x.k==='goat')),list=all.filter(o=>!fv||isFav(o.ev));
   $('home-catch').hidden=!st.length;if(!st.length)return;
   $('fav-all').setAttribute('aria-pressed',!fv);$('fav-only').setAttribute('aria-pressed',fv);
   const none=fv&&!list.length;$('catch-none').hidden=!none;
   if(none)$('catch-none').textContent=favs().length?'None of your favorites has a shark left to catch. Nice.':'No favorites yet. Tap the ☆ on any event to add it. Favorites show here, in the shark chase and on Cards.';
   if(!fv&&!all.length){$('catch-none').hidden=false;$('catch-none').textContent='Every shark is caught. Open an event to pick a faster one.'}
   const m=upcomingMeets()[0],md=m?Math.round((m.t-T)/DAY):0,nx=m?`<p class="ct-next">Next shot: ${esc(m.meet)} · ${esc(shortDate(m.t))} · ${md<=0?'today':md===1?'tomorrow':md+' days'}</p>`:'';
-  $('catch-row').innerHTML=list.map((o,k)=>{const{ev,x}=o,g=goalFor(ev),f=isFav(ev),b=o.b;let body;
-    if(g){const q=goalProgress(g,b);body=`<div class="ct-goal"><p><span>Your goal: <b>${esc(g.target)}</b></span><span>by ${esc(normDate(g.by).replace(/, \d{4}$/,''))}</span></p><div class="gbar"><i style="width:${Math.round(q.prog*100)}%"></i></div></div>`}
-    else body=can?`<button type="button" class="ct-plan" data-plan="${esc(ev)}">Plan my ${esc(ev)}</button>`:'';
-    return`<article class="ct" data-ev="${esc(ev)}"><div class="ct-top"><span class="ct-tag">${k+1} of ${list.length} · ${x.k==='beast'?'Beast mode':'Chasing'}</span><span class="ct-btns">
+  $('catch-row').innerHTML=list.map((o,k)=>{const{ev,x}=o,g=goalFor(ev),f=isFav(ev),b=o.b,goat=x.k==='goat';let body,mid;
+    if(goat){mid=`<p class="ct-gap ct-goat"><b>GOAT</b><span>You caught the<br>${esc(ev)} shark</span></p><p class="ct-next">Pick your next one.</p>`;
+      body=can?`<button type="button" class="ct-plan" data-plan="${esc(ev)}">Pick your next shark</button>`:''}
+    else{mid=`<p class="ct-gap"><b>${gapTxt(x.gap)}</b><span>to catch the<br>${esc(ev)} shark</span></p>${nx}`;
+      if(g){const q=goalProgress(g,b);body=`<div class="ct-goal"><p><span>Your goal: <b>${esc(x.t.label==='Your own time'?'':x.t.label+' ')}${esc(fmt(x.t.s))}</b></span>${g.by?`<span>by ${esc(byName(g))}</span>`:''}</p><div class="gbar"><i style="width:${Math.round(q.prog*100)}%"></i></div></div>`}
+      else body=`<p class="ct-def">Shark: ${esc(x.t.label)} ${esc(fmt(x.t.s))} · default</p>`+(can?`<button type="button" class="ct-plan" data-plan="${esc(ev)}">Pick your shark</button>`:'')}
+    return`<article class="ct${goat?' goat':''}" data-ev="${esc(ev)}"><div class="ct-top"><span class="ct-tag">${k+1} of ${list.length} · ${goat?'Caught':x.k==='beast'?'Beast mode':'Chasing'}</span><span class="ct-btns">
       ${can?`<button type="button" class="ct-star" data-fav="${esc(ev)}" aria-pressed="${f}" aria-label="${f?'Remove':'Add'} ${esc(ev)} ${f?'from':'to'} favorites">${STAR(f)}</button>`:''}
-      ${g&&can?`<a class="ct-gear" href="${esc(evHash(ev))}" data-gear="${esc(ev)}" aria-label="Edit your ${esc(ev)} goal">${GEAR}</a>`:''}</span></div>
-      <p class="ct-gap"><b>${gapTxt(x.gap)}</b><span>to catch the<br>${esc(ev)} shark</span></p>${nx}${body}</article>`}).join('');
+      ${g&&can&&!goat?`<a class="ct-gear" href="${esc(evHash(ev))}" data-gear="${esc(ev)}" aria-label="Edit your ${esc(ev)} goal">${GEAR}</a>`:''}</span></div>
+      ${mid}${body}</article>`}).join('');
   $('catch-dots').innerHTML=list.length>1?list.map((_,k)=>`<i${k?'':' class="on"'}></i>`).join(''):''}
 $('catch-row').addEventListener('click',e=>{const s=e.target.closest('[data-fav]'),pl=e.target.closest('[data-plan]'),gr=e.target.closest('[data-gear]');
   if(s)toggleFav(s.dataset.fav);else if(pl)chase(pl.dataset.plan);
@@ -470,7 +486,7 @@ function openEdit(id){const r=S.rows.find(x=>x.id===id);if(!r)return;EDIT=id;
   $('ed-time').value=r.time;$('ed-meet').value=r.meet;$('ed-note').value=r.note||'';$('e-ed').textContent='';edAccess();$('ed').showModal();$('ed-h').focus()}
 // ----- more -----
 function renderMore(){const p=P(),a=ageNow(),nb=nextBday(p.birth),na=ageAt(p.birth,nb);
-  const facts=[['Name',p.name],['Age',`${a} (${agFor(a)} ${p.sex})`],['Next birthday',`Turns ${na} in ${MN[new Date(nb).getUTCMonth()]} ${new Date(nb).getUTCFullYear()}`],['Default shark',SHARKNAME(p.target,p)],['High school cuts',p.state==='ny'?'New York (NYSPHSAA)':p.state==='custom'&&p.customCuts?p.customCuts.label:'None']];
+  const facts=[['Name',p.name],['Age',`${a} (${agFor(a)} ${p.sex})`],['Next birthday',`Turns ${na} in ${MN[new Date(nb).getUTCMonth()]} ${new Date(nb).getUTCFullYear()}`],['Default goal',SHARKNAME(p.target,p)],['High school cuts',p.state==='ny'?'New York (NYSPHSAA)':p.state==='custom'&&p.customCuts?p.customCuts.label:'None']];
   $('m-facts').innerHTML=facts.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('');
   if(!$('m-ag').options.length){$('m-ag').innerHTML=['10 & under','11-12','13-14','15-16','17-18'].map(g=>`<option>${g}</option>`).join('');$('m-lv').innerHTML=LEVELS.map(l=>`<option>${l}</option>`).join('')}
   if(!$('m-ag').dataset.touched){$('m-ag').value=agNow();$('m-lv').value=/^(state|sect)$|^c:/.test(p.target)?'B':p.target}
