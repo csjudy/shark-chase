@@ -21,6 +21,9 @@ Picture: <big updates only, optional: a repo path, e.g. docs/screens/goal_planne
 The PR check fails without an entry for the PR's number (REL-15). Put the entry on top; when merging, keep it
 on top of anything that merged meanwhile and set the date to the merge day.
 
+## 34 · 2026-12-06 · silent
+- Decisions: swimmer view and parent view (VIEW-01–24; SETUP-08, SYNC-06, SAMPLE-05 replace SETUP-01, SYNC-03, SAMPLE-03). To build next.
+
 ## 33 · 2026-12-06 · big · goals
 Title: Your goal is the shark!
 - App: Every event shows your shark ladder: the cuts above you, your best, and the shark you're chasing.
