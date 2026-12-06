@@ -7,7 +7,7 @@ in its **In progress** section. This file holds the full numbered record and wha
 
 ## How to resume
 
-In a new session on the new repo, with this branch (`claude/decisions-security`) or its PR merged in:
+In a new session on the new repo, with this branch (`claude/serene-gauss-ejpntj`) or its PR merged in:
 
 > /think-tank pick up Security. Read docs/handoff/security.md and the In progress entry in DECISIONS.md, then
 > ask round 4 (questions 20–24) and wrap up.

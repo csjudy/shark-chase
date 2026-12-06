@@ -21,6 +21,9 @@ Picture: <big updates only, optional: a repo path, e.g. docs/screens/goal_planne
 The PR check fails without an entry for the PR's number (REL-15). Put the entry on top; when merging, keep it
 on top of anything that merged meanwhile and set the date to the merge day.
 
+## 38 · 2026-12-06 · silent
+- Decisions (in progress): security (SEC-01–09, TECH-12, TECH-13, HOME-25, SYNC-07, SYNC-08; TECH-11 replaces TECH-04). Questions 20–24 open; record in docs/handoff/security.md.
+
 ## 34 · 2026-12-06 · silent
 - Decisions: swimmer view and parent view (VIEW-01–24; SETUP-08, SYNC-06, SAMPLE-05 replace SETUP-01, SYNC-03, SAMPLE-03). To build next.
 
