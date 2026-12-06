@@ -21,6 +21,9 @@ Picture: <big updates only, optional: a repo path, e.g. docs/screens/goal_planne
 The PR check fails without an entry for the PR's number (REL-15). Put the entry on top; when merging, keep it
 on top of anything that merged meanwhile and set the date to the merge day.
 
+## 34 · 2026-12-05 · silent
+- Decisions: swimmer view and parent view (VIEW-01–24; SETUP-06, SYNC-06, SAMPLE-05 replace SETUP-01, SYNC-03, SAMPLE-03). To build next.
+
 ## 28 · 2026-12-05 · normal
 - App: The big message on Home now tells you which events the shark is sweating in.
 - Hero names the sweating events, else the beast-mode events (HOME-22, replaces HOME-14).

@@ -318,7 +318,7 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 ## Log
 
 ### 2026-12-05 · Swimmer view and parent view
-- PR: (decisions PR, link added after opening)
+- PR: https://github.com/csjudy/shark-chase/pull/34
 - Added: VIEW-01–24 (new area VIEW)
 - Changed: SETUP-01 → SETUP-06 (setup asks who uses the phone), SYNC-03 → SYNC-06 (This phone shows the view),
   SAMPLE-03 → SAMPLE-05 (sample bar offers the other view)
