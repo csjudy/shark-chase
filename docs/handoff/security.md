@@ -2,7 +2,7 @@
 
 A think-tank session about protecting Shark Chase, paused after round 3 so it can continue in a new session
 on the repo's new home (a GitHub organization, TECH-12). Everything decided is already in `DECISIONS.md`
-(SEC-01–09, TECH-11–13, HOME-25, SYNC-07, SYNC-08; TECH-04 replaced by TECH-11), and the open questions are
+(SEC-01–09, TECH-11–13, HOME-25, SYNC-17, SYNC-18; TECH-04 replaced by TECH-11), and the open questions are
 in its **In progress** section. This file holds the full numbered record and what was found, so nothing is lost.
 
 ## How to resume
@@ -70,8 +70,8 @@ Status: all **decided** except 20–24 (**open**). Nothing superseded.
 15. Organization name? a. `sharkchase` · b. `sharkchase-app` · **c. something else** → c: CJ named it when creating it. (TECH-12)
 16. Ask the browser to keep data? **a. once, silently** · b. no → a. (SEC-09)
 17. Install nudge for browser-tab users? **a. Home card after 5 races, "Later" = 30 days** · b. More only → a. (HOME-25)
-18. Undo after loading a file? **a. snapshot before; Undo on the message; "Undo last load" on Sync until next load** · b. none → a. (SYNC-07)
-19. Ask before big deletes? **a. ask when a file deletes 5+ swims, goals or meets** · b. rely on undo → a. (SYNC-08)
+18. Undo after loading a file? **a. snapshot before; Undo on the message; "Undo last load" on Sync until next load** · b. none → a. (SYNC-17)
+19. Ask before big deletes? **a. ask when a file deletes 5+ swims, goals or meets** · b. rely on undo → a. (SYNC-18)
 
 ### Round 4 · Privacy of what families share (open)
 20. Remind who to send sync files to? a. a line under Send and Copy: "Only send this to your own family's phones. It has Sam's swims and meet schedule." · b. no line. ✅ a.
@@ -83,7 +83,7 @@ Status: all **decided** except 20–24 (**open**). Nothing superseded.
 ## After round 4
 
 Wrap up per think-tank: overview, "What this changes in the app today" (TECH-11 fonts, SEC-08 page rule,
-SEC-09, HOME-25, SYNC-07, SYNC-08, SEC-07 workflow pins; CJ's settings: SEC-05, SEC-06, TECH-12/13, 22's secret,
+SEC-09, HOME-25, SYNC-17, SYNC-18, SEC-07 workflow pins; CJ's settings: SEC-05, SEC-06, TECH-12/13, 22's secret,
 23), then ask how to handle the changes (decisions PR now and build later, or build in the same PR). Remove the
 In progress entry from DECISIONS.md when done, and delete this file.
 

@@ -34,7 +34,8 @@ replaced IDs.
 | LOOK | Look and voice | colors, type, art style, copy |
 | REL | Versions and release notes | version numbers, CHANGELOG.md, What's new in the app, updating old copies |
 | SEC | Security | who can change the live app, keeping data safe on the phone, privacy of what families share |
-| VIEW | Swimmer and parent view | the two views, switching, the parent screens |
+| VIEW | Swimmer and grown-up view | the two views, switching, the grown-up screens |
+| TEAM | Several swimmers | more than one swimmer on a phone (a family or a coach's team), switching, the Team screen, comparing swimmers |
 
 ## TECH · How it's built
 
@@ -108,7 +109,8 @@ replaced IDs.
 | SETUP-05 | Solid blue header (no pool texture or rope). On a computer the form is a card with "1 · The swimmer" (two-column fields) and "2 · The shark", plus a side column: How it works, Just looking? (sample), Already use Shark Chase?, privacy note. On a phone, sample and already-use sit above the form, How it works and privacy below. | — | `.setbar`, `aside.su-side` (`display:contents` plus flex `order` on a phone) | `desktop_layout.py` | live | 2026-12-04 · #15 |
 | SETUP-06 | Setup has "Default goal" (hint: "your shark in every event") and "+ Add cuts from another state or club". | LOOK-08 wording. | `sharks/custom.html` | — | live | 2026-12-06 · #33 |
 | SETUP-07 | Setup has a second small card under the privacy note (ⓘ): "Built by a swim dad with the help of AI. It's for setting goals and tracking progress, not coaching or medical advice." Its "Read more" opens the full note (MORE-04) in place. On a computer it sits in the side column under the privacy note. | Parents decide at setup; the details are there without leaving it. | `#su-about` in `index_src.html` | `disclaimer.py` | live | 2026-12-05 · #31 |
-| SETUP-08 | Setup asks for name, birth month and year (two dropdowns), boys or girls, high school state, the default goal (SETUP-06), and "Who uses this phone?" (VIEW-04). It doesn't pick a beast or beast % (those are per event, CHASE-03/04). | Short first run. | `#f-bmon`, `#f-byear`, hidden `#f-birth` | `two_phone_sync.py` | partly | 2026-12-04 · #16 |
+| SETUP-08 | Setup asks for name, birth month and year (two dropdowns), boys or girls, high school state, the default goal (SETUP-06), and "Who uses this phone?" (VIEW-04). It doesn't pick a beast or beast % (those are per event, CHASE-03/04). | Short first run. | `#f-bmon`, `#f-byear`, hidden `#f-birth` | `two_phone_sync.py`, `parent_view.py` | live | 2026-12-06 · #35 |
+| SETUP-09 | Grown-up setup asks "Who's swimming?" with the hint "Add your swimmer. Have more than one, or coach a team? Add everyone now, or later from Team. You'll switch between them with a tap." A card per swimmer (name, birth month and year, boys or girls) with Remove, "+ Add another swimmer", then "For everyone": high school state and default goal ("Every swimmer starts here; change it per swimmer anytime."). The TEAM-13 note sits above the button, ending "Coaching a big team? After setup, paste your team's results in Add and we'll add each swimmer for you." (ADD-07). The button reads "Start", or "Start with 3 swimmers". Swimmer-view setup is unchanged (one swimmer). There is no separate Coach choice: grown-up covers parents and coaches. | A family or a coach gets everyone in on day one without filling in the whole form per kid. | — | — | to build | 2026-12-06 |
 
 ## NAV · Navigation
 
@@ -151,6 +153,8 @@ replaced IDs.
 | ADD-03 | Two ways to add: One race, or Paste results. The paste review groups races under one editable meet/date heading per meet and flags "New best" and "Beats the shark". | Parents paste whole meet results. | `#p-one`, paste review | `workflow.py` | live | 2026-12-04 · #11 |
 | ADD-04 | Adding ends on a results screen: new bests, sharks caught (→ See the GOAT), beast mode, and the season's total drop. One-race mode batches everything added until "Done adding". Every new best gets a confetti burst. | Every meet ends with a moment. | `showResults()`, `#res`, `seasonDrops()`, `burst()` | `workflow.py`, `beast_training.py` | live | 2026-12-04 · #11 |
 | ADD-05 | Seasons start September 1 (for "this season" drops and badges). | High school season. | `seasonStart()` | `workflow.py` | live | 2026-12-04 · #11 |
+| ADD-06 | With 2 or more swimmers, Add has a swimmer picker at the top, set to the swimmer who is open. | Adding for a sibling or teammate shouldn't mean switching the whole app. | — | — | to build | 2026-12-06 |
+| ADD-07 | Paste team results: paste a results page, the app matches swimmer names to the team, you check the matches, then save them all. Names not on the team can be added as new swimmers; they show "Add birth month for USA cuts" until someone fills it in. Built in its own PR after the rest of TEAM. Assumption to test on real pastes: SwimCloud and Meet Mobile results can be read the way pasted cut lists are (`csParse`). | Typing 30 swimmers' times one by one is what would make a coach quit. | — | — | to build | 2026-12-06 |
 
 ## GOAL · Goals
 
@@ -191,11 +195,19 @@ replaced IDs.
 |---|---|---|---|---|---|---|
 | SYNC-01 | Two phones (parent and swimmer) sync by sending a file (TECH-07). | — | `sync.js` | `two_phone_sync.py` | live | 2026-12-03 · #1 |
 | SYNC-02 | Each phone has an access level: Everything, Goals and notes, or View only. No PIN. | Simple; it's family phones. | `DEV.access` | `two_phone_sync.py`, `edit_meet.py` | live | 2026-12-03 · #1 |
-| SYNC-04 | An orange dot shows while swims added on this phone haven't been sent, and Home reminds: "N new swims aren't on Mom's phone yet". | — | `syncDot()`, `syncNotice()`, `DEV.sentAt` | `workflow.py` | live | 2026-12-04 · #13 |
 | SYNC-05 | The unsent-swims reminder: "Later" hides it for a day, and it never shows on View only phones. | — | `syncNotice()` | `workflow.py` | live | 2026-12-05 (recorded) |
-| SYNC-06 | Sync is a pill in the app bar on every screen (in the sidebar on a computer) that opens the Sync screen: send and receive changes, plus "This phone" (name, access level, view, VIEW-05/07). More keeps a link to it. | Sync happens often enough to be one tap away. | `#ab-sync`, `#sync` | `workflow.py` | partly | 2026-12-04 · #13 |
-| SYNC-07 | Loading a sync file, code or backup first saves a copy of everything. The result message has Undo, and the Sync screen keeps "Undo last load" until the next load. | A wrong or mischievous file can change the profile, delete races and overwrite goals. | `sync.js` `handleIncoming()` | — | to build | 2026-12-06 |
-| SYNC-08 | If a file would delete 5 or more swims, goals or meets, ask first: "This file deletes 12 swims from this phone. Delete them / Keep them." | Sync passes deletes along; a kid may not read the result. | `sync.js` `mergeIn()` | — | to build | 2026-12-06 |
+| SYNC-07 | Every swimmer has a permanent ID. Send asks which swimmers go in the file (all of them ticked by default); team meets travel only for those swimmers. Files say which swimmers they carry, and merge into the matching swimmer by ID. The file format goes to 3; older copies refuse it and ask to update (REL-18). | A file from Alex's phone must land in Alex, and a coach must never hand one family another family's data. | `sync.js` | — | to build | 2026-12-06 |
+| SYNC-08 | A file never adds a swimmer the phone doesn't have: they're skipped, and the summary says "This file also has Max, who isn't on this phone. Skipped." New swimmers come in from a file only through Team → "+ Add a swimmer" → "From a file", or setup's "Joining from another phone?" (SETUP-04). The Send screen names who's in the file: "This file has Max's swims. Only send it to Max's family." | A file sent to the wrong family can't quietly add someone else's kid. | — | — | to build | 2026-12-06 |
+| SYNC-09 | Get changes takes several files at once (pick several, or "+ Add another file"), then "Check N files" runs one review across all of them. It covers everything that syncs: races, goals, team meets, swimmer details, own cut sets, and removals of any of them. Changes that need no call merge without asking. | After a meet several phones send at once; one review asks each question once. | — | — | to build | 2026-12-06 |
+| SYNC-10 | Only these go to review: conflicts (the same race, goal, meet or setting changed on more than one phone since they last synced), likely duplicates (same swimmer, event and day with a different time or meet name), removals, and swimmer details that move the cuts (birth month, boys or girls, state). Suspicious times stay in Results' "things to check". | Each of these silently changes a kid's bests or sharks today; clean new swims shouldn't need a tap. | `mergeIn()` | — | to build | 2026-12-06 |
+| SYNC-11 | In the review, the version most phones have is picked to start with; on a tie, the newest. Any other version is one tap away. | Two people writing the same time from the scoreboard beats whoever typed last. | — | — | to build | 2026-12-06 |
+| SYNC-12 | The review on a phone: calls grouped under each swimmer's name ("Sam · 2 calls"), each call a vertical list of versions labelled with the phones that have them ("58.21 · Mom's · Dad's"). "Use the picks for everything", then Save or Cancel. Nothing is left pending: Cancel drops the files. The same layout is used for one file. | Works for two versions or five in one column; nothing half-decided sits on the phone. | — | — | to build | 2026-12-06 |
+| SYNC-13 | The review on a computer is a grid: one row per call, grouped by swimmer, one column per phone (Yours, then each file with when it was sent). Click a cell to keep that version; cells with the same value light up together. "Needs a call (N) \| Everything coming in (N)" shows the clean changes too. Past 5 phones the phone columns scroll sideways and What stays put. | Seeing what every phone has side by side is how a grown-up works out which time is right. | — | — | to build | 2026-12-06 |
+| SYNC-14 | Calls made in the review become this phone's newest changes and record which versions they beat, so other phones take them without asking again and say so: "Dad's phone chose 58.21 for 100 Free at Winter Classic (yours was 58.12)." After Save: "Send to Mom, Dad and Alex" makes one file for all of them (a group text works). The latest decision wins; no phone outranks another. | The fix has to reach everyone, and nobody should wonder why their time changed. | — | — | to build | 2026-12-06 |
+| SYNC-15 | Each file also says what its phone has received. The Sync screen lists each phone: "Mom's phone · has your changes" or "Alex's phone · 4 changes since Dec 3", and Send can pick "everyone who's behind". The orange dot shows while any phone is behind, and Home's reminder names those phones and counts what they're missing. | With several phones, "last time I sent" no longer tells you who's behind. | `syncDot()`, `syncNotice()` | — | to build | 2026-12-06 |
+| SYNC-16 | Sync is a pill in the app bar on every screen (in the sidebar on a computer) that opens the Sync screen: send and receive changes, plus "This phone" (name, access level, view, VIEW-05/07). More keeps a link to it. With 2 or more swimmers on the phone it shows the sync icon only, without the word (TEAM-06). | Sync happens often enough to be one tap away; the bar needs the room for the swimmer chip. | `#ab-sync`, `#sync` | `workflow.py` | to build | 2026-12-06 |
+| SYNC-17 | Loading sync files (one or several, SYNC-09), a code or a backup first saves a copy of everything. The result message has Undo, and the Sync screen keeps "Undo last load" until the next load. | A wrong or mischievous file can change the profile, delete races and overwrite goals. | `sync.js` `handleIncoming()` | — | to build | 2026-12-06 |
+| SYNC-18 | If a file would delete 5 or more swims, goals or meets, ask first: "This file deletes 12 swims from this phone. Delete them / Keep them." | Sync passes deletes along; a kid may not read the result. | `sync.js` `mergeIn()` | — | to build | 2026-12-06 |
 
 ## SAMPLE · Sample swimmer
 
@@ -204,7 +216,8 @@ replaced IDs.
 | SAMPLE-01 | Setup offers "Explore with a sample swimmer": Nitro, a made-up 13-year-old boy in NY, built relative to today so he stays 13 and his meets stay upcoming. | Try it before typing anything in. | `sample.js` | `sample_swimmer.py` | live | 2026-12-04 · #6 |
 | SAMPLE-02 | Nitro shows every state (GOAT, beast with bear and orca, a 5% range, shark) and every goal type. | — | `sample.js` | `sample_swimmer.py` | live | 2026-12-04 · #5 |
 | SAMPLE-04 | The sample box only shows when no swimmer is saved. | — | `index_src.html` | `sample_swimmer.py` | live | 2026-12-04 · #5 |
-| SAMPLE-05 | A yellow bar on every tab invites trying things and has Reset sample (back to the original Nitro), Erase sample (back to setup) and "Try parent view" / "Try swimmer view" (VIEW-19). Reset and Erase need a second tap if the person added races. | — | `sample.js` | `sample_swimmer.py` | partly | 2026-12-04 · #5 |
+| SAMPLE-05 | A yellow bar on every tab invites trying things and has Reset sample (back to the original Nitro), Erase sample (back to setup) and "Try grown-up view" / "Try swimmer view" (VIEW-19). Reset and Erase need a second tap if the person added races. | — | `sample.js` | `sample_swimmer.py`, `parent_view.py` | live | 2026-12-06 · #35 |
+| SAMPLE-06 | The sample swimmer comes with two lighter made-up teammates (fewer races; a girl and an older boy). Nitro opens first. Erase sample removes all three. | Families and coaches deciding if the app fits get to see Team (TEAM-07). | `sample.js` | — | to build | 2026-12-06 |
 
 ## MEETS · Meets
 
@@ -216,6 +229,7 @@ replaced IDs.
 | MEETS-04 | The meet sheet is a blue card with a page drawing and a yellow "Print meet sheet". With no meets, or meets but no races yet, it shows as a dashed placeholder without Print that says what the sheet is and that it'll be ready once a meet (or races) are added. | Families learn the sheet exists before they can print it. | `#mt-sheet` (`.wait`), `renderMeets()` | `meets_tab.py` | live | 2026-12-05 · #29 |
 | MEETS-05 | The intro explains why meets matter (goal dates, one-tap picks when adding times, the Home reminder, the meet sheet) while there are no meets; once there are, it shrinks to one line: "Your meets set goal dates and fill your meet sheet." | New families need the why; returning ones need the list. | `MT_INTRO`, `MT_LINE` | `meets_tab.py` | live | 2026-12-05 · #29 |
 | MEETS-06 | With only past meets, the list says "No upcoming meets. Turn on Show past meets to see earlier ones." With Show past meets on, the heading reads "All meets". | The list never looks empty when meets exist. | `renderMeets()` (`.mt-none`, `#mt-lh`) | `meets_tab.py` | live | 2026-12-05 · #29 |
+| MEETS-07 | Meets belong to the team, not to one swimmer: one meet list per phone, and each meet has "Who's swimming" ticks (everyone ticked by default). Each swimmer's Meets tab, meet sheet, goal dates, Home meet reminder and Add's one-tap meets show only that swimmer's meets. | A coach enters a meet once; a sibling at another school just unticks it. | — | — | to build | 2026-12-06 |
 
 ## MORE · More
 
@@ -226,6 +240,7 @@ replaced IDs.
 | MORE-03 | The backup reminder starts at 5 races. It then asks when there's never been a backup, after 30 days with changes, or after 25 changes. "Remind me next week" snoozes it. | — | `backupNotice()` | `strengths_backup.py` | live | 2026-12-05 (recorded) |
 | MORE-04 | More has an "About Shark Chase" panel next to What's new: "Built by a swim dad, not a swim coach, with help from Claude, an AI. It's for setting goals and tracking progress." then four bullets with bold leads: Not coaching (goals, focus tips and Big goal timelines are estimates; your coach knows your swimming best), Not medical advice (ask a doctor about health, injuries or diet), Check official cuts (copied by hand, can be wrong or out of date), Not official (not connected to USA Swimming, NYSPHSAA or any team). The same text is used by setup (SETUP-07). Announced once with a normal What's new card. | One honest place for what the app is and isn't. | `#m-about`, `ABOUT` in main.js | `disclaimer.py` | live | 2026-12-05 · #31 |
 | MORE-05 | Under the Shark times table in More: the cut times were copied by hand and can be wrong or out of date, so check the official sheet before a meet that counts. | That's where families look up cuts. | `#m-std-check` in `main.html` | `disclaimer.py` | live | 2026-12-05 · #31 |
+| MORE-06 | A backup is one file for the whole phone: every swimmer and the team's meets. The backup reminder (MORE-03) counts races across everyone. Restoring a backup goes through the same review as a sync file (SYNC-10). | One reminder and one file to keep; single-swimmer phones see no difference. | — | — | to build | 2026-12-06 |
 
 ## DESK · Computer layout
 
@@ -291,40 +306,63 @@ replaced IDs.
 | SEC-08 | The page carries a Content Security Policy: nothing loads from or is sent to another site, and no code runs that the app didn't ship. A test fails if it's missing or loosened. Any future feature that needs a website opens it on purpose (and asks CJ). | Second line of defense if an escaping bug slips in. Doesn't guard against a bad deploy (SEC-05–07 do). | `app/index_src.html` | — | to build | 2026-12-06 |
 | SEC-09 | The app asks the browser once, silently, to keep its data (persistent storage). | Browsers can clear site data when space is low. | `main.js` | — | to build | 2026-12-06 |
 
-## VIEW · Swimmer and parent view
+## VIEW · Swimmer and grown-up view
 
 | ID | Decision | Why | Where | Test | Status | Since |
 |---|---|---|---|---|---|---|
-| VIEW-01 | Each phone shows one of two views: Swimmer (the app as it is today: the chase, beasts, hero, GOATs) or Parent (the same data and the same actions, without the game). The view belongs to the phone and never syncs (TECH-08). | The chase keeps kids engaged; parents come to set goals and meets and enter results. | — | — | to build | 2026-12-05 |
-| VIEW-02 | Parent view has its own plain Home, results screen, event page and goal planner (VIEW-09–16). Add, Results, Meets, Goals, Sync and More are shared by both views. | Only those screens are kid-shaped; one app to maintain. | — | — | to build | 2026-12-05 |
-| VIEW-03 | The view and the access level (SYNC-02) are separate settings: the view is what you see, access is what you can change. | A kid on swimmer view can still add their own times. | — | — | to build | 2026-12-05 |
-| VIEW-04 | Setup (and "Joining from another phone?", SETUP-04) asks "Who uses this phone?": Swimmer ("The full Shark Chase: chase the shark, beast mode, GOATs.") or Parent ("The same app, plainer: goals, meets and results, without the game."), then "You can do everything in either view and switch anytime in More." Both suggest Everything access. Nothing is pre-selected, on phones or computers. | One tap gets a parent the right view from day one; typing in their own drop is half the fun for the kid. | — | — | to build | 2026-12-05 |
-| VIEW-05 | The switch is a "View [ Swimmer \| Parent ]" row at the top of More, with "Parent view: plain numbers, no chase. Same data, same buttons.", and also under "This phone" on the Sync screen. No lock or PIN. | Most phones belong to one person; two taps is easy without cluttering the kid's view. Nothing in parent view is secret (like SYNC-02). | — | — | to build | 2026-12-05 |
-| VIEW-06 | The first switch into parent view on a phone shows a one-time line on Home: "This is parent view: the same app without the chase. Switch back in More." with the joke line (VIEW-23), and ×. | — | — | — | to build | 2026-12-05 |
-| VIEW-07 | More says "Syncing works the same in either view: phones share everything, whichever view each one uses." and the Sync screen says "This phone: Parent view. Views don't affect syncing." | Parents would otherwise wonder if a parent-view phone still gets the kid's swims. | — | — | to build | 2026-12-05 |
-| VIEW-08 | Phones already set up when this ships stay in swimmer view; a What's new line tells parents they can switch in More. | Nothing surprising happens on the kid's phone. | — | — | to build | 2026-12-05 |
-| VIEW-09 | Parent Home, top to bottom: To do (VIEW-11), Next meet, Recent swims (VIEW-17), the events table (VIEW-10), then "Strengths ›" (the Strengths view in plain words). No hero, catches, lanes or beast art. | Parents open the app to do something: to-dos and the next meet first. | — | — | to build | 2026-12-05 |
-| VIEW-10 | The events table lists every event swum in the last year: best, goal with where it comes from ("1:00.29 · USA BB", "2:11.00 · Sectionals", "1:10.00 · Own time", a cut set's name), time to go ("✓ made" when beaten) and goal date when there is one (GOAL-11). Events with a goal come first; events without one show the default cut greyed as "no goal yet". Tapping a row opens that event's page with its times chart. | One table, so no goal is listed twice. | — | — | to build | 2026-12-05 |
-| VIEW-11 | Parent Home shows every notice at once as a To do list, each with its action button: "How did <meet> go?" (Add), unsent swims (Send), backup (Back up), things to check, birthday, What's new (VIEW-13), cuts made (VIEW-12), plus "N events have no goal" (Set goals). Swimmer view keeps one at a time (HOME-21). | Parents want the whole checklist. | — | — | to build | 2026-12-05 |
-| VIEW-12 | A new cut made shows in parent view as a To do line ("Made a cut: 50 Free USA BB ✓") and "✓ made" in the table, with no celebration page. It doesn't count as celebrated on that phone, so swimmer view there still celebrates it (GOAT-08). | The celebration belongs to whoever uses swimmer view, e.g. a shared iPad. | — | — | to build | 2026-12-05 |
-| VIEW-13 | In parent view What's new is a To do item (title and lines, See all ›), never the big comic page (REL-11). | Keeps the view plain. | — | — | to build | 2026-12-05 |
-| VIEW-14 | After adding times in parent view, the results screen is a plain summary: "4 swims added", each swim with its drop and "New best" / "Made USA BB" tags, and Done. No art or confetti. | The kid gets the celebration on their own phone after sync (HOME-16, GOAT-08). | — | — | to build | 2026-12-05 |
-| VIEW-15 | The event page in parent view: the times chart, a plain goal card ("Goal 1:00.29 (USA BB) by Jan 14 · 0.51 to go") and all swims. No lane, no beast art. | — | — | — | to build | 2026-12-05 |
-| VIEW-16 | The goal planner in parent view has no Grizzly/Orca choice (the goal keeps the default by distance, CHASE-04, until the kid picks one). The beast % stays as a plain "Beast mode within" 2–5% dropdown with the hint "On <name>'s phone, beast mode starts this close to the goal." | Picking the beast is the kid's part of the goal; parents can still tune how close is close. | — | — | to build | 2026-12-05 |
-| VIEW-17 | Recent swims on parent Home shows the latest meet's swims (all of them, with drops and new-best / cut tags), then "All results ›". | Parents think in meets. | — | — | to build | 2026-12-05 |
-| VIEW-18 | The launch and walkthrough are the same for someone setting up as a parent. | A parent should see what the kid's app is about; Skip is already there. | — | — | to build | 2026-12-05 |
-| VIEW-19 | The sample swimmer opens in swimmer view; the sample bar has "Try parent view" (and "Try swimmer view" to go back). | Just looking is when a parent decides if the app fits their family. | — | — | to build | 2026-12-05 |
-| VIEW-20 | Parent view says "goal", "cut" and "made it", never shark, beast mode or GOAT (except the beast % setting, VIEW-16). The Strengths view says "goal" there too. | Plain words are the point of the view. | — | — | to build | 2026-12-05 |
-| VIEW-21 | Parent view talks to the parent about the swimmer by name: "Nitro's goals", "3 new swims aren't on Nitro's phone". An exception to LOOK-06 for parent view only. | "Your best" reads oddly to a parent. | — | — | to build | 2026-12-05 |
-| VIEW-22 | In parent view a yellow "Parent view" pill with a heat sheet and highlighter icon sits next to the logo (comic style, LOOK-03). Tapping it opens the switch in More. | Clear on a shared device; the swim-parent joke every family on the team gets. | — | — | to build | 2026-12-05 |
-| VIEW-23 | The heat sheet icon also shows on setup's Parent choice and in the More switch. More and the one-time line (VIEW-06) carry the joke: "Hours in the stands, waiting for the events you highlighted on a heat sheet you printed from a water-stained photo your kid took of the coach's copy. You've earned this." | Lands the joke; setup keeps the short wording (VIEW-04). | — | — | to build | 2026-12-05 |
-| VIEW-24 | On a computer (1024px and wider) parent Home has two columns: To do, Next meet and Recent swims on the left, the events table on the right. | Like the event page (DESK-03); the table gets room for the goal source. | — | — | to build | 2026-12-05 |
+| VIEW-01 | Each phone shows one of two views: Swimmer (the app as it is today: the chase, beasts, hero, GOATs) or Grown-up (the same data and the same actions, without the game). The view belongs to the phone and never syncs (TECH-08). | The chase keeps kids engaged; parents come to set goals and meets and enter results. | `DEV.view`, `PAR()` in `parent.js` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-02 | Grown-up view has its own plain Home, results screen, event page and goal planner (VIEW-09–16). Add, Results, Meets, Goals, Sync and More are shared by both views. | Only those screens are kid-shaped; one app to maintain. | `parent.js`, `parent.css` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-03 | The view and the access level (SYNC-02) are separate settings: the view is what you see, access is what you can change. | A kid on swimmer view can still add their own times. | `DEV.view` and `DEV.access` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-04 | Setup (and "Joining from another phone?", SETUP-04) asks "Who uses this phone?": Swimmer ("The full Shark Chase: chase the shark, beast mode, GOATs.") or Grown-up ("The same app, plainer: goals, meets and results, without the game."), then "You can do everything in either view and switch anytime in More." Both suggest Everything access. Nothing is pre-selected, on phones or computers. | One tap gets a parent the right view from day one; typing in their own drop is half the fun for the kid. | `input[name=who]` / `[name=jwho]` in `index_src.html`, `joinWho()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-05 | The switch is a "View [ Swimmer \| Grown-up ]" row at the top of More, with "Grown-up view: plain numbers, no chase. Same data, same buttons.", and also under "This phone" on the Sync screen. No lock or PIN. | Most phones belong to one person; two taps is easy without cluttering the kid's view. Nothing in grown-up view is secret (like SYNC-02). | `#m-view`, `input[name=dview]`, `setView()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-06 | The first switch into grown-up view on a phone shows a one-time line on Home: "This is grown-up view: the same app without the chase. Switch back in More." with the joke line (VIEW-23), and ×. | — | `.ph-intro`, `DEV.parIntro` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-07 | More says "Syncing works the same in either view: phones share everything, whichever view each one uses." and the Sync screen says "This phone: Grown-up view. Views don't affect syncing." | Parents would otherwise wonder if a grown-up-view phone still gets the kid's swims. | `#m-view`, `#d-view` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-08 | Phones already set up when this ships stay in swimmer view; a What's new line tells parents they can switch in More. | Nothing surprising happens on the kid's phone. | `CHANGELOG.md` #35 | — | live | 2026-12-06 · #35 |
+| VIEW-09 | Parent Home, top to bottom: To do (VIEW-11), Next meet, Recent swims (VIEW-17), the events table (VIEW-10), then "Strengths ›" (the Strengths view in plain words). No hero, catches, lanes or beast art. | Parents open the app to do something: to-dos and the next meet first. | `renderParHome()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-10 | The events table lists every event swum in the last year: best, goal with where it comes from ("1:00.29 · USA BB", "2:11.00 · Sectionals", "1:10.00 · Own time", a cut set's name), time to go ("✓ made" when beaten) and goal date when there is one (GOAL-11). Events with a goal come first; events without one show the default cut greyed as "no goal yet". Tapping a row opens that event's page with its times chart. | One table, so no goal is listed twice. | `.ph-tab` in `renderParHome()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-11 | Parent Home shows every notice at once as a To do list, each with its action button: "How did <meet> go?" (Add), unsent swims (Send), backup (Back up), things to check, birthday, What's new (VIEW-13), cuts made (VIEW-12), plus "N events have no goal" (Set goals). Swimmer view keeps one at a time (HOME-21). | Parents want the whole checklist. | To do in `renderParHome()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-12 | A new cut made shows in grown-up view as a To do line ("Made a cut: 50 Free USA BB ✓") and "✓ made" in the table, with no celebration page. It doesn't count as celebrated on that phone, so swimmer view there still celebrates it (GOAT-08). | The celebration belongs to whoever uses swimmer view, e.g. a shared iPad. | `DEV.parGoat` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-13 | In grown-up view What's new is a To do item (title and lines, See all ›), never the big comic page (REL-11). | Keeps the view plain. | `parNews()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-14 | After adding times in grown-up view, the results screen is a plain summary: "4 swims added", each swim with its drop and "New best" / "Made USA BB" tags, and Done. No art or confetti. | The kid gets the celebration on their own phone after sync (HOME-16, GOAT-08). | `parResults()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-15 | The event page in grown-up view: the times chart, a plain goal card ("Goal 1:00.29 (USA BB) by Jan 14 · 0.51 to go") and all swims. No lane, no beast art. | — | `renderEvent()`, `parGoalCard()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-16 | The goal planner in grown-up view has no Grizzly/Orca choice (the goal keeps the default by distance, CHASE-04, until the kid picks one). The beast % stays as a plain "Beast mode within" 2–5% dropdown with the hint "On <name>'s phone, beast mode starts this close to the goal." | Picking the beast is the kid's part of the goal; parents can still tune how close is close. | `parSheet()`, `#gbp-par` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-17 | Recent swims on grown-up Home shows the latest meet's swims (all of them, with drops and new-best / cut tags), then "All results ›". | Parents think in meets. | `swimTags()`, Recent swims in `renderParHome()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-18 | The launch and walkthrough are the same for someone setting up as a grown-up. | A parent should see what the kid's app is about; Skip is already there. | — | — | live | 2026-12-06 · #35 |
+| VIEW-19 | The sample swimmer opens in swimmer view; the sample bar has "Try grown-up view" (and "Try swimmer view" to go back). | Just looking is when a parent decides if the app fits their family. | `#sb-view` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-20 | Grown-up view says "goal", "cut" and "made it", never shark, beast mode or GOAT (except the beast % setting, VIEW-16). The Strengths view says "goal" there too. | Plain words are the point of the view. | `W()` in `parent.js` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-21 | Grown-up view talks to the grown-up about the swimmer by name: "Nitro's goals", "3 new swims aren't on Nitro's phone". An exception to LOOK-06 for grown-up view only. | "Your best" reads oddly to a parent. | `poss()` in `parent.js` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-22 | In grown-up view a yellow "Grown-up view" pill with a heat sheet and highlighter icon sits next to the logo (comic style, LOOK-03). Tapping it opens the switch in More. | Clear on a shared device; the swim-parent joke every family on the team gets. | `#ab-par`, `HEAT` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-23 | The heat sheet icon also shows on setup's Grown-up choice and in the More switch. More and the one-time line (VIEW-06) carry the joke: "Hours in the stands, waiting for the events you highlighted on a heat sheet you printed from a water-stained photo your kid took of the coach's copy. You've earned this." | Lands the joke; setup keeps the short wording (VIEW-04). | `.heat-ic`, `.mv-joke` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-24 | On a computer (1024px and wider) grown-up Home has two columns: To do, Next meet and Recent swims on the left, the events table on the right. | Like the event page (DESK-03); the table gets room for the goal source. | `.ph-cols` in `parent.css` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-25 | Each To do item has the same way out as its swimmer-view notice: the meet "Not this one", unsent swims "Later" (a day), backup "Next week", What's new and cuts made ×. "N events have no goal", things to check and the birthday stay until they're done. | Same rules as Home's notices, just shown together. | `renderParHome()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-26 | "Joining from another phone?" needs Swimmer or Grown-up picked before loading the file or text. Restoring a backup doesn't ask; the phone keeps its view. Edit setup shows the question with the phone's view picked. | A backup restore is the same phone; joining is a new one. | `joinWho()`, `fill()` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-27 | In grown-up view on a narrow phone (420px or less) the swimmer's name and age group leave the app bar and the title gets a little smaller, to make room for the pill. | The pill and Sync don't fit beside it. | `parent.css` | — | live | 2026-12-06 · #35 |
+| VIEW-28 | The one-time line (VIEW-06) stays on parent Home until it's closed with ×. Choosing Grown-up in setup doesn't show it. | Setup already explained the view. | `DEV.parIntro` | `parent_view.py` | live | 2026-12-06 · #35 |
+| VIEW-29 | In grown-up view the times chart labels the cut line "Default cut" when there's no goal and leaves it off when there is one (the goal line already has its label). The results screen's "Set next goals" shows after a new best or a cut. | — | `drawChart()`, `parResults()` | `parent_view.py` | live | 2026-12-06 · #35 |
+
+## TEAM · Several swimmers
+
+| ID | Decision | Why | Where | Test | Status | Since |
+|---|---|---|---|---|---|---|
+| TEAM-01 | One phone can hold more than one swimmer: a family's swimmers or a coach's team. Still no server and no accounts (TECH-01); phones still sync by file (TECH-07). | Siblings and coaches asked for it; the rules that keep it free and private stay. | — | — | to build | 2026-12-06 |
+| TEAM-02 | One swimmer at a time: each swimmer has their own profile, races, goals, favorites, own cut sets and default shark, and every screen shows the swimmer who is open. Only meets are shared (MEETS-07). | Every screen keeps working as it does today; kids want their own screen. | — | — | to build | 2026-12-06 |
+| TEAM-03 | Nothing changes until a second swimmer is added. "+ Add a swimmer" sits in More and on the Sync screen. | Most families have one swimmer. | — | — | to build | 2026-12-06 |
+| TEAM-04 | Everyone on the phone is the team. The team can have an optional name, set in More; without one the screen is called "Team". Groups inside a team wait (LATER-10). | One list covers families and most coaches. | — | — | to build | 2026-12-06 |
+| TEAM-05 | With 2 or more swimmers, a chip with the swimmer's initial circle and name ("Sam ▾") sits after the SHARK CHASE title; on a computer it's at the top of the sidebar. Tapping it opens Team, which lists the swimmers (tap one to switch) and "+ Add a swimmer". | The tabs stay as they are (NAV-01); "whose screen is this?" is answered where you look. | — | — | to build | 2026-12-06 |
+| TEAM-06 | With 2 or more swimmers the app bar saves room: Sync shows its icon only (SYNC-16) and grown-up view shows only the heat-sheet icon, without the words "Grown-up view" (VIEW-22). One-swimmer phones keep the words. | Title, chip, view badge and Sync don't fit a 390px bar with words. | — | — | to build | 2026-12-06 |
+| TEAM-07 | The Team screen in grown-up view uses plain words: no shark, beast or GOAT (like VIEW-20). A picker switches between All events (one row per swimmer: name, age, goals set, goals made, closest goal with event and time to go, last meet) and one event (one row per swimmer who swam it in the last year, with the events-table columns of VIEW-10: best, goal with where it comes from, time to go in seconds and %, goal date, last swum; "✓ made" when beaten). On a computer the swimmer list and the event table sit side by side. | The chase is for each kid's motivation; the team view is straight stats for grown-ups. | — | — | to build | 2026-12-06 |
+| TEAM-08 | Team lists are ordered by how close each swimmer is to their own goal (% to go), with a "Fastest" toggle that orders by best time. | Fair across ages and boys and girls (CHASE-01); plain times are there for setting relays. | — | — | to build | 2026-12-06 |
+| TEAM-09 | In swimmer view, Team shows only the switcher (names and "+ Add a swimmer"); comparing swimmers is grown-up view only. | Each kid chases their own shark; comparing is a grown-up tool. | — | — | to build | 2026-12-06 |
+| TEAM-10 | The chase screens are the same on every phone, a coach's included. A coach who wants plain stats uses grown-up view (VIEW-01). | A coach showing a kid their Orca is part of the fun. | — | — | to build | 2026-12-06 |
+| TEAM-11 | Swimmers show as colored initial circles, colors given out in order as swimmers are added. | Plain enough for grown-up view; two Grizzly kids would look alike as beasts. | — | — | to build | 2026-12-06 |
+| TEAM-12 | "Remove from this phone" removes a swimmer from this phone only and never travels as a deletion. Later files skip that swimmer, and the summary says "Skipped Alex (removed from this phone) · Add back". | A coach dropping a kid who left must never wipe that family's data. | — | — | to build | 2026-12-06 |
+| TEAM-13 | A note: "Shark Chase is made for one swimmer or a family. It works for a team too, but phones share by passing files, so a big team means a lot of sending." It shows in grown-up setup always (SETUP-09) and on the Team screen once there are 6 or more swimmers. | Honest about where file sharing gets heavy, without nagging small families. | — | — | to build | 2026-12-06 |
+| TEAM-14 | Things a phone remembers per swimmer, like which GOATs it has celebrated (`sharkchase.goats`) and which new bests it has shown, are kept per swimmer. Phones set up before this ship keep their swimmer as the first one, with nothing visible changing; two older phones holding the same swimmer are matched by name and birth month on their first sync, asking only when that's unclear. Decided while building, please confirm. | Sam's GOAT shouldn't use up Alex's celebration; nobody re-enters anything. | — | — | to build | 2026-12-06 |
 
 ## Later
 
 | ID | Idea | Call | Why / what would bring it back | Since |
 |---|---|---|---|---|
-| LATER-01 | Siblings: more than one swimmer per phone | deferred | Planned, on hold. Don't start without asking CJ. Touches TECH-01/07 (data model and sync). | 2026-12-05 (recorded) |
 | LATER-02 | Long course meters (LCM) | deferred | Listed in the app as "coming later". | 2026-12-05 (recorded) |
 | LATER-03 | Sectionals cuts for girls and for other sections | deferred | Needs the sheets. | 2026-12-05 (recorded) |
 | LATER-04 | Editing a set of your own cuts from the goal planner | deferred | — | 2026-12-05 (recorded) |
@@ -333,6 +371,7 @@ replaced IDs.
 | LATER-07 | Push notifications or email about updates | ruled out | Needs a server (TECH-01). | 2026-12-05 |
 | LATER-08 | App Store release notes | deferred | Comes with the App Store version (LATER-06). | 2026-12-05 |
 | LATER-09 | Backfilling the changelog with earlier PRs | ruled out | CJ chose to start fresh (REL-05). | 2026-12-05 |
+| LATER-10 | Groups inside a team ("Varsity", "JV") that filter the Team view | deferred | A label on each swimmer; add when a coach asks (TEAM-04). | 2026-12-06 |
 
 ## Open questions
 
@@ -362,14 +401,17 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 | GOAT-03 | Home shows a "New GOAT!" banner once per beaten shark on each phone; beating a faster shark later counts again. | GOAT-08 | 2026-12-05 |
 | REL-08 | The What's new card comes after "New GOAT!" and "How did <meet> go?" and before unsent swims, backup, things to check and birthday (HOME-11). | REL-20 | 2026-12-05 |
 | SETUP-01 | Setup asks for name, birth month and year (two dropdowns), boys or girls, high school state, and the default shark. It doesn't pick a beast or beast % (those are per event, CHASE-03/04). | SETUP-08 | 2026-12-05 |
-| SYNC-03 | Sync is a pill in the app bar on every screen (in the sidebar on a computer) that opens the Sync screen: send and receive changes, plus "This phone" (name, access level). More keeps a link to it. | SYNC-06 | 2026-12-05 |
+| SYNC-03 | Sync is a pill in the app bar on every screen (in the sidebar on a computer) that opens the Sync screen: send and receive changes, plus "This phone" (name, access level). More keeps a link to it. | SYNC-16 | 2026-12-05 |
 | SAMPLE-03 | A yellow bar on every tab invites trying things and has Reset sample (back to the original Nitro) and Erase sample (back to setup). Both need a second tap if the person added races. | SAMPLE-05 | 2026-12-05 |
+| LATER-01 | Siblings: more than one swimmer per phone. Planned, on hold. | TEAM-01 | 2026-12-06 |
+| SYNC-04 | An orange dot shows while swims added on this phone haven't been sent, and Home reminds: "N new swims aren't on Mom's phone yet". | SYNC-15 | 2026-12-06 |
+| SYNC-06 | Sync is a pill in the app bar on every screen (in the sidebar on a computer) that opens the Sync screen: send and receive changes, plus "This phone" (name, access level, view, VIEW-05/07). More keeps a link to it. | SYNC-16 | 2026-12-06 |
 
 ## In progress
 
 ### Security · paused 2026-12-06
 - Done: Round 1 · Scope, Round 2 · Who can change the live app (and 2b · The app's address), Round 3 · Keeping data safe
-  on the phone (decided: SEC-01–09, TECH-11–13, HOME-25, SYNC-07, SYNC-08)
+  on the phone (decided: SEC-01–09, TECH-11–13, HOME-25, SYNC-17, SYNC-18)
 - Still planned: Round 4 · Privacy of what families share (asked, not answered: 20–24), then wrap-up
 - Questions 1–24 asked (record in the draft PR and `docs/handoff/security.md`); next number: 25
 - Next questions (ask these first when resuming):
@@ -382,11 +424,35 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 ## Log
 
 ### 2026-12-06 · Security (paused after round 3)
-- Added: SEC-01–09 (new area SEC), TECH-12, TECH-13, HOME-25, SYNC-07, SYNC-08
+- Added: SEC-01–09 (new area SEC), TECH-12, TECH-13, HOME-25, SYNC-17, SYNC-18
 - Changed: TECH-04 → TECH-11 (fonts ship inside the app; no Google Fonts)
 - Open: questions 20–24 (see In progress)
+- Renumbered SYNC-07/08 → SYNC-17/18 after #36 merged (it took SYNC-07–16).
 - Checked during the session: a booby-trapped sync file (code in meet, note, goal, cut set, name and meet link) ran
   nothing on any screen; git history has no real swimmer data and commits use the noreply email.
+
+### 2026-12-06 · Parent view, built
+- PR: https://github.com/csjudy/shark-chase/pull/35
+- Built VIEW-01–24, SETUP-08, SAMPLE-05 (now live), with the "Grown-up view" wording from #36. SYNC-16 stays to build (its view line is
+  built; the icon-only Sync waits for several swimmers).
+- Added VIEW-25–29. Decided while building, for CJ to confirm: To do items keep their notices' ways out (VIEW-25); joining asks
+  first, a backup restore doesn't (VIEW-26); the name leaves the app bar on narrow phones (VIEW-27); the one-time line stays
+  until closed and not after setup (VIEW-28); chart label and "Set next goals" in grown-up view (VIEW-29)
+- Built on a new branch because the decisions branch (#34) had merged and couldn't be restarted.
+
+### 2026-12-06 · Several swimmers: families and teams
+- PR: https://github.com/csjudy/shark-chase/pull/36
+- Added: TEAM-01–14 (new area TEAM), SETUP-09, ADD-06, ADD-07, MEETS-07, SYNC-07–14, SAMPLE-06, MORE-06, LATER-10 (all to build)
+- Changed: LATER-01 → TEAM-01 (siblings is no longer on hold), SYNC-04 → SYNC-15 (who's behind, per phone), SYNC-06 → SYNC-16
+  (icon-only Sync with 2+ swimmers)
+- Wording: "Parent view" is now "Grown-up view" in VIEW-01–24, the VIEW area name and SAMPLE-05 (IDs kept: nothing built yet).
+  Grown-up covers parents and coaches. Planned for #34 before it merged; done here instead.
+- Ruled out: a separate Coach setup choice (grown-up covers it), sending by family name (coaches tick swimmers),
+  a "plain stats" setting (grown-up view does it), ranking phones so one side's calls win
+- Parked: groups inside a team (LATER-10)
+- Decided while building, for CJ to confirm: TEAM-14 (per-swimmer memory, upgrading older phones), review switches to
+  headings per swimmer past ~8 calls, "Team" as the heading without a team name
+- Build in stages: (1) storage, switcher, Team screen; (2) sync format 3 and the review; (3) paste team results (ADD-07).
 
 ### 2026-12-06 · Swimmer view and parent view
 - PR: https://github.com/csjudy/shark-chase/pull/34
