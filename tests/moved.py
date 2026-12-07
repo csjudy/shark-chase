@@ -1,5 +1,5 @@
 """The "Shark Chase has moved" page (REL-21), served from dist/ over http.
-Checks: the link to the new site; no save box without a swimmer (or with only the sample swimmer); with a swimmer,
+Checks: the link; in an installed app, how to get the new app and delete the old icon (REL-22); to the new site; no save box without a swimmer (or with only the sample swimmer); with a swimmer,
 Save my races downloads a format-2 file with every race, goal and meet; an old app address lands on the page;
 nothing overlaps or runs off the screen on a phone (390) and a computer (1280). Screenshots go to tests/out/.
 Last line is [] when everything passes."""
@@ -35,9 +35,11 @@ def overlaps(pg):
 with sync_playwright() as p:
     b=p.chromium.launch(**({'executable_path':os.environ['PW_CHROMIUM']} if os.environ.get('PW_CHROMIUM') else {}))
     for w,h,dev in ((390,844,'phone'),(1280,800,'computer')):
-        for case,data in (('empty',None),('sample',{**SAM,'sample':True}),('swimmer',SAM)):
+        for case,data in (('empty',None),('sample',{**SAM,'sample':True}),('swimmer',SAM),('app_empty',None),('app_swimmer',SAM)):
+            app=case.startswith('app')
             c=f'{dev} {case}';ctx=b.new_context(viewport={'width':w,'height':h},accept_downloads=True,service_workers='block');pg=ctx.new_page()
             errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+            if app:ctx.add_init_script("Object.defineProperty(navigator,'standalone',{get:()=>true})")   # an installed app (REL-22)
             if data:ctx.add_init_script(f"if(!localStorage.getItem('sharkchase.v1'))localStorage.setItem('sharkchase.v1',{json.dumps(json.dumps(data))});localStorage.setItem('sharkchase.device',JSON.stringify({{id:'dev-1',name:'Sam phone'}}))")
             pg.goto(URL+('event/100%20Free' if case=='empty' else '#event/100%20Free'));pg.wait_for_timeout(500)
             check(c,pg.locator('h1').inner_text().replace('\n',' ').upper()=='SHARK CHASE HAS MOVED','heading')
@@ -45,9 +47,11 @@ with sync_playwright() as p:
             check(c,pg.get_attribute('#go','href')==NEW,'link to the new site')
             check(c,pg.locator('.frame svg').is_visible(),'shark art shows')
             shows=pg.locator('#bring').is_visible()
-            check(c,shows==(case=='swimmer'),f'save box visible={shows}')
+            check(c,shows==(data is SAM),f'save box visible={shows}')
+            check(c,pg.locator('#oldapp').is_visible()==(case=='app_empty'),'old app note only in an installed app with nothing to save')
+            if data is SAM:check(c,pg.locator('.app-only').is_visible()==app,'delete-the-old-icon step only in an installed app')
             o=overlaps(pg);check(c,not o,f'overlap {o}')
-            if case=='swimmer':
+            if data is SAM:
                 check(c,'Bring Sam’s races' in pg.inner_text('#bring'),'names the swimmer')
                 with pg.expect_download() as d:pg.click('#save')
                 dl=d.value;f=json.loads(pathlib.Path(dl.path()).read_text())
