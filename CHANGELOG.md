@@ -21,6 +21,9 @@ Picture: <big updates only, optional: a repo path, e.g. docs/screens/goal_planne
 The PR check fails without an entry for the PR's number (REL-15). Put the entry on top; when merging, keep it
 on top of anything that merged meanwhile and set the date to the merge day.
 
+## 40 · 2026-12-07 · silent
+- Moved page in an installed app (REL-22): a note to install the new site and delete the old icon, or a 4th save step "Delete this old Shark Chase icon." The save steps mention installing from the address bar on a computer.
+
 ## 39 · 2026-12-07 · silent
 - Retired: every address shows a "Shark Chase has moved" page pointing to https://swim-dad.github.io/shark-chase/, with the shark art, "Keep chasing the shark at the new site." and Save my races (the old backup file, restored on the new site) when the phone has a swimmer (REL-21). New service worker replaces the old app's. Silent: the page has no What's new to show App lines in. Old app code removed (it lives in swim-dad/shark-chase).
 
