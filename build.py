@@ -1,67 +1,25 @@
-"""Builds Shark Chase into dist/: one self-contained index.html plus the service worker,
-manifest and icons. Run:  python3 build.py
-Everything in app/ is source; dist/ is generated (upload its contents to GitHub Pages)."""
-import os,re,hashlib,shutil,subprocess,sys
+"""Builds the "Shark Chase has moved" page into dist/ (REL-21). Run:  python3 build.py
+The app itself lives at https://github.com/swim-dad/shark-chase; this repo only publishes the page that points there.
+dist/ gets index.html (with the shark art inlined), 404.html (the same page, so any old address lands on it),
+sw.js (replaces the old app's service worker), manifest.webmanifest and icons/."""
+import os,re,hashlib,shutil,sys
 R=os.path.dirname(os.path.abspath(__file__));A=os.path.join(R,'app');D=os.path.join(R,'dist')
 def rd(*p):
     with open(os.path.join(A,*p),encoding='utf-8') as f:return f.read()
-TAG=os.environ.get('TAGLINE','Set your goal. Catch the shark.')
-
-# 1. the comic launch scene is generated
-subprocess.run([sys.executable,os.path.join(A,'launch','gen_fincomic.py')],check=True,stdout=subprocess.DEVNULL)
-
-# 2. full-body avatar art (inlined into JS for the walkthrough and avatar pages)
-bear,orca,shark,goat=(rd('avatars',f+'.svg') for f in ('bear','orca','shark','goat'))
-js_str=lambda t:'`'+t.replace('`','\\`')+'`'
-# each inline copy of an SVG needs its own ids, or it borrows gradients from a hidden copy and paints uncolored
-prefix=lambda svg,p:re.sub(r'url\(#',f'url(#{p}',re.sub(r'id="',f'id="{p}',svg))
-GBEAST=rd('avatars','avatars.html').replace('__BEARART__',prefix(bear,'pb')).replace('__ORCAART__',prefix(orca,'po'))
-# new-best art (gen_train.py) and the full beasts, as data: URIs for <img>, so repeated copies never share ids
-import json
-from urllib.parse import quote
-duri=lambda svg:'data:image/svg+xml,'+quote(re.sub(r'>\s+<','><',svg.strip()),safe=" /:=;,.-()'!")
-TRAINART=json.dumps(dict({k:duri(rd('avatars',f+'.svg')) for k,f in (('bear','bear'),('orca','orca'),('shark','shark'),('goat','goat'),('bear_train','bear_train'),('orca_train','orca_train'),
-  ('nerv1','shark_nerv1'),('nerv2','shark_nerv2'),('nerv3_bear','shark_nerv3_bear'),('nerv3_orca','shark_nerv3_orca'))},
-  # round face crops: the Orca's head sits top right of a tall drawing, so crop its viewBox to the head
-  orca_face=duri(rd('avatars','orca.svg').replace('viewBox="0 0 400 560"','viewBox="180 125 220 220"',1)),
-  bear_face=duri(rd('avatars','bear.svg').replace('viewBox="0 0 400 560"','viewBox="118 88 165 165"',1))))   # What's new card (REL-07)
-
-# release notes (REL-04): CHANGELOG.md -> the app's version and What's new
 sys.path.insert(0,os.path.join(R,'tools'));from changelog import parse as notes_parse
-NOTE_LIST=notes_parse()
-for e in NOTE_LIST:   # an optional picture for a big update (REL-11), inlined like everything else
-    if e.get('pic'):
-        import base64,mimetypes;pp=os.path.join(R,e['pic'])
-        if not os.path.exists(pp):sys.exit(f"CHANGELOG.md entry {e['v']}: picture {e['pic']} not found")
-        e['pic']=f"data:{mimetypes.guess_type(pp)[0]};base64,"+base64.b64encode(open(pp,'rb').read()).decode()
-NOTES=json.dumps(NOTE_LIST,ensure_ascii=False).replace('<','\\u003c')
-
-# 3. assemble the page from its pieces
-src=rd('index_src.html')
-src=src.replace('__AVFIELD__','<button type="button" class="su-how" id="onb-open"><b>How does Shark Chase work?</b><span class="su-faces" aria-hidden="true"><img data-face="shark" alt="">›<img data-face="bear" alt="">›<img data-face="orca" alt="">›<img data-face="goat" alt=""></span><span>Set a goal, chase the shark, lock into beast mode, become the GOAT.</span><em>See how it works ›</em></button>')
-src=src.replace('__CSFIELD__',rd('sharks','custom.html'))
-src=src.replace('__AVPAGE__',rd('avatars','avpage.html')+rd('avatars','onb.html'))
-src=src.replace('__AVJS__',(rd('avatars','avatars.js')+rd('avatars','onb.js')+rd('sharks','custom.js'))
-  .replace("'__BEARART__'",js_str(bear)).replace("'__ORCAART__'",js_str(orca)).replace("'__SHARKART__'",js_str(shark)).replace("'__GOATART__'",js_str(goat)))
-src=src.replace('</style>',rd('avatars','avatars.css')+rd('avatars','onb.css')+rd('sharks','custom.css')+'</style>',1)
-src=src.replace('__MAIN_CSS__',rd('main.css')+rd('chase.css')+rd('event.css')+rd('news.css')+rd('parent.css')).replace('__MAIN_HTML__',rd('main.html').replace('__GOATCEL__',rd('avatars','goat_cel.svg')))
-src=src.replace('__MAIN_JS__',rd('news.js').replace('__NOTES__',NOTES)+rd('chase_assets.js')+rd('main.js').replace('__TRAINART__',TRAINART)+rd('event.js')+rd('strengths.js')+rd('sync.js')+rd('sample.js')+rd('parent.js'))
-page=src.replace('__LAUNCH_BG__',rd('launch','fincomic.svg.html')).replace('__LAUNCH_STAGE__','')
-page=page.replace('</style>',rd('launch','fin2.css')+rd('launch','fin2_keys.css')+rd('launch','blue.css')+'.launch.blue.comic::after{background:linear-gradient(rgba(255,255,255,0),rgba(255,255,255,.28))}</style>',1)
-page=page.replace('<section class="launch" id="launch"','<section class="launch fin blue comic" id="launch"',1)
-page=page.replace('<p>Track your swims, set goals, and chase down your next cut.</p>','<p>'+TAG+'</p>',1)
-page=page.replace('__GBEAST__',GBEAST)
+NOTES=notes_parse()
+LAST_APP=max(e['v'] for e in NOTES[1:]) if len(NOTES)>1 else 0   # the old app's last version, written into saved files
+shark=rd('shark.svg').replace('class="avfull"','class="art" role="img" aria-label="The shark"',1)
+page=rd('moved.html').replace('__SHARK__',shark).replace('__LASTVER__',str(LAST_APP))
 left=re.findall(r'__[A-Z]+__',page)
 if left:sys.exit('unfilled placeholders: '+', '.join(sorted(set(left))))
-
-# 4. write dist/
-os.makedirs(os.path.join(D,'icons'),exist_ok=True)
-with open(os.path.join(D,'index.html'),'w',encoding='utf-8') as f:f.write(page)
-icons=sorted(f for f in os.listdir(os.path.join(R,'icons')) if f.endswith(('.png','.svg')))
-for f in icons:shutil.copy(os.path.join(R,'icons',f),os.path.join(D,'icons',f))
-h=hashlib.sha1(page.encode())
-for f in sorted(os.listdir(os.path.join(D,'icons'))):h.update(open(os.path.join(D,'icons',f),'rb').read())
-ver='sc-'+h.hexdigest()[:10]   # the service worker version: changes whenever the page or icons change
-with open(os.path.join(D,'sw.js'),'w',encoding='utf-8') as f:f.write(rd('sw_src.js').replace('__VERSION__',ver).replace('__APPVER__',str(NOTE_LIST[0]['v'])))
+if os.path.exists(D):shutil.rmtree(D)
+os.makedirs(os.path.join(D,'icons'))
+for name in ('index.html','404.html'):
+    with open(os.path.join(D,name),'w',encoding='utf-8') as f:f.write(page)
+for f in sorted(os.listdir(os.path.join(R,'icons'))):
+    if f.endswith(('.png','.svg')):shutil.copy(os.path.join(R,'icons',f),os.path.join(D,'icons',f))
+ver='sc-moved-'+hashlib.sha1(page.encode()).hexdigest()[:10]
+with open(os.path.join(D,'sw.js'),'w',encoding='utf-8') as f:f.write(rd('sw_src.js').replace('__VERSION__',ver).replace('__APPVER__',str(NOTES[0]['v'])))
 for a,b in (('manifest.webmanifest','manifest.webmanifest'),('LICENSE','LICENSE'),('site_README.md','README.md')):shutil.copy(os.path.join(A,a),os.path.join(D,b))
 print('built dist/',ver,f'{len(page)//1024} KB')

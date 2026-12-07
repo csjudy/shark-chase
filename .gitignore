@@ -1,7 +1,6 @@
 # generated
 dist/
 tests/out/
-app/launch/fincomic.svg.html
 icons/tools/_icon_*.svg
 __pycache__/
 *.zip
