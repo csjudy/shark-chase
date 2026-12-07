@@ -1,11 +1,7 @@
-# Shark Chase (source)
+# Shark Chase has moved
 
-Swim-time tracker where every event has a shark to chase: your goal time. Built as a single-page web app
-for GitHub Pages; each phone keeps its own data. See **CLAUDE.md** for how it's built and why.
+Shark Chase now lives at **https://swim-dad.github.io/shark-chase/** (code: https://github.com/swim-dad/shark-chase).
 
-- `python3 build.py` builds `dist/`. Pushing to `main` builds, tests and deploys to https://csjudy.github.io/shark-chase/ automatically
-- `python3 tests/run_all.py` runs the browser tests (`pip install playwright && python -m playwright install chromium` first)
-- `python3 -m http.server -d dist 8000` to try it at http://localhost:8000
-- `docs/screens/` shows the current look
-
-`private/` holds the swimmer's real race data for testing. It is gitignored: don't commit it or upload it anywhere public.
+This repo only publishes a page at https://csjudy.github.io/shark-chase/ pointing to the new site. If your phone still
+has races from the old site, open the old site and tap **Save my races**, then on the new site tap
+**Restore from a backup file**. See CLAUDE.md for how the page is built. The old app's code is in this repo's history.

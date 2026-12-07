@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#061726">
+<title>Shark Chase has moved</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@500;600;700&family=Barlow+Condensed:wght@700;800&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;min-height:100%;background:#061726;color:#e8f1f8;font-family:Barlow,system-ui,sans-serif;-webkit-text-size-adjust:100%}
+main{min-height:100svh;display:flex;flex-direction:column;align-items:center;justify-content:center;
+ padding:calc(24px + env(safe-area-inset-top)) 22px calc(28px + env(safe-area-inset-bottom));box-sizing:border-box;text-align:center}
+.frame{width:min(300px,70vw);aspect-ratio:400/560;border-radius:22px;overflow:hidden;flex:none;
+ box-shadow:0 0 0 4px #0b1d2c,0 0 0 7px #5fb0ff,0 18px 50px rgba(0,0,0,.55);transform:rotate(-2deg)}
+.art{display:block;width:100%;height:100%}
+.copy{max-width:30em}
+h1{font-family:"Barlow Condensed",sans-serif;font-weight:800;text-transform:uppercase;letter-spacing:.5px;
+ font-size:clamp(40px,11vw,64px);line-height:.95;margin:30px 0 10px}
+h1 span{color:#5fb0ff}
+p{font-size:19px;line-height:1.4;margin:0 0 24px;color:#cfe0ee}
+.btn{display:inline-block;box-sizing:border-box;font:inherit;font-weight:700;font-size:20px;text-decoration:none;cursor:pointer;
+ padding:16px 28px;border-radius:14px;border:0}
+.go{background:#f2c14e;color:#1d1600;box-shadow:0 4px 0 #a87400}
+.go:active{transform:translateY(2px);box-shadow:0 2px 0 #a87400}
+.url{margin-top:14px;font-size:15px;color:#9fb3c3;word-break:break-all}
+/* bring your races (only when this phone has a swimmer saved) */
+.bring{margin:0 0 26px;padding:18px 18px 20px;border-radius:16px;background:#0b2238;border:1px solid #1d4466;text-align:left}
+.bring h2{font-family:"Barlow Condensed",sans-serif;font-weight:800;font-size:26px;margin:0 0 6px;color:#fff}
+.bring p{font-size:17px;margin:0 0 14px}
+.bring ol{margin:14px 0 0;padding-left:1.3em;font-size:16px;line-height:1.45;color:#cfe0ee}
+.bring li+li{margin-top:4px}
+.save{width:100%;background:#5fb0ff;color:#04182b;box-shadow:0 4px 0 #1f6fb8}
+.save:active{transform:translateY(2px);box-shadow:0 2px 0 #1f6fb8}
+.save.done{background:#7bd389;box-shadow:0 4px 0 #3c8f4b}
+.saved{margin:10px 0 0;font-size:15px;color:#7bd389}
+@media (min-width:900px){main{flex-direction:row;gap:64px;text-align:left}.copy{max-width:480px}.frame{width:320px}h1{margin-top:0}}
+</style></head>
+<body><main>
+<div class="frame">__SHARK__</div>
+<div class="copy">
+<h1>Shark Chase<br><span>has moved</span></h1>
+<p>The shark swam to a new home. Keep chasing the shark at the new site.</p>
+<!-- REL-21: the only thing besides the link: save this phone's races to a file the new site can restore -->
+<section class="bring" id="bring" hidden>
+  <h2>Bring <b id="who">your</b> races</h2>
+  <p>Your races are saved on this phone, and they don't move by themselves. Save them first.</p>
+  <button type="button" class="btn save" id="save">Save my races</button>
+  <p class="saved" id="saved" role="status" hidden>Saved. Keep the file somewhere you can find it.</p>
+  <ol>
+    <li>Tap <b>Save my races</b>.</li>
+    <li>Open the new site (on iPhone, add it to your Home Screen first).</li>
+    <li>Tap <b>Restore from a backup file</b> and pick the file.</li>
+  </ol>
+</section>
+<a class="btn go" id="go" href="https://swim-dad.github.io/shark-chase/">Go to the new Shark Chase</a>
+<div class="url">swim-dad.github.io/shark-chase</div>
+</div>
+</main>
+<script>
+(()=>{
+  // the old app's data on this phone (sharkchase.v1) and phone id (sharkchase.device); the sample swimmer doesn't count
+  const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
+  const S=get('sharkchase.v1'),DEV=get('sharkchase.device')||{};
+  const has=S&&!S.sample&&S.profile&&S.profile.name&&['rows','goals','schedule'].some(c=>Array.isArray(S[c])&&S[c].length);
+  if(!has)return;
+  document.getElementById('bring').hidden=false;
+  document.getElementById('who').textContent=S.profile.name+'’s';
+  document.getElementById('save').addEventListener('click',()=>{
+    // the same file the old app's More → Save a backup file made (format 2), which the new site restores
+    const d=new Date(),iso=`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    const file={kind:'sharkchase',v:2,ver:__LASTVER__,from:{id:DEV.id||'',name:DEV.name||'the other phone'},sent:Date.now(),
+      profile:S.profile,rows:S.rows||[],goals:S.goals||[],schedule:S.schedule||[],dismissed:S.dismissed||[],tomb:S.tomb||{},exported:d.toISOString()};
+    const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(file)],{type:'application/json'}));
+    a.download=`shark-chase-backup-${String(S.profile.name).replace(/[^A-Za-z0-9]+/g,'-')}-${iso}.json`;
+    document.body.append(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+    const b=document.getElementById('save');b.textContent='Saved ✓  Save again';b.classList.add('done');
+    document.getElementById('saved').hidden=false});
+})();
+if('serviceWorker' in navigator&&/^https?:/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script>
+</body></html>

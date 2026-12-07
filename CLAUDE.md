@@ -1,211 +1,49 @@
-# Shark Chase
+# Shark Chase (retired site)
 
-A swim-time tracker for kids, built by CJ for his teenage son, a New York high school swimmer
-(boys, all short course yards). Friends' families use it too, so it must
-work for any swimmer, any state, boys or girls. It is a single-page web app (PWA) hosted on
-GitHub Pages. There is no server and no account: every phone keeps its own data in localStorage.
+**Shark Chase moved to [swim-dad/shark-chase](https://github.com/swim-dad/shark-chase), live at
+https://swim-dad.github.io/shark-chase/.** All app work happens there. This repo only publishes one page at
+https://csjudy.github.io/shark-chase/ that says the app has moved (REL-21), so old links, bookmarks and installed Home
+Screen apps find the new site. The old app's code is in this repo's git history (last app commit: `fd390b0`, #35/#36).
 
-The idea: in every event the swimmer chases **the shark**, which is their **goal** for that event.
-The shark can be a USA Swimming time standard (B to AAAA), a Sectionals or state cut, cuts the
-family pasted in (another state, a club), or the swimmer's own time. Get within a few percent of
-the shark and the swimmer turns into their **beast** (Grizzly for sprints, Orca for distance,
-picked per event). Beat the shark and they're the **GOAT**.
+The page has the shark art, "Keep chasing the shark at the new site.", a link to the new site and nothing else, except:
+when the phone still holds a swimmer from the old app (`sharkchase.v1` in localStorage, not the sample), a
+**Save my races** box saves the old app's format-2 backup file, which the new site restores from setup
+("Restore from a backup file"). Each site keeps its own data (different web address), so this is how families carry
+their races over. The page reads the old data and never changes it.
 
 ## Commands
 
 ```bash
-python3 build.py                      # app/ -> dist/ (one self-contained index.html + sw.js, manifest, icons)
-python3 tests/run_all.py              # all browser tests against dist/ (Playwright + Chromium)
-python3 tests/run_all.py shark_goal   # one test
-python3 tests/ledger.py               # DECISIONS.md check only (no browser): duplicate IDs, bad rows, stale citations
-python3 -m http.server -d dist 8000   # preview at http://localhost:8000 (service worker needs http, not file://)
-python3 tools/make_test_copy.py       # private/test_index.html: the app with the swimmer's real data preloaded (never publish)
+python3 build.py                      # app/ -> dist/: index.html (shark inlined), 404.html (same page), sw.js, manifest, icons
+python3 tests/run_all.py              # ledger check + the moved page test (Playwright + Chromium)
+python3 -m http.server -d dist 8000   # preview at http://localhost:8000
 ```
 
-Test setup, once: `pip install playwright && python -m playwright install chromium`.
-Tests write screenshots to `tests/out/`. **Look at them** after visual changes; the tests check
-behavior and layout overlap, not whether a drawing looks right.
+Tests write screenshots to `tests/out/`; look at them after visual changes. If the installed Playwright can't find its
+browser, point the test at one: `PW_CHROMIUM=/path/to/chrome python3 tests/run_all.py`.
 
-Deploying is automatic: `.github/workflows/pages.yml` builds, runs the tests, and publishes `dist/` to
-GitHub Pages (https://csjudy.github.io/shark-chase/) on every push to `main`. Pull requests run the build and
-tests as a check without deploying. `dist/` stays out of git. `index.html` and `sw.js` always ship together
-(`sw.js` carries the version hash that makes phones fetch the new page, plus `APPVER`, the version number). Phones update
-the next time the app opens online; an app left open gets a "New version ready" bar when it comes back (REL-19).
-
-This repo is public: never commit real swimmer data, names, schools or meet schedules. Tests, fixtures and
-`docs/screens/` use made-up swimmers (Sam, Alex) and sample meets.
-
-## How we work (CJ's standing instructions)
-
-- **Branch and PR for every change.** Work on a `claude/<topic>` branch, open a PR into `main`, and **don't merge until CJ
-  says so** ("merge it"). Merging to `main` deploys to the live site. After merging, wait for the Pages run and say it's live.
-- **Mock up first for big visual changes** (new screens, layout reworks); for small fixes, build it and show screenshots.
-  Look at the screenshots yourself before saying something works (phone 390px wide and computer 1280px).
-- **Run the full suite before opening a PR**, with `private/` moved out of the repo while it runs, then put it back:
-  `mv private /tmp/private_hold && python3 tests/run_all.py; mv /tmp/private_hold private` (check `private/` is back,
-  even if the run is interrupted). A test passes when its last line is `[]`. Add or update tests for what you change.
-- `private/` holds the real swimmer's data: gitignored, never committed, published, uploaded or quoted.
-- **Decisions live in [DECISIONS.md](DECISIONS.md)**, a ledger with an ID per decision (product and technical).
-  Read the rows for the area you're touching before building; cite IDs (e.g. GOAL-02) in commits, tests and code
-  comments; don't undo a decision without asking. Any PR that changes behavior a row describes updates that row in
-  the same PR, or stops and asks.
-- **Spot decisions as you work and put them on the ledger**, whether or not `/think-tank` was used. A decision is
-  anything that changes what the app does, how it looks or reads, or a technical choice someone could reasonably make
-  differently that ripples through the app: calls CJ makes in chat ("make it purple", "drop the chips", picking option b
-  from a mockup) and calls you make while building that CJ didn't weigh in on. Not decisions: bug fixes that restore
-  intended behavior, refactors, test and tooling changes.
-  - Rows go in the same PR as the code (format and ID rules at the top of DECISIONS.md). A real change gets a new ID and
-    the old row moves to Replaced. Calls you made yourself still get rows, flagged in the PR as "decided while building,
-    please confirm".
-  - Every PR description has a **Decisions** section, even if it says "none": rows added, changed (old → new) and
-    replaced, by ID. Say the same in a line when you report the PR.
-  - Bigger or fuzzier questions (a new feature, a rework) go through `/think-tank` first.
-- **Before merging, bring the branch up to date with `main`.** With several PRs open, main moves under you. Merge main
-  into the branch, fix any conflicts, and rerun the full suite: two PRs can each pass alone and still break together.
-  Ledger IDs collide when two PRs both took the "next free" ID from the same main: renumber the newer PR's rows (and any
-  commits, tests or comments citing them) and note it in the PR ("renumbered HOME-xx → HOME-yy after #NN merged").
-  `tests/ledger.py` (part of the suite) fails on duplicate IDs, malformed rows, and citations of missing or replaced IDs.
-- **Every PR adds a `CHANGELOG.md` entry** on top: `## <PR number> · <date> · <silent|normal|big>` (format at the top
-  of the file). The PR number is the version the app shows (REL-02), so open the PR first, then add the entry. Visual and
-  bug fixes are usually silent; things kids or parents would notice are normal; big features are big (with a `Title:` and
-  optionally a screen for "Try it"). When opening a PR, show CJ the `App:` lines word for word and the level in the reply
-  (REL-13), not only in the PR body. Before merging: merge `main`, keep this PR's entry on top, set its date to the merge
-  day. The PR check fails without an entry (`tools/changelog.py`, REL-15).
-- Keep CLAUDE.md current with how-to knowledge (commands, build, files, gotchas) in the same PR as the change.
-- Several swimmers per phone (families and teams) is decided but not built: the TEAM rows plus SETUP-09, ADD-06/07, MEETS-07,
-  SYNC-07–16, SAMPLE-06, MORE-06. Build it in the stages the ledger's log names: (1) storage, switcher, Team screen; (2) sync
-  format 3 and the review; (3) paste team results.
-- Plain, short replies; say what changed, what was checked, and what CJ needs to do (e.g. reinstall the Home Screen app).
-
-## How the build works
-
-`build.py` assembles `dist/index.html` from `app/index_src.html` by replacing placeholders:
-
-| Placeholder | Filled with |
-|---|---|
-| `__MAIN_CSS__` / `__MAIN_HTML__` / `__MAIN_JS__` | main.css+chase.css+event.css+news.css+parent.css / main.html / news.js+chase_assets.js+main.js+event.js+strengths.js+sync.js+sample.js+parent.js |
-| `__AVPAGE__` | avatars/avpage.html (single beast page dialog) + avatars/onb.html (walkthrough) |
-| `__AVJS__` | avatars/avatars.js + avatars/onb.js + sharks/custom.js, with the full-body SVGs inlined as JS strings |
-| `__CSFIELD__` | sharks/custom.html (Default shark select + "add your own cuts" editor) |
-| `__AVFIELD__` | the blue "How does Shark Chase work?" card in setup (four faces filled from `ART` in main.js) |
-| `__GBEAST__` | avatars/avatars.html (beast cards + beast % select), placed under More options in the pick sheet (`#gs`) in main.html |
-| `__TRAINART__` | (inside main.js) JSON of `data:image/svg+xml` URIs for the results-screen hero art: bear, orca, shark, goat, bear_train, orca_train, nerv1–2, nerv3_bear/orca. Data URIs in `<img>` so copies never share SVG ids |
-| `__NOTES__` | (inside news.js) `CHANGELOG.md` read by `tools/changelog.py`: `[{v, date, level, go, title, pic, app}]`, newest first. The top entry is the app's version (`VER`); `sw.js` gets it as `APPVER` |
-| `__LAUNCH_BG__` | app/launch/fincomic.svg.html, generated by app/launch/gen_fincomic.py on every build |
-
-Extra CSS appended: avatars.css, onb.css, custom.css, launch/fin2.css, fin2_keys.css, blue.css.
-The build fails if any `__PLACEHOLDER__` is left. Keep `dist/` generated; edit only `app/`.
-
-Everything runs in one `<script>`. Order matters: code from `__AVJS__` runs **before** main.js,
-so it cannot use consts from main.js at load time (e.g. `esc` — custom.js has its own `csEsc`).
-Function declarations are hoisted, so calling main.js *functions* from event handlers is fine. news.js runs first in
-`__MAIN_JS__` because sync.js and setup use `VER`/`FORMAT` at load. The whole script sits inside a `{ }` block, so its
-`const`/`let` and async functions aren't reachable from a test's `page.evaluate`; plain function declarations are.
+Deploying: `.github/workflows/pages.yml` builds, tests and publishes `dist/` on every push to `main`; PRs run the build,
+tests and the changelog check (`tools/changelog.py`, an entry per PR in `CHANGELOG.md`) without deploying.
 
 ## Files
 
 ```
-app/index_src.html   page shell, setup form, data tables (USA, NYSPHSAA, NYSECT), setup logic, launch + intro flow
-app/main.html        main app markup: Home, Add, Races, Meets, More, Sync, Goals, event page (goal planner lives here)
-DECISIONS.md         decision ledger: what the app does and why (read before building)
-CHANGELOG.md         one entry per PR; the build turns it into the app's version and What's new (REL-04)
-app/main.js          state, routing, Home, Races, More, target()/sharkTime()/sharkOpts()/statusOf(), commit/undo
-                     ABOUT: the disclaimer, written once, filled into More → About and setup's "Read more" (MORE-04)
-app/event.js         event page, chase lanes (renderPool), "Your goal" panel: shark ladder, pick sheet (`#gs`), dream mapper, add cuts (`#acut`); meet sheet
-app/strengths.js     Strengths view, backup reminder, install help
-app/sync.js          two-phone sync (send/merge files), per-phone access levels, goal-date repair
-app/news.js          versions and release notes: What's new card, big-update page, What's new list, update bar (REL)
-app/parent.js        grown-up view (VIEW; the code says "parent"): PAR()/W() for parent words, renderParHome(), parResults(), parGoalCard(), parSheet(), the switch,
-                     the heat-sheet icon (HEAT, filled into every .heat-ic); parent.css hides swimmer-only parts with body[data-view=parent]
-app/sample.js        sample swimmer "Nitro" (made-up 13-year-old boy) loaded from setup, yellow sample bar, erase back to setup
-app/chase_assets.js  top-down lane SVGs: swimmer, shark, BEAST (bear), ORCA, GOAT
-app/avatars/         full-body beast art + generators (gen.py bear+orca, gen_shark.py, gen_goat.py → goat.svg + goat_cel.svg, topdown.py lane orca,
-                     gen_train.py → bear_train/orca_train (in training) + shark_nerv1/2/3_bear/3_orca (the hunt); gen.py and gen_shark.py are importable),
-                     beast page dialog, walkthrough (onb.*), beast cards for the planner (avatars.html)
-app/sharks/          "your own cuts": named sets pasted from anywhere, paste parser csParse()
-app/launch/          comic launch scene generator + its CSS/animation keyframes
-icons/               app icons (committed) + icons/tools to regenerate them
-tests/               Playwright scripts (see run_all.py for the list), fixtures/ (made-up sample data)
-tools/changelog.py   reads CHANGELOG.md for build.py; `python3 tools/changelog.py <PR>` is the PR check
-tools/make_seed.py   rebuilds private/em_seed.json from private/em_rows.json + old board's schedule
-private/             the swimmer's real data (gitignored). Tests use it if present, else tests/fixtures/sample_*.json
+app/moved.html         the page (placeholders __SHARK__, __LASTVER__ filled by build.py)
+app/shark.svg          the full-body shark art
+app/sw_src.js          service worker: replaces the old app's, deletes its saved copies, serves the page for every address;
+                       APPVER = this PR's number, so an old app left open shows "New version ready" and reloads into the page
+app/manifest.webmanifest, app/LICENSE, app/site_README.md   copied into dist/
+icons/                 app icons (favicon, Home Screen)
+tests/moved.py         the page: link, save box (only with a swimmer), the saved file, old addresses, layout at 390 and 1280
+tests/ledger.py        DECISIONS.md check
+DECISIONS.md           the old app's decision ledger, frozen here; REL-21 is the retirement. It carries on in swim-dad.
+CHANGELOG.md           one entry per PR
 ```
 
-## Data model (localStorage)
+## How we work
 
-`sharkchase.v1` = `{v, profile, rows, goals, schedule, dismissed, tomb, lastBackup, dirty, backupSnooze, sample?}`
-(`sample: true` only while the sample swimmer is loaded; sample row ids start with `smp-`)
-`sharkchase.device` = `{id, name, access: full|goals|view, view: swimmer|parent, parIntro, parGoat, peers, sentAt, syncSnooze, heroMin, favOnly, pbSeen}` (per phone, never synced;
-`view` = swimmer or grown-up view (VIEW-01; stored as 'parent', missing = swimmer); `parIntro` 1 = show parent view's one-time line, 2 = closed; `parGoat` = cuts made that parent view's To do already closed;
-`sentAt` = last time this phone sent its changes, for the "N new swims aren't on Mom's phone yet" reminder)
-`sharkchase.goats` = `{event: shark seconds}`: GOATs this phone already celebrated (per phone, never synced)
-`sharkchase.news` = `{seen, first?, firstFor?}`: the version this phone has caught up to, and when the What's new card
-for `firstFor` was first shown (per phone, never synced). Notes above `seen` in CHANGELOG order are new; order, not number,
-because PRs can merge out of number order. No key and no swimmer → caught up (REL-16).
-Sync files and backups carry `v` (data format, `FORMAT` = 2 in news.js; a file with a higher `v` is refused) and `ver` (app version).
-
-- **profile**: `name, birth (YYYY-MM), sex (boys|girls), state (ny|custom|none), customCuts {label,cuts}`
-  (custom HS state cut), `course: 'SCY'`, `target` = **default shark** for events with no goal
-  (`B..AAAA | sect | state | c:<id>`), `sharks: [{id,label,cuts:{event:time}}]` (your own cuts),
-  `beastPct` (default 3), `favs` (favorite events), `u` (last change: the whole profile syncs newest-wins), `avatar` (legacy, unused).
-- **rows** (races): `{id, date, event, meet, type, time, note, relay?...}`; times are text like `1:05.20`.
-- **goals**, one per event: `{id, event, shark, sharkLabel, target, by (YYYY-MM-DD goal date, or '' for no date), start,
-  focus, beast: bear|orca, beastPct, created, dream?}`. `shark` is a standard key, `'time'` (own time) or `'def'`: a record
-  that only keeps a dream (and beast settings) while the event chases its default shark. `target` is the time string at save.
-  Goals without `shark` (older) count as own time. `goalOf(ev)` = any record, `pickOf(ev)`/`goalFor(ev)` = a picked goal.
-- **schedule** (meets): `{id, date, start, meet, type, where, home, url}`.
-- Sync stamps on every item: `u` (updated), `fu` (per-field update times), `c` (created), `dev` (phone id).
-  **Never use the name `by` for sync metadata**: `goal.by` is the goal date (that collision was a real bug;
-  `fixGoalDates()` in sync.js repairs damaged goals on load).
-
-## Key logic
-
-- The shark is the goal (GOAL-07): `sharkNow(ev)` → `{key,s,t,label,picked}`, the default's key from `defKey(ev)`.
-  "Goal" on paper, "shark" in the water (LOOK-08), and a shark carries its event's name in standalone lines (LOOK-09).
-- `target(ev)` (main.js): the shark for an event. Goal with a standard → `sharkTime(ev, key)` (live, so USA
-  times move with age group); goal with own time → `secs(goal.target)`; no goal → profile default (custom set
-  or state/sect cut where one exists, else the USA level, else USA B).
-- `statusOf(ev, best)` → `goat | beast | shark` using `pctFor(ev)` (goal's beastPct, else profile, else 3).
-- New-best stages (`resHero`, `nerves`, `toBeast` in main.js; p = `pctFor(ev)`): new best still more than p% behind →
-  **in training** (beast works out, meter "Xs more and your Grizzly goes beast mode"); crosses into p% → **beast mode
-  unlocked**; already in beast mode → **the hunt**: within p → shark glances back, p/3 → sweating, p/6 → panicking with the
-  beast's shadow behind it (GULP!). Beating the shark → the GOAT screen (no hero). Results pick the strongest stage
-  (unlocked > hunt > training). Home: shark cards with a new best this season (`seasonPBs`) get an "In training" badge and
-  "Xs more for <beast> mode"; beast cards add "It's sweating." / "You're on its tail."
-- `beastFor(ev)` / `defaultBeast(ev)` (avatars.js): goal's beast, else 50s/100s → bear, longer → orca.
-- `sharkOpts(ev)`: every standard with a time for that event (drives "Pick your shark" chips).
-- Age group: USA standards go by age on the meet day (`agFor`, `ageAt`).
-- `csParse(text)` (sharks/custom.js): reads pasted cut lists ("100 Yard Butterfly 54.19"), skips relays,
-  joins an event and a time split across two lines, uses the first time when a line has two.
-
-## Gotchas learned the hard way
-
-- **Grown-up view (VIEW, `PAR()` in code).** Any new screen or line that says shark, beast or GOAT needs a parent version: `W(swimmer, parent)`
-  for words, `.sw-only` to hide a block, or a `PAR()` branch. Grown-up view never marks GOATs celebrated (VIEW-12) and never
-  opens the big What's new page (VIEW-13). Tests that submit setup must pick `input[name=who]` (VIEW-04).
-
-- **Duplicate SVG ids paint uncolored.** If the same inline SVG appears twice and the first copy is inside a
-  hidden element, the visible copy's `url(#gradient)` resolves to the hidden one and renders without fills.
-  Every repeated drawing gets unique ids: build.py `prefix()` for planner cards, onb.js per-slide prefix,
-  event.js `uniqIds()` per chase lane. Do the same for any new repeated art.
-- Routing: `route()` must pass the **full** hash (`event/100%20Free`) to `showMain`, or reloading an event page
-  lands on Home.
-- Launch → walkthrough: the walkthrough opens *underneath* the fading launch screen (z-index 19), so setup never
-  flashes through.
-- iPhone status bar (iOS 26): Safari ignores theme-color and tints the top from the html/body background (both are the
-  header blue; #app/#main carry the white page), and a Home Screen app with status-bar-style black-translucent gets a
-  system blur over the top since iOS 26.1, so that meta tag is gone. Installs keep the old style until re-added.
-  Even without that tag, iOS 26 still blurs a strip just under the status bar in a Home Screen app (Safari is fine), over
-  the solid fixed app bar too. So in the Home Screen app (`html.ios-app`, set from `navigator.standalone` in main.js) the
-  app bar and setup bar keep their blue but add ~20px above the title (test: `ios_app_header`).
-- iPhone: data in Safari and in the home-screen app are separate stores. Downloads (backup/CSV) don't work inside
-  the claude.ai artifact viewer, only on the real site.
-- The beast page (`#avpage`, a plain section) would open *under* a modal dialog, so `showAv()` moves it into the open
-  dialog (the pick sheet) and `closeAv()` moves it back.
-- Layout audit (`tests/layout_audit.py`) skips controls scrolled out of view inside a sideways scroller (the catch cards).
-- Only network use: Google Fonts (Barlow, Barlow Condensed). Everything else is inline.
-
-## Look, voice and product decisions
-
-All in [DECISIONS.md](DECISIONS.md): look and voice are the LOOK rows, everything decided about how the app works is
-in its area, and ideas not built yet are the LATER rows.
+- Branch and PR for every change; don't merge until CJ says "merge it" (merging deploys).
+- Run `python3 tests/run_all.py` before opening a PR; a test passes when its last line is `[]`.
+- This repo is public: never commit real swimmer data. Tests use the made-up swimmer Sam.
+- Every PR adds a `CHANGELOG.md` entry on top (format at the top of that file).
+- Don't add features here: they go to swim-dad/shark-chase.
