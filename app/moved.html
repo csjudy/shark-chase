@@ -35,6 +35,7 @@ p{font-size:19px;line-height:1.4;margin:0 0 24px;color:#cfe0ee}
 .save{width:100%;background:#5fb0ff;color:#04182b;box-shadow:0 4px 0 #1f6fb8}
 .save:active{transform:translateY(2px);box-shadow:0 2px 0 #1f6fb8}
 .save.done{background:#7bd389;box-shadow:0 4px 0 #3c8f4b}
+.oldapp{margin:22px 0 0;padding:12px 14px;border-radius:12px;background:#0b2238;border:1px solid #1d4466;font-size:16px;text-align:left}
 .saved{margin:10px 0 0;font-size:15px;color:#7bd389}
 @media (min-width:900px){main{flex-direction:row;gap:64px;text-align:left}.copy{max-width:480px}.frame{width:320px}h1{margin-top:0}}
 </style></head>
@@ -51,12 +52,15 @@ p{font-size:19px;line-height:1.4;margin:0 0 24px;color:#cfe0ee}
   <p class="saved" id="saved" role="status" hidden>Saved. Keep the file somewhere you can find it.</p>
   <ol>
     <li>Tap <b>Save my races</b>.</li>
-    <li>Open the new site (on iPhone, add it to your Home Screen first).</li>
+    <li>Open the new site. To keep it as an app, add it to your Home Screen (phone) or install it from the address bar (computer), and open it from there.</li>
     <li>Tap <b>Restore from a backup file</b> and pick the file.</li>
+    <li class="app-only" hidden>Delete this old Shark Chase icon.</li>
   </ol>
 </section>
 <a class="btn go" id="go" href="https://swim-dad.github.io/shark-chase/">Go to the new Shark Chase</a>
 <div class="url">swim-dad.github.io/shark-chase</div>
+<!-- REL-22: opened as an installed app, say how to get the new app and that this old icon can go -->
+<p class="oldapp" id="oldapp" hidden>This is the old app. On the new site, add it to your Home Screen (phone) or install it from the address bar (computer), then delete this old icon.</p>
 </div>
 </main>
 <script>
@@ -64,8 +68,11 @@ p{font-size:19px;line-height:1.4;margin:0 0 24px;color:#cfe0ee}
   // the old app's data on this phone (sharkchase.v1) and phone id (sharkchase.device); the sample swimmer doesn't count
   const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};
   const S=get('sharkchase.v1'),DEV=get('sharkchase.device')||{};
+  // an installed app (Home Screen on a phone, an app window on a computer) keeps its own icon after this (REL-22)
+  const app=navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: window-controls-overlay)').matches;
   const has=S&&!S.sample&&S.profile&&S.profile.name&&['rows','goals','schedule'].some(c=>Array.isArray(S[c])&&S[c].length);
-  if(!has)return;
+  if(!has){if(app)document.getElementById('oldapp').hidden=false;return}
+  if(app)document.querySelector('.app-only').hidden=false;
   document.getElementById('bring').hidden=false;
   document.getElementById('who').textContent=S.profile.name+'’s';
   document.getElementById('save').addEventListener('click',()=>{

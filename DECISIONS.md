@@ -285,7 +285,8 @@ replaced IDs.
 | REL-19 | When the app comes back to the screen and a newer version is out, a small yellow bar shows "New version ready · Update"; tapping it reloads, then What's new shows as usual. No automatic reload. | iPhones keep Home Screen apps alive for days; an automatic reload could wipe a half-typed time. | `checkUpdate()`, `#updbar`, `sw_src.js` (`APPVER`) | `release_notes.py` | live | 2026-12-05 · #27 |
 
 | REL-20 | The What's new card is the first Home notice, before unsent swims, backup, things to check and birthday (HOME-21). New GOATs and the meet prompt no longer compete with it: they're in the hero. | GOATs and the meet prompt moved to the hero (HOME-15, HOME-16). | `NOTICES` | `release_notes.py` | live | 2026-12-05 · #22 |
-| REL-21 | The old site (csjudy.github.io/shark-chase) is retired: every address there shows one "Shark Chase has moved" page with the shark art, "Keep chasing the shark at the new site." and a link to https://swim-dad.github.io/shark-chase/. Its only other feature: when the phone holds a swimmer (not the sample), "Save my races" saves the same format-2 backup file the old app made, with steps to restore it on the new site. Its service worker replaces the old app's. The app and this ledger carry on in swim-dad/shark-chase; the rows above describe the old app as it was. | The app moved repos; each site's data is separate (different web address), so families need a way to carry their races over. | `app/moved.html`, `app/sw_src.js`, `build.py` | `moved.py` | to build | 2026-12-07 |
+| REL-21 | The old site (csjudy.github.io/shark-chase) is retired: every address there shows one "Shark Chase has moved" page with the shark art, "Keep chasing the shark at the new site." and a link to https://swim-dad.github.io/shark-chase/. Its only other feature: when the phone holds a swimmer (not the sample), "Save my races" saves the same format-2 backup file the old app made, with steps to restore it on the new site. Its service worker replaces the old app's. The app and this ledger carry on in swim-dad/shark-chase; the rows above describe the old app as it was. | The app moved repos; each site's data is separate (different web address), so families need a way to carry their races over. | `app/moved.html`, `app/sw_src.js`, `build.py` | `moved.py` | live | 2026-12-07 |
+| REL-22 | Opened as an installed app (Home Screen on a phone, an app window on a computer), the moved page says how to get the new app and that the old icon can go: a note "This is the old app. On the new site, add it to your Home Screen (phone) or install it from the address bar (computer), then delete this old icon." when there's nothing to save, or a fourth step "Delete this old Shark Chase icon." in the save box. The save steps cover computers too (install from the address bar). | The new site is a different address, so the button opens it in a browser, not as an app, and the old icon would show the moved page for good. | `app/moved.html` | `moved.py` | live | 2026-12-07 |
 
 ## VIEW · Swimmer and grown-up view
 
@@ -388,6 +389,9 @@ Questions still to settle. Q-01 and Q-03–Q-08 (found in the code) were kept as
 | SYNC-06 | Sync is a pill in the app bar on every screen (in the sidebar on a computer) that opens the Sync screen: send and receive changes, plus "This phone" (name, access level, view, VIEW-05/07). More keeps a link to it. | SYNC-16 | 2026-12-06 |
 
 ## Log
+
+### 2026-12-07 · Moved page: installed apps
+- Added REL-22 (CJ asked): in an installed app, say how to install the new one and delete the old icon. REL-21 is now live.
 
 ### 2026-12-07 · Retired: the site moved to swim-dad
 - Added REL-21 (CJ: a moved page with the shark art, "keep chasing the shark", and a save button). Decided while building, for CJ

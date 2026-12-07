@@ -9,7 +9,8 @@ The page has the shark art, "Keep chasing the shark at the new site.", a link to
 when the phone still holds a swimmer from the old app (`sharkchase.v1` in localStorage, not the sample), a
 **Save my races** box saves the old app's format-2 backup file, which the new site restores from setup
 ("Restore from a backup file"). Each site keeps its own data (different web address), so this is how families carry
-their races over. The page reads the old data and never changes it.
+their races over. The page reads the old data and never changes it. Opened as an installed app (`navigator.standalone` or
+`display-mode: standalone`), it also says to install the new site and delete the old icon (REL-22).
 
 ## Commands
 
@@ -34,7 +35,7 @@ app/sw_src.js          service worker: replaces the old app's, deletes its saved
                        APPVER = this PR's number, so an old app left open shows "New version ready" and reloads into the page
 app/manifest.webmanifest, app/LICENSE, app/site_README.md   copied into dist/
 icons/                 app icons (favicon, Home Screen)
-tests/moved.py         the page: link, save box (only with a swimmer), the saved file, old addresses, layout at 390 and 1280
+tests/moved.py         the page: link, save box (only with a swimmer), installed-app wording, the saved file, old addresses, layout at 390 and 1280
 tests/ledger.py        DECISIONS.md check
 DECISIONS.md           the old app's decision ledger, frozen here; REL-21 is the retirement. It carries on in swim-dad.
 CHANGELOG.md           one entry per PR
